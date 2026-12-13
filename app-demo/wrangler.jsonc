@@ -1,0 +1,65 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "netra-demo",
+  "compatibility_date": "2026-10-30",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  // Custom entry: vinext's handler plus the OAuth discovery documents (/.well-known/oauth-*).
+  "main": "worker/index.ts",
+  "assets": {
+    "directory": "dist/client",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/*",
+      "!/_next/static/*",
+      "!/*/_next/static/*"
+    ]
+  },
+  // Add your own domain here, for example:
+  // "routes": [{ "pattern": "netra.example.com", "custom_domain": true }],
+  // Non-secret defaults. Secrets (never put these here):
+  //   wrangler secret put OPENCODE_API_KEY      shared free-tier model key
+  //   wrangler secret put UNLIMITED_PASSWORD    owner password for unlimited access
+  // Local dev reads them from .dev.vars, which is gitignored.
+  "vars": {
+    "DEFAULT_MODEL": "deepseek-v4.1-flash",
+    // Shared free tier: 5 generations per 5 minutes per client IP.
+    "RATE_LIMIT_MAX": "5",
+    "RATE_LIMIT_WINDOW_SEC": "300",
+    "EMAIL_FROM": "login@example.com",
+    // Signed-in accounts: daily allowance on the shared key, MCP tool calls and Studio AI edits.
+    "ACCOUNT_DAILY_GENERATIONS": "5",
+    "ACCOUNT_DAILY_MCP_CALLS": "2000",
+    "ACCOUNT_DAILY_STUDIO_EDITS": "200"
+  },
+  // No Durable Objects: everything runs in the Worker itself. Rate limits are counted per Worker instance (app/lib/rate-limit.ts)
+  // and the Wikimedia token is kept in memory (app/lib/research.ts). This migration removes the classes an earlier deploy created.
+  "migrations": [
+    { "tag": "v1-rate-limiter", "new_sqlite_classes": ["RateLimiter"] },
+    { "tag": "v2-token-vault", "new_sqlite_classes": ["TokenVault"] },
+    {
+      "tag": "v3-no-durable-objects",
+      "deleted_classes": ["RateLimiter", "TokenVault"]
+    }
+  ],
+  // Server-side persistence: chats, accounts, usage and events in D1; canvases in R2 (content-addressed). Schema: migrations/.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "netra-db", "database_id": "<your-d1-database-id>", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "CANVASES", "bucket_name": "netra-canvases" }
+  ],
+  // Sign-in codes are sent from a domain onboarded to Cloudflare Email Sending. Replace example.com with yours. AUTH_SECRET is a Worker secret.
+  "send_email": [
+    { "name": "EMAIL", "allowed_sender_addresses": ["login@example.com"] }
+  ],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

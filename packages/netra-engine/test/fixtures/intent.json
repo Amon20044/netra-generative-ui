@@ -1,0 +1,521 @@
+{
+ "about": "Intent/medium routing set. expect: 3d | 2d (a flat visual, not 3D) | flat (a chart/table/timeline, not 3D) | text-or-flat (no 3D) | quiz. Multi-turn entries carry history and how many scenes are on screen.",
+ "items": [
+  {
+   "q": "How does a jet engine work?",
+   "expect": "3d"
+  },
+  {
+   "q": "How do our lungs take in oxygen?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show the parts of an animal cell",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a lift go up and down?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a car's piston engine work?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does an electric motor work?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a bicycle's gear and chain work?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show how a wind turbine makes electricity",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a helicopter fly?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show me a DNA double helix",
+   "expect": "3d"
+  },
+  {
+   "q": "How does the human heart pump blood?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show the structure of a diamond",
+   "expect": "3d"
+  },
+  {
+   "q": "Show a water molecule and why it is bent",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a rocket reach orbit?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a hydraulic car jack work?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a washing machine spin clothes dry?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show how a suspension bridge carries load",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a crane lift heavy loads?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a volcano erupt?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a Diwali anar firework make its sparks?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show how the planets orbit the sun",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a submarine dive and surface?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a camera's shutter work?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show the parts of a flower",
+   "expect": "3d"
+  },
+  {
+   "q": "How does the eye focus light?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a gearbox change speed?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show how a spacecraft docks with the ISS",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a pressure cooker work?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a centrifugal pump move water?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show a methane molecule in 3D",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a tornado form?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a drone stay in the air?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show the inside of a car engine",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a refrigerator compressor work?",
+   "expect": "3d"
+  },
+  {
+   "q": "Explain how a lock and key works",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a pendulum clock keep time?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a parachute slow you down?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show the bones of the human hand",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a spinning top stay up?",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a cricket ball swing?",
+   "expect": "3d"
+  },
+  {
+   "q": "Explain Newton's third law",
+   "expect": "2d"
+  },
+  {
+   "q": "Why is the sky blue?",
+   "expect": "2d"
+  },
+  {
+   "q": "How does a lens form an image?",
+   "expect": "2d"
+  },
+  {
+   "q": "Explain the water cycle",
+   "expect": "2d"
+  },
+  {
+   "q": "What is photosynthesis?",
+   "expect": "2d"
+  },
+  {
+   "q": "Explain how a TCP handshake works",
+   "expect": "2d"
+  },
+  {
+   "q": "Explain bubble sort step by step",
+   "expect": "2d"
+  },
+  {
+   "q": "Show the Pythagorean theorem with squares",
+   "expect": "2d"
+  },
+  {
+   "q": "What is a sine wave?",
+   "expect": "2d"
+  },
+  {
+   "q": "How does compound interest grow?",
+   "expect": "2d"
+  },
+  {
+   "q": "Explain supply and demand",
+   "expect": "2d"
+  },
+  {
+   "q": "How does a transistor work as a switch?",
+   "expect": "2d"
+  },
+  {
+   "q": "Explain Ohm's law",
+   "expect": "2d"
+  },
+  {
+   "q": "How does a rainbow form?",
+   "expect": "2d"
+  },
+  {
+   "q": "Explain the French Revolution causes",
+   "expect": "2d"
+  },
+  {
+   "q": "How does natural selection work?",
+   "expect": "2d"
+  },
+  {
+   "q": "Explain binary numbers",
+   "expect": "2d"
+  },
+  {
+   "q": "What are the phases of mitosis?",
+   "expect": "2d"
+  },
+  {
+   "q": "Explain how vaccines train the immune system",
+   "expect": "2d"
+  },
+  {
+   "q": "How does a prism split light?",
+   "expect": "2d"
+  },
+  {
+   "q": "Show a bar chart of planet sizes",
+   "expect": "flat"
+  },
+  {
+   "q": "Plot the population of India since 1950",
+   "expect": "flat"
+  },
+  {
+   "q": "Make a pie chart of Earth's atmosphere gases",
+   "expect": "flat"
+  },
+  {
+   "q": "Give me a timeline of the space race",
+   "expect": "flat"
+  },
+  {
+   "q": "Show a table of the first 20 elements",
+   "expect": "flat"
+  },
+  {
+   "q": "Draw a flowchart of the scientific method",
+   "expect": "flat"
+  },
+  {
+   "q": "Compare GDP of India and China",
+   "expect": "flat"
+  },
+  {
+   "q": "Show a line graph of global temperature",
+   "expect": "flat"
+  },
+  {
+   "q": "hi",
+   "expect": "text-or-flat"
+  },
+  {
+   "q": "thanks!",
+   "expect": "text-or-flat"
+  },
+  {
+   "q": "ok",
+   "expect": "text-or-flat"
+  },
+  {
+   "q": "what is 2+2",
+   "expect": "text-or-flat"
+  },
+  {
+   "q": "who wrote Hamlet?",
+   "expect": "text-or-flat"
+  },
+  {
+   "q": "Quiz me on the solar system",
+   "expect": "quiz"
+  },
+  {
+   "q": "Give me 5 questions on cell biology",
+   "expect": "quiz"
+  },
+  {
+   "q": "Test me on Newton's laws",
+   "expect": "quiz"
+  },
+  {
+   "q": "make the wheels red",
+   "expect": "3d",
+   "history": [
+    "Show a car in 3D"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "now show it in 3D",
+   "expect": "3d",
+   "history": [
+    "How does a lift work?"
+   ],
+   "scenes": 0,
+   "turns": 1
+  },
+  {
+   "q": "what does the crankshaft do?",
+   "expect": "3d",
+   "history": [
+    "Show a piston engine in 3D"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "explain step 2 again",
+   "expect": "3d",
+   "history": [
+    "How does a jet engine work?"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "slow it down",
+   "expect": "3d",
+   "history": [
+    "Show a wind turbine in 3D"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "zoom into the valves",
+   "expect": "3d",
+   "history": [
+    "How does the heart pump blood?"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "what happens at the top?",
+   "expect": "3d",
+   "history": [
+    "Show a car driving around a vertical loop"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "remove the casing",
+   "expect": "3d",
+   "history": [
+    "Show a jet engine in 3D"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "add a second propeller",
+   "expect": "3d",
+   "history": [
+    "Show a drone in 3D"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "why does that part spin?",
+   "expect": "3d",
+   "history": [
+    "How does a centrifugal pump work?"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "quiz me on this",
+   "expect": "quiz",
+   "history": [
+    "How does the heart pump blood?"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "show it as a bar chart instead",
+   "expect": "flat",
+   "history": [
+    "Show the planets in 3D"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "thanks, that helps",
+   "expect": "text-or-flat",
+   "history": [
+    "How does a jet engine work?"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "now explain Ohm's law",
+   "expect": "2d",
+   "history": [
+    "Show a jet engine in 3D"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "make it bigger",
+   "expect": "3d",
+   "history": [
+    "Show a DNA helix"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "can you explain the difference between AC and DC?",
+   "expect": "2d",
+   "history": [
+    "How does an electric motor work?"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "show the same for a turbojet",
+   "expect": "3d",
+   "history": [
+    "How does a jet engine work?"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "and how does the booster land?",
+   "expect": "3d",
+   "history": [
+    "How does Falcon 9 reach orbit?"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "make a table of its parts",
+   "expect": "flat",
+   "history": [
+    "Show a jet engine in 3D"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "hide the labels",
+   "expect": "3d",
+   "history": [
+    "Show an animal cell in 3D"
+   ],
+   "scenes": 1,
+   "turns": 1
+  },
+  {
+   "q": "How does a satellite stay in orbit?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show the structure of an atom",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a dam generate electricity?",
+   "expect": "3d"
+  },
+  {
+   "q": "Show the layers of the Earth",
+   "expect": "3d"
+  },
+  {
+   "q": "What is inflation?",
+   "expect": "2d"
+  },
+  {
+   "q": "Explain the Krebs cycle",
+   "expect": "2d"
+  },
+  {
+   "q": "Explain how a nuclear reactor works",
+   "expect": "3d"
+  },
+  {
+   "q": "How does a steam locomotive work?",
+   "expect": "3d"
+  }
+ ]
+}

@@ -1,0 +1,125 @@
+{
+  "generatedAt": "2026-11-22T20:05:13.636Z",
+  "rows": [
+    {
+      "name": "@json-render/react",
+      "version": "0.23.2",
+      "license": "Apache-2.0",
+      "bundleKind": "minimal",
+      "installedBytes": 606208,
+      "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+      "minifiedBytes": 525971,
+      "gzipBytes": 115964,
+      "gzipBytesReactExternal": 112776,
+      "entry": "jsonrender.mjs"
+    },
+    {
+      "name": "@openuidev/react-lang",
+      "version": "1.1.1",
+      "license": "MIT",
+      "bundleKind": "minimal",
+      "installedBytes": 745472,
+      "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+      "minifiedBytes": 562684,
+      "gzipBytes": 130102,
+      "gzipBytesReactExternal": 126849,
+      "entry": "openui.mjs"
+    },
+    {
+      "name": "netra-artifacts (flow runtime)",
+      "version": "0.2.0-beta.1",
+      "license": "MIT",
+      "bundleKind": "minimal",
+      "installedBytes": 6139904,
+      "installedBytesNote": "dist/ folder of the repo package (not an npm install)",
+      "minifiedBytes": 526867,
+      "gzipBytes": 162039,
+      "gzipBytesReactExternal": 162039,
+      "entry": "netra-flow.mjs"
+    },
+    {
+      "name": "@a2ui/react",
+      "version": "0.15.0",
+      "license": "Apache-2.0",
+      "bundleKind": "whole",
+      "installedBytes": 6275072,
+      "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+      "minifiedBytes": 320811,
+      "gzipBytes": 86261,
+      "gzipBytesReactExternal": 82060,
+      "entry": "whole-a2ui-react.mjs"
+    },
+    {
+      "name": "@copilotkit/a2ui-renderer",
+      "version": "1.90.0",
+      "license": "MIT",
+      "bundleKind": "whole",
+      "installedBytes": 6848512,
+      "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+      "minifiedBytes": 692555,
+      "gzipBytes": 189512,
+      "gzipBytesReactExternal": 186657,
+      "entry": "whole-copilotkit-a2ui.mjs"
+    },
+    {
+      "name": "@hashbrownai/react",
+      "version": "0.8.3",
+      "license": "MIT",
+      "bundleKind": "whole",
+      "installedBytes": 581632,
+      "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+      "minifiedBytes": 2885617,
+      "gzipBytes": 721622,
+      "gzipBytesReactExternal": 718466,
+      "entry": "whole-hashbrown-react.mjs"
+    },
+    {
+      "name": "@tambo-ai/react",
+      "version": "1.4.0",
+      "license": "MIT",
+      "bundleKind": "whole",
+      "installedBytes": 16584704,
+      "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+      "minifiedBytes": 2200815,
+      "gzipBytes": 501830,
+      "gzipBytesReactExternal": 499164,
+      "entry": "whole-tambo-react.mjs"
+    },
+    {
+      "name": "@mcp-ui/client",
+      "version": "7.1.1",
+      "license": "Apache-2.0",
+      "bundleKind": "whole",
+      "installedBytes": 7507968,
+      "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+      "minifiedBytes": 481558,
+      "gzipBytes": 110796,
+      "gzipBytesReactExternal": 107647,
+      "entry": "whole-mcp-ui-client.mjs"
+    },
+    {
+      "name": "@modelcontextprotocol/ext-apps/react",
+      "version": "2.0.4",
+      "license": "MIT",
+      "bundleKind": "whole",
+      "installedBytes": 1871872,
+      "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+      "minifiedBytes": 677767,
+      "gzipBytes": 151632,
+      "gzipBytesReactExternal": 148590,
+      "entry": "whole-ext-apps-react.mjs"
+    },
+    {
+      "name": "@ag-ui/core",
+      "version": "1.0.5",
+      "license": "MIT",
+      "bundleKind": "protocol (no renderer)",
+      "installedBytes": 1212416,
+      "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+      "minifiedBytes": 14517,
+      "gzipBytes": 3566,
+      "gzipBytesReactExternal": 3566,
+      "entry": "whole-ag-ui-core.mjs"
+    }
+  ]
+}

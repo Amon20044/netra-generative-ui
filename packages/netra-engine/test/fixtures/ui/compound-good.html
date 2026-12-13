@@ -1,0 +1,30 @@
+<style>.chart{width:100%;height:auto;display:block}.c-axis{fill:var(--nx-muted);font-size:12px}</style>
+<div class="nx-tile">
+  <div class="nx-split">
+    <div class="nx-stack nx-gap-4">
+      <div><div class="nx-eyebrow">Balance after 20 years</div><div class="nx-hero" id="hero">$20,194<span class="nx-unit">USD</span></div><div class="nx-muted" style="font-size:var(--nx-fs-2)">Starting from $5,000 at 7%</div></div>
+      <div class="nx-fields" style="grid-template-columns:1fr">
+        <label class="nx-field"><span class="nx-label">Deposit <span class="nx-value" id="dv">$5,000</span></span><input id="d" type="range" min="1000" max="50000" step="500" value="5000"></label>
+        <label class="nx-field"><span class="nx-label">Annual rate <span class="nx-value" id="rv">7%</span></span><input id="r" type="range" min="1" max="15" value="7"></label>
+        <label class="nx-field"><span class="nx-label">Compounding</span><select id="c" class="nx-input"><option value="12">Monthly</option><option value="1">Yearly</option></select></label>
+      </div>
+    </div>
+    <div class="nx-stack nx-gap-4">
+      <svg class="chart" id="g" viewBox="0 0 400 200" role="img" aria-label="Balance over 20 years"><title>Balance over 20 years</title></svg>
+      <div class="nx-legend"><span><i class="nx-swatch" style="--c:var(--nx-c1)"></i>Balance</span><span><i class="nx-swatch" style="--c:var(--nx-c2)"></i>Deposit</span></div>
+      <div class="nx-cols-2"><div class="nx-inner"><div class="nx-stat-label">Deposited</div><div class="nx-stat-value" id="dep">$5,000</div></div><div class="nx-inner"><div class="nx-stat-label">Interest</div><div class="nx-stat-value" id="int">$15,194</div></div></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){var g=document.getElementById("g"),G=NX.geo,ns="http://www.w3.org/2000/svg";
+function el(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);g.appendChild(e);return e}
+function draw(){var P=+d.value,r=+document.getElementById("r").value/100,n=+c.value,vals=[];for(var y=0;y<=20;y++)vals.push(P*Math.pow(1+r/n,n*y));
+g.innerHTML="<title>Balance over 20 years</title>";var t=G.ticks(0,vals[20],3),top=t[t.length-1],sy=G.scale(0,top,180,10),sx=G.scale(0,20,56,392);
+t.forEach(function(v){el("line",{x1:56,x2:392,y1:sy(v),y2:sy(v),stroke:"var(--nx-border)"});el("text",{x:48,y:sy(v)+4,"text-anchor":"end","class":"c-axis"}).textContent=G.fmt(v,{compact:true,prefix:"$"})});
+var pts=vals.map(function(v,i){return[sx(i),sy(v)]});el("path",{d:G.area(pts,sy(0)),fill:"var(--nx-c1)","fill-opacity":".16"});el("path",{d:G.line(pts),fill:"none",stroke:"var(--nx-c1)","stroke-width":2.5});
+el("line",{x1:sx(0),x2:sx(20),y1:sy(P),y2:sy(P),stroke:"var(--nx-c2)","stroke-dasharray":"4 4"});el("circle",{cx:pts[20][0],cy:pts[20][1],r:5,fill:"var(--nx-c1)"});
+var end=vals[20];hero.firstChild.textContent=G.fmt(end,{prefix:"$",decimals:0});dv.textContent=G.fmt(P,{prefix:"$",decimals:0});rv.textContent=(r*100).toFixed(0)+"%";dep.textContent=G.fmt(P,{prefix:"$",decimals:0});int.textContent=G.fmt(end-P,{prefix:"$",decimals:0})}
+var d=document.getElementById("d"),c=document.getElementById("c"),hero=document.getElementById("hero"),dv=document.getElementById("dv"),rv=document.getElementById("rv"),dep=document.getElementById("dep"),int=document.getElementById("int");
+["d","r","c"].forEach(function(id){document.getElementById(id).addEventListener("input",draw)});draw()})();
+</script>

@@ -1,0 +1,261 @@
+{
+  "name": "netra-engine",
+  "version": "0.3.0",
+  "description": "Stream AI answers into React components, charts, diagrams and interactive 3D scenes. Includes a standalone streaming parser and a sandboxed HTML renderer.",
+  "type": "module",
+  "sideEffects": false,
+  "license": "MIT",
+  "author": "Amon",
+  "keywords": [
+    "3d",
+    "agent-events",
+    "agents",
+    "ai",
+    "ai-ui",
+    "dag",
+    "data-visualization",
+    "decision-graph",
+    "deepseek",
+    "education",
+    "explainer",
+    "generative-ui",
+    "html-artifacts",
+    "iframe",
+    "katex",
+    "llm",
+    "lucide",
+    "model-context-protocol",
+    "narration",
+    "netra",
+    "nextjs",
+    "openui",
+    "react",
+    "sandbox",
+    "sse",
+    "streaming",
+    "streaming-json",
+    "threejs",
+    "tool-gateway",
+    "vercel-ai-sdk",
+    "webgpu"
+  ],
+  "main": "./dist-cjs/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist-cjs/index.js",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "import": "./dist/server/index.js",
+      "require": "./dist-cjs/server/index.js",
+      "default": "./dist/server/index.js"
+    },
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "import": "./dist/client/index.js",
+      "require": "./dist-cjs/client/index.js",
+      "default": "./dist/client/index.js"
+    },
+    "./types": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/types/index.js",
+      "require": "./dist-cjs/types/index.js",
+      "default": "./dist/types/index.js"
+    },
+    "./stream": {
+      "types": "./dist/stream/index.d.ts",
+      "import": "./dist/stream/index.js",
+      "require": "./dist-cjs/stream/index.js",
+      "default": "./dist/stream/index.js"
+    },
+    "./iframe": {
+      "types": "./dist/iframe/index.d.ts",
+      "import": "./dist/iframe/index.js",
+      "require": "./dist-cjs/iframe/index.js",
+      "default": "./dist/iframe/index.js"
+    },
+    "./sanitizer": {
+      "types": "./dist/sanitizer/index.d.ts",
+      "import": "./dist/sanitizer/index.js",
+      "require": "./dist-cjs/sanitizer/index.js",
+      "default": "./dist/sanitizer/index.js"
+    },
+    "./classifier": {
+      "types": "./dist/classifier/index.d.ts",
+      "import": "./dist/classifier/index.js",
+      "require": "./dist-cjs/classifier/index.js",
+      "default": "./dist/classifier/index.js"
+    },
+    "./styles": {
+      "types": "./dist/styles/index.d.ts",
+      "import": "./dist/styles/index.js",
+      "require": "./dist-cjs/styles/index.js",
+      "default": "./dist/styles/index.js"
+    },
+    "./ui": {
+      "types": "./dist/uikit/index.d.ts",
+      "import": "./dist/uikit/index.js",
+      "require": "./dist-cjs/uikit/index.js",
+      "default": "./dist/uikit/index.js"
+    },
+    "./ui/react": {
+      "types": "./dist/uikit/react.d.ts",
+      "import": "./dist/uikit/react.js",
+      "require": "./dist-cjs/uikit/react.js",
+      "default": "./dist/uikit/react.js"
+    },
+    "./icons": {
+      "types": "./dist/icons/full.d.ts",
+      "import": "./dist/icons/full.js",
+      "require": "./dist-cjs/icons/full.js",
+      "default": "./dist/icons/full.js"
+    },
+    "./three": {
+      "types": "./dist/three/index.d.ts",
+      "import": "./dist/three/index.js",
+      "require": "./dist-cjs/three/index.js",
+      "default": "./dist/three/index.js"
+    },
+    "./agent": {
+      "types": "./dist/agent/index.d.ts",
+      "import": "./dist/agent/index.js",
+      "require": "./dist-cjs/agent/index.js",
+      "default": "./dist/agent/index.js"
+    },
+    "./package.json": "./package.json",
+    "./openui/queue": {
+      "types": "./dist/openui/queue.d.ts",
+      "import": "./dist/openui/queue.js",
+      "require": "./dist-cjs/openui/queue.js",
+      "default": "./dist/openui/queue.js"
+    },
+    "./openui/react": {
+      "types": "./dist/openui/react.d.ts",
+      "import": "./dist/openui/react.js",
+      "require": "./dist-cjs/openui/react.js",
+      "default": "./dist/openui/react.js"
+    },
+    "./openui": {
+      "types": "./dist/openui/index.d.ts",
+      "import": "./dist/openui/index.js",
+      "require": "./dist-cjs/openui/index.js",
+      "default": "./dist/openui/index.js"
+    },
+    "./geometry": {
+      "types": "./dist/geometry/index.d.ts",
+      "import": "./dist/geometry/index.js",
+      "require": "./dist-cjs/geometry/index.js",
+      "default": "./dist/geometry/index.js"
+    },
+    "./tools": {
+      "types": "./dist/tools/index.d.ts",
+      "import": "./dist/tools/index.js",
+      "require": "./dist-cjs/tools/index.js",
+      "default": "./dist/tools/index.js"
+    },
+    "./studio": {
+      "types": "./dist/studio/index.d.ts",
+      "import": "./dist/studio/index.js",
+      "require": "./dist-cjs/studio/index.js",
+      "default": "./dist/studio/index.js"
+    },
+    "./math": {
+      "types": "./dist/math/index.d.ts",
+      "import": "./dist/math/index.js",
+      "require": "./dist-cjs/math/index.js",
+      "default": "./dist/math/index.js"
+    },
+    "./parser": {
+      "types": "./dist/parser/index.d.ts",
+      "import": "./dist/parser/index.js",
+      "require": "./dist-cjs/parser/index.js",
+      "default": "./dist/parser/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "dist-cjs",
+    "!**/*.map",
+    "docs",
+    "agent-instructions/skills/netra-engine",
+    "agent-instructions/skills/text2three",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "bin"
+  ],
+  "scripts": {
+    "clean": "node -e \"const fs=require('fs');for(const d of ['dist','dist-cjs'])fs.rmSync(d,{recursive:true,force:true})\"",
+    "gen": "node scripts/gen-three-engine.mjs",
+    "build": "node scripts/gen-three-engine.mjs && tsc -p tsconfig.json && node scripts/build-cjs.cjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "node --test --test-concurrency=1 test/*.test.mjs",
+    "ci": "npm run clean && npm run typecheck && npm run build && npm test",
+    "prepublishOnly": "npm run ci",
+    "test:browser": "node test/browser/e2e.mjs",
+    "bench": "node scripts/bench.mjs",
+    "test:fuzz": "FUZZ_N=2000 node --test test/fuzz.test.mjs",
+    "bench:parser": "node scripts/bench-parser.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0",
+    "@openuidev/lang-core": "^1.3.0",
+    "zod": "^4.0.0",
+    "three": "^0.187.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "@openuidev/lang-core": {
+      "optional": true
+    },
+    "zod": {
+      "optional": true
+    },
+    "three": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@openuidev/lang-core": "^1.3.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0",
+    "three": "^0.187.0",
+    "typescript": "^5",
+    "zod": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "dependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Amon20044/netra-generative-ui.git",
+    "directory": "packages/netra-engine"
+  },
+  "homepage": "https://netra.arisyn.studio/docs",
+  "bugs": {
+    "url": "https://github.com/Amon20044/netra-generative-ui/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "latest"
+  },
+  "bin": {
+    "netra-mcp": "bin/netra-mcp.mjs"
+  }
+}

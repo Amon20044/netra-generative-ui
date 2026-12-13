@@ -1,0 +1,26 @@
+{
+  "name": "headtohead-sandbox",
+  "private": true,
+  "description": "Pinned competitor packages for the generative-UI head-to-head. Never run their CLIs or postinstall scripts. Installed with --ignore-scripts.",
+  "dependencies": {
+    "@json-render/core": "0.23.2",
+    "@json-render/react": "0.23.2",
+    "@a2ui/web_core": "0.15.0",
+    "@a2ui/react": "0.15.0",
+    "@copilotkit/a2ui-renderer": "1.90.0",
+    "@openuidev/react-lang": "1.1.1",
+    "@openuidev/react-ui": "0.18.10",
+    "@hashbrownai/core": "0.8.3",
+    "@hashbrownai/react": "0.8.3",
+    "@tambo-ai/react": "1.4.0",
+    "@ag-ui/core": "1.0.5",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@mcp-ui/client": "7.1.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "zod": "4.6.7",
+    "@json-render/shadcn": "0.23.2",
+    "tailwindcss": "4.3.5",
+    "@tailwindcss/node": "4.3.5"
+  }
+}

@@ -1,0 +1,40 @@
+<style>
+.ft{display:grid;gap:13px}
+.ft-controls{display:flex;gap:12px;align-items:center}
+.ft-controls label{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--nx-muted)}
+.ft-controls select{padding:12px;font-size:13px;border:1px solid var(--nx-border);background:transparent;color:var(--nx-fg);border-radius:6px}
+.ft-controls .grow{flex:1}
+.ft-controls input{width:100%;margin:20px 0 22px;display:block}
+.route{position:relative;border:1px solid var(--nx-border);border-radius:8px;padding:13px;display:grid;gap:4px}
+.route .ends{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.route b{font-size:22px;display:block}
+.route small{font-size:10.5px;color:var(--nx-muted)}
+.bar{height:4px;background:var(--nx-border);position:relative;margin:8px 0 4px}
+.plane{position:absolute;top:-8px;left:0;width:18px;height:18px;transform:translateX(-50%);color:var(--nx-primary)}
+.status{border:1px solid #57a86a;color:#8ccf95;border-radius:999px;padding:3px 10px;font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr)}
+pre{border:1px solid var(--nx-border);border-radius:8px;padding:6px 10px;font-size:10.5px;color:var(--nx-muted);margin:0}
+</style>
+<div class="nx-card ft">
+ <div class="ft-controls">
+  <div><label for="flight">Flight</label><select id="flight"><option value="0">NX 214 · SFO → JFK</option><option value="1">NX 88 · LHR → DXB</option></select></div>
+  <div class="grow"><label for="prog">Progress</label><input id="prog" type="range" min="0" max="100" value="0"></div>
+ </div>
+ <div class="route">
+  <div class="ends"><div><b id="from">SFO</b><small id="fromc">San Francisco</small></div><small id="eta">ETA 13:30</small><div style="text-align:right"><b id="to">JFK</b><small id="toc">New York</small></div></div>
+  <div class="bar"><span class="plane nx-icon" id="plane" data-icon="plane"></span></div>
+  <div class="status" id="status">On time</div>
+  <div class="stats"><div><b id="cov">0 km</b><small>covered</small></div><div><b id="rem">4,160 km</b><small>remaining</small></div><div><b id="spd">820 km/h</b><small>ground speed</small></div><div><b id="alt">0 m</b><small>altitude</small></div></div>
+ </div>
+ <pre id="json"></pre>
+</div>
+<script>
+const F=[{from:"SFO",fc:"San Francisco",to:"JFK",tc:"New York",km:4160,eta:"13:30"},{from:"LHR",fc:"London",to:"DXB",tc:"Dubai",km:5480,eta:"22:05"}];
+const $=id=>document.getElementById(id);
+function draw(){const f=F[+$("flight").value],p=+$("prog").value;
+ $("from").textContent=f.from;$("fromc").textContent=f.fc;$("to").textContent=f.to;$("toc").textContent=f.tc;$("eta").textContent="ETA "+f.eta;
+ $("plane").style.left=p+"%";$("cov").textContent=Math.round(f.km*p/100).toLocaleString()+" km";$("rem").textContent=Math.round(f.km*(1-p/100)).toLocaleString()+" km";
+ const alt=Math.round(Math.sin(Math.PI*p/100)*11000);$("alt").textContent=alt.toLocaleString()+" m";
+ $("json").textContent=JSON.stringify({component:"route-card",from:f.from,to:f.to,progress:p,eta:f.eta,status:"On time",altitude_m:alt},null,1);}
+$("flight").addEventListener("change",draw);$("prog").addEventListener("input",draw);draw();
+</script>

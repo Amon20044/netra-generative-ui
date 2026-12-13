@@ -1,0 +1,12 @@
+<div class="nx-tile"><div class="nx-head"><span class="nx-head-icon"><span class="nx-icon" data-icon="network"></span></span><div><div class="nx-head-title">How the agent system fits together</div><div class="nx-head-sub">Events flow up, commands flow down</div></div></div>
+<div class="nx-graph" data-flow data-edges="ux<>gw:events, gw<>mgr, mgr>research, mgr>exec, mgr>memory, research>tools, exec>tools, memory>tools, tools>pg, tools~>temporal">
+  <div class="nx-gnode" data-id="ux" data-tone="primary"><span class="nx-icon" data-icon="monitor-smartphone"></span><div><b>Live workspace</b><small>Narration, task graph, approvals</small></div></div>
+  <div class="nx-gnode" data-id="gw"><span class="nx-icon" data-icon="radio"></span><div><b>Event gateway</b><small>Ordering and replay</small></div></div>
+  <div class="nx-gnode" data-id="mgr"><span class="nx-icon" data-icon="brain"></span><div><b>Manager</b><small>Plans and delegates</small></div></div>
+  <div class="nx-gnode" data-id="research" data-group="Swarms"><span class="nx-icon" data-icon="search"></span><b>Research</b></div>
+  <div class="nx-gnode" data-id="exec" data-group="Swarms"><span class="nx-icon" data-icon="terminal"></span><b>Execution</b></div>
+  <div class="nx-gnode" data-id="memory" data-group="Swarms"><span class="nx-icon" data-icon="database"></span><b>Memory</b></div>
+  <div class="nx-gnode" data-id="tools" data-tone="accent"><span class="nx-icon" data-icon="wrench"></span><div><b>Tool gateway</b><small>Checks, limits, approvals</small></div></div>
+  <div class="nx-gnode" data-id="pg"><span class="nx-icon" data-icon="database"></span><div><b>PostgreSQL</b><small>Runs, events, state</small></div></div>
+  <div class="nx-gnode" data-id="temporal"><span class="nx-icon" data-icon="timer"></span><div><b>Temporal</b><small>Durable jobs</small></div></div>
+</div></div>

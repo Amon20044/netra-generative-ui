@@ -1,0 +1,26 @@
+# Search engines and AI answer engines are welcome: the project is open source and wants to be cited.
+User-agent: *
+Allow: /
+Disallow: /owner
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://netra.arisyn.studio/sitemap.xml

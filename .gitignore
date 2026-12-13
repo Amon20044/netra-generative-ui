@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-cjs/
+*.tgz
+.DS_Store
+.env
+.env.*
+.dev.vars*
+coverage/
+benchmarks/headtohead/sandbox/node_modules/
+benchmarks/headtohead/bundles/
+!.dev.vars.example

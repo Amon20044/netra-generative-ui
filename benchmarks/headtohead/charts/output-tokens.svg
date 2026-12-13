@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" role="img">
+<rect x="0" y="0" width="760" height="300" fill="#ffffff"/>
+<text x="16" y="24" font-size="15" font-weight="600" fill="#1f2328">Output tokens (provider-reported), median</text>
+<text x="16" y="42" font-size="11" fill="#57606a">Median over all records of each format (3 models x 8 prompts); whisker = min to max. Same max_tokens (12,000) for all.</text>
+<line x1="200.0" x2="200.0" y1="50" y2="250" stroke="#d0d7de" stroke-width="1"/><text x="200.0" y="266" font-size="11" text-anchor="middle" fill="#57606a">0</text>
+<line x1="310.0" x2="310.0" y1="50" y2="250" stroke="#d0d7de" stroke-width="1"/><text x="310.0" y="266" font-size="11" text-anchor="middle" fill="#57606a">3,300</text>
+<line x1="420.0" x2="420.0" y1="50" y2="250" stroke="#d0d7de" stroke-width="1"/><text x="420.0" y="266" font-size="11" text-anchor="middle" fill="#57606a">6,600</text>
+<line x1="530.0" x2="530.0" y1="50" y2="250" stroke="#d0d7de" stroke-width="1"/><text x="530.0" y="266" font-size="11" text-anchor="middle" fill="#57606a">9,900</text>
+<line x1="640.0" x2="640.0" y1="50" y2="250" stroke="#d0d7de" stroke-width="1"/><text x="640.0" y="266" font-size="11" text-anchor="middle" fill="#57606a">13,200</text>
+<text x="192" y="75" font-size="12" text-anchor="end" fill="#1f2328">Netra flow HTML (n=24)</text><rect x="200" y="60" width="75.9" height="22" fill="#3b6fb6"/><line x1="215.1" x2="427.4" y1="71" y2="71" stroke="#1f2328" stroke-width="1.5"/><text x="433.4" y="75" font-size="12" fill="#1f2328">2,277 [453-6,822]</text>
+<text x="192" y="109" font-size="12" text-anchor="end" fill="#1f2328">json-render (shadcn) (n=24)</text><rect x="200" y="94" width="74.5" height="22" fill="#3b6fb6"/><line x1="228.5" x2="419.5" y1="105" y2="105" stroke="#1f2328" stroke-width="1.5"/><text x="425.5" y="109" font-size="12" fill="#1f2328">2,234 [855-6,586]</text>
+<text x="192" y="143" font-size="12" text-anchor="end" fill="#1f2328">OpenUI Lang (n=24)</text><rect x="200" y="128" width="36.0" height="22" fill="#3b6fb6"/><line x1="210.3" x2="449.4" y1="139" y2="139" stroke="#1f2328" stroke-width="1.5"/><text x="455.4" y="143" font-size="12" fill="#1f2328">1,080 [310-7,483]</text>
+<text x="192" y="177" font-size="12" text-anchor="end" fill="#1f2328">Plain HTML (control) (n=24)</text><rect x="200" y="162" width="119.2" height="22" fill="#3b6fb6"/><line x1="264.1" x2="438.3" y1="173" y2="173" stroke="#1f2328" stroke-width="1.5"/><text x="444.3" y="177" font-size="12" fill="#1f2328">3,577 [1,923-7,150]</text>
+<text x="420" y="292" font-size="11" text-anchor="middle" fill="#57606a">output tokens (axis starts at 0)</text>
+</svg>

@@ -1,0 +1,231 @@
+openapi: 3.1.0
+info:
+  title: Netra HTTP API
+  version: 0.3.0
+  summary: Generate answers with live visuals, keep them in a workspace, and connect AI agents over MCP.
+  description: |
+    Netra turns model output into interactive interfaces, charts and 3D scenes.
+    Most agents should use the MCP endpoint (`/mcp`) instead of these routes.
+
+    Who pays for a generation:
+    - Your own model key (headers `X-Provider`, `X-Api-Key`, `X-Model-Id`, `X-Base-Url` for custom endpoints): no Netra limit.
+    - No key: Netra's shared OpenCode model, about 5 requests per 5 minutes per network.
+    - Signed in (session cookie, connector key or OAuth token): 100 generations, 2000 MCP tool calls and 200 Studio edits per day, reset at 00:00 UTC.
+
+    Hosting limits (Cloudflare Workers): stateless requests, no long-lived streams on `/mcp`,
+    a saved chat up to 6 MB, a canvas up to 6 MB, 600 canvases per chat, 500 chats per account,
+    30 versions per canvas. Scenes above 480K characters are edited with the local engine
+    (`npx -y -p netra-engine netra-mcp`), which has no hosted limits.
+  license: { name: MIT, identifier: MIT }
+servers:
+  - url: https://netra.arisyn.studio
+security:
+  - {}
+  - session: []
+  - bearer: []
+tags:
+  - name: generate
+  - name: account
+  - name: workspace
+  - name: oauth
+  - name: mcp
+paths:
+  /api/chat:
+    post:
+      tags: [generate]
+      summary: Stream an answer with visuals
+      description: Streams newline-delimited artifact events (text deltas, visual blocks, stages, done). Read it with `readArtifactStream` from `netra-engine/stream`.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - $ref: '#/components/parameters/Provider'
+        - $ref: '#/components/parameters/ApiKey'
+        - $ref: '#/components/parameters/ModelId'
+        - $ref: '#/components/parameters/BaseUrl'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [messages]
+              properties:
+                messages:
+                  type: array
+                  items: { type: object, properties: { role: { enum: [user, assistant] }, content: { type: string } }, required: [role, content] }
+                mode: { enum: [flow, generative_ui, artifact, markdown], default: flow }
+                canvasRefs:
+                  type: object
+                  description: Earlier canvases by content hash, so they are not sent again. Unknown hashes return 409 canvas_missing.
+                  additionalProperties: { type: string, pattern: '^[a-f0-9]{64}$' }
+      responses:
+        '200': { description: Event stream, content: { application/x-ndjson: { schema: { type: string } } } }
+        '401': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /api/studio:
+    post:
+      tags: [generate]
+      summary: Ask Netra to edit a 3D assembly
+      description: Sends a Netra scene and a short request; returns the edited scene for preview. The original is never changed on the server.
+      parameters:
+        - $ref: '#/components/parameters/SessionId'
+        - $ref: '#/components/parameters/Provider'
+        - $ref: '#/components/parameters/ApiKey'
+        - $ref: '#/components/parameters/ModelId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [prompt, scene]
+              properties:
+                prompt: { type: string, maxLength: 1200 }
+                scene: { type: object, description: A Netra Scene3D spec ({ parts, drivers, ... }). }
+                selected: { type: string, description: Id of the selected part. }
+      responses:
+        '200':
+          description: Edited scene
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  scene: { type: object }
+                  summary: { type: string }
+                  repaired: { type: array, items: { type: string }, description: Argument fixes the server made to the model's edit. }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /api/auth/email:
+    post:
+      tags: [account]
+      summary: Email a six-digit sign-in code
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [email], properties: { email: { type: string, format: email } } } } }
+      responses:
+        '200': { description: Sent, content: { application/json: { schema: { type: object, properties: { sent: { type: boolean }, retryAfter: { type: integer } } } } } }
+        '429': { $ref: '#/components/responses/Error' }
+  /api/auth/verify:
+    post:
+      tags: [account]
+      summary: Check the code and start a session
+      description: Creates the account on first use and sets the `netra_session` cookie. Chats saved on this device move into the account.
+      parameters:
+        - $ref: '#/components/parameters/DeviceId'
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [email, code], properties: { email: { type: string }, code: { type: string, pattern: '^[0-9]{6}$' } } } } }
+      responses:
+        '200': { description: Signed in, content: { application/json: { schema: { type: object, properties: { account: { $ref: '#/components/schemas/Account' }, firstTime: { type: boolean } } } } } }
+        '400': { $ref: '#/components/responses/Error' }
+  /api/auth/session:
+    get:
+      tags: [account]
+      summary: Current account, today's usage and available features
+      responses:
+        '200':
+          description: Session
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  account: { oneOf: [{ $ref: '#/components/schemas/Account' }, { type: 'null' }] }
+                  usage: { type: object, additionalProperties: { type: object, properties: { used: { type: integer }, limit: { type: integer } } } }
+                  features: { type: object, properties: { accounts: { type: boolean }, email: { type: boolean }, cloud: { type: boolean } } }
+    delete:
+      tags: [account]
+      summary: Sign out
+      responses: { '200': { description: Signed out } }
+  /api/account/keys:
+    get:
+      tags: [account]
+      summary: List connector keys and OAuth grants
+      security: [{ session: [] }]
+      responses: { '200': { description: Keys } }
+    post:
+      tags: [account]
+      summary: Create a connector key (shown once)
+      security: [{ session: [] }]
+      requestBody:
+        content: { application/json: { schema: { type: object, properties: { name: { type: string, maxLength: 60 }, scopes: { type: array, items: { enum: [workspace, generate] } } } } } }
+      responses: { '201': { description: Created; the response holds the only copy of the token }, '403': { $ref: '#/components/responses/Error' } }
+    delete:
+      tags: [account]
+      summary: Revoke a key or OAuth grant
+      security: [{ session: [] }]
+      parameters: [{ name: id, in: query, required: true, schema: { type: string } }]
+      responses: { '200': { description: Revoked }, '404': { $ref: '#/components/responses/Error' } }
+  /api/chats:
+    get:
+      tags: [workspace]
+      summary: List saved chats
+      parameters: [{ $ref: '#/components/parameters/DeviceId' }]
+      responses: { '200': { description: Chats } }
+  /api/chats/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, pattern: '^[A-Za-z0-9_-]{6,80}$' } }
+      - $ref: '#/components/parameters/DeviceId'
+    get:
+      tags: [workspace]
+      summary: Load a chat
+      parameters: [{ name: bodies, in: query, schema: { enum: ['1'] }, description: Include canvas bodies. }]
+      responses: { '200': { description: Chat }, '404': { $ref: '#/components/responses/Error' } }
+    put:
+      tags: [workspace]
+      summary: Save a chat
+      description: Canvases are stored once by content hash. Send a body only for hashes the server has not confirmed; otherwise send the hash alone. Unknown hashes return 409 canvas_missing with their ids.
+      responses: { '200': { description: Saved }, '409': { $ref: '#/components/responses/Error' }, '413': { $ref: '#/components/responses/Error' } }
+    delete:
+      tags: [workspace]
+      summary: Delete a chat and its canvases
+      responses: { '200': { description: Deleted } }
+  /api/canvas/{sha}:
+    get:
+      tags: [workspace]
+      summary: Read a canvas body you own, by content hash
+      parameters: [{ name: sha, in: path, required: true, schema: { type: string, pattern: '^[a-f0-9]{64}$' } }]
+      responses: { '200': { description: Canvas JSON (immutable) }, '404': { $ref: '#/components/responses/Error' } }
+  /.well-known/oauth-protected-resource:
+    get: { tags: [oauth], summary: RFC 9728 resource metadata for /mcp, responses: { '200': { description: Metadata } } }
+  /.well-known/oauth-authorization-server:
+    get: { tags: [oauth], summary: RFC 8414 server metadata, responses: { '200': { description: Metadata } } }
+  /api/oauth/register:
+    post: { tags: [oauth], summary: RFC 7591 dynamic client registration (public clients, PKCE S256), responses: { '201': { description: Client } } }
+  /api/oauth/token:
+    post: { tags: [oauth], summary: Exchange a code (PKCE) or rotate a refresh token, responses: { '200': { description: Tokens } } }
+  /api/oauth/revoke:
+    post: { tags: [oauth], summary: RFC 7009 token revocation, responses: { '200': { description: Revoked } } }
+  /mcp:
+    post:
+      tags: [mcp]
+      summary: MCP Streamable HTTP endpoint (stateless JSON responses)
+      description: |
+        Tools: netra_generate, netra_openui, netra_scene_check, workspace_list, workspace_read, workspace_save, workspace_delete.
+        Resources: the docs here plus netra://workspace/{chatId}[/{canvasId}]. Prompts: explain, openui_lesson.
+        Authenticate with a connector key (`Authorization: Bearer nk_live_...`) or OAuth. Tool arguments are repaired when close
+        (numbers as text, near-miss field names, JSON sent as a string) and each repair is reported back.
+      security: [{ bearer: [] }]
+      responses: { '200': { description: JSON-RPC response }, '202': { description: Notification accepted }, '401': { description: Sign in; see WWW-Authenticate resource_metadata } }
+components:
+  securitySchemes:
+    session: { type: apiKey, in: cookie, name: netra_session }
+    bearer: { type: http, scheme: bearer, description: 'Connector key nk_live_… from the account page, or an OAuth access token nk_oat_…' }
+  parameters:
+    SessionId: { name: X-Session-Id, in: header, schema: { type: string }, description: Your conversation id. }
+    DeviceId: { name: X-Device-Id, in: header, schema: { type: string }, description: Owns saved chats before sign-in. }
+    Provider: { name: X-Provider, in: header, schema: { enum: [opencode-go, openai, anthropic, google, deepseek, groq, openrouter, custom, custom-anthropic] } }
+    ApiKey: { name: X-Api-Key, in: header, schema: { type: string }, description: Your own model key. Never stored by Netra. }
+    ModelId: { name: X-Model-Id, in: header, schema: { type: string } }
+    BaseUrl: { name: X-Base-Url, in: header, schema: { type: string, format: uri }, description: Only for custom OpenAI- or Anthropic-compatible endpoints. }
+  schemas:
+    Account:
+      type: object
+      properties: { id: { type: string }, email: { type: string }, plan: { type: string }, createdAt: { type: integer } }
+    Error:
+      type: object
+      required: [error]
+      properties: { error: { type: string }, code: { type: string }, retryAfter: { type: integer } }
+  responses:
+    Error: { description: Error, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }

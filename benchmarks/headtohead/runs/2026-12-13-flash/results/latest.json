@@ -1,0 +1,2332 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-13T16:06:10.582Z",
+  "recordKey": "format|model|promptId",
+  "records": [
+    {
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-01",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1603.8482919999951,
+      "firstRenderableMs": 19103,
+      "totalMs": 29368.395749999996,
+      "outputTokens": 3506,
+      "outputTokensSource": "provider",
+      "inputTokens": 89,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 126.27614425567705,
+        "source": "provider"
+      },
+      "costUsd": 0.00211695,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 11809,
+      "validity": {
+        "valid": null,
+        "reason": "no framework parser; HTML is checked by rendering only"
+      },
+      "renderablePrefixFraction": 0.36193029490616624,
+      "parse": null,
+      "render": {
+        "key": "html-control|deepseek-v4.1-flash|2d-01",
+        "format": "html-control",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-01",
+        "note": "fenced html extracted",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 39,
+        "interactiveControls": 0,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/html-control__deepseek-v4.1-flash__2d-01.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          4.29150390625,
+          4.37646484375,
+          4.42138671875
+        ],
+        "cpus": 10,
+        "freeMemBefore": 149897216,
+        "loadavgAfter": [
+          5.4462890625,
+          4.6435546875,
+          4.515625
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-02",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1688.8698330000043,
+      "firstRenderableMs": 17629,
+      "totalMs": 47374.74637500002,
+      "outputTokens": 5823,
+      "outputTokensSource": "provider",
+      "inputTokens": 89,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 127.45733344191811,
+        "source": "provider"
+      },
+      "costUsd": 0.00350715,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 25238,
+      "validity": {
+        "valid": null,
+        "reason": "no framework parser; HTML is checked by rendering only"
+      },
+      "renderablePrefixFraction": 0.6437659033078881,
+      "parse": null,
+      "render": {
+        "key": "html-control|deepseek-v4.1-flash|2d-02",
+        "format": "html-control",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-02",
+        "note": "fenced html extracted",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 38,
+        "interactiveControls": 3,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/html-control__deepseek-v4.1-flash__2d-02.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          4.43359375,
+          4.4833984375,
+          4.4609375
+        ],
+        "cpus": 10,
+        "freeMemBefore": 67026944,
+        "loadavgAfter": [
+          4.7109375,
+          4.60888671875,
+          4.51123046875
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-04",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1589.7933330000087,
+      "firstRenderableMs": 13809,
+      "totalMs": 25692.533790999994,
+      "outputTokens": 3104,
+      "outputTokensSource": "provider",
+      "inputTokens": 87,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 128.78203644140996,
+        "source": "provider"
+      },
+      "costUsd": 0.00187545,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 9859,
+      "validity": {
+        "valid": null,
+        "reason": "no framework parser; HTML is checked by rendering only"
+      },
+      "renderablePrefixFraction": 0.49523809523809526,
+      "parse": null,
+      "render": {
+        "key": "html-control|deepseek-v4.1-flash|2d-04",
+        "format": "html-control",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-04",
+        "note": "no fence; whole output used",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 81,
+        "interactiveControls": 28,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/html-control__deepseek-v4.1-flash__2d-04.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          4.95263671875,
+          4.60888671875,
+          4.5107421875
+        ],
+        "cpus": 10,
+        "freeMemBefore": 429719552,
+        "loadavgAfter": [
+          4.12451171875,
+          4.44580078125,
+          4.4541015625
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-05",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1599.5350409999955,
+      "firstRenderableMs": 23212,
+      "totalMs": 39443.561875000014,
+      "outputTokens": 4591,
+      "outputTokensSource": "provider",
+      "inputTokens": 83,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 121.3137285875543,
+        "source": "provider"
+      },
+      "costUsd": 0.00276705,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 17768,
+      "validity": {
+        "valid": null,
+        "reason": "no framework parser; HTML is checked by rendering only"
+      },
+      "renderablePrefixFraction": 0.42797927461139895,
+      "parse": null,
+      "render": {
+        "key": "html-control|deepseek-v4.1-flash|2d-05",
+        "format": "html-control",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-05",
+        "note": "fenced html extracted",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 86,
+        "interactiveControls": 0,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/html-control__deepseek-v4.1-flash__2d-05.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.8720703125,
+          4.3408203125,
+          4.4140625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 765231104,
+        "loadavgAfter": [
+          3.724609375,
+          4.24755859375,
+          4.376953125
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-07",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1683.4619579999708,
+      "firstRenderableMs": 10183,
+      "totalMs": 25621.71762499999,
+      "outputTokens": 3159,
+      "outputTokensSource": "provider",
+      "inputTokens": 83,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 131.96450250779242,
+        "source": "provider"
+      },
+      "costUsd": 0.00190785,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 10825,
+      "validity": {
+        "valid": null,
+        "reason": "no framework parser; HTML is checked by rendering only"
+      },
+      "renderablePrefixFraction": 0.6485148514851485,
+      "parse": null,
+      "render": {
+        "key": "html-control|deepseek-v4.1-flash|2d-07",
+        "format": "html-control",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-07",
+        "note": "no fence; whole output used",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 22,
+        "interactiveControls": 4,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/html-control__deepseek-v4.1-flash__2d-07.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.1796875,
+          3.99658203125,
+          4.2724609375
+        ],
+        "cpus": 10,
+        "freeMemBefore": 418381824,
+        "loadavgAfter": [
+          2.96875,
+          3.8701171875,
+          4.2177734375
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-09",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1078.5289589999593,
+      "firstRenderableMs": 6845,
+      "totalMs": 11180.304416999978,
+      "outputTokens": 1362,
+      "outputTokensSource": "provider",
+      "inputTokens": 85,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 134.827784052691,
+        "source": "provider"
+      },
+      "costUsd": 0.00082995,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 3890,
+      "validity": {
+        "valid": null,
+        "reason": "no framework parser; HTML is checked by rendering only"
+      },
+      "renderablePrefixFraction": 0.41785714285714287,
+      "parse": null,
+      "render": {
+        "key": "html-control|deepseek-v4.1-flash|2d-09",
+        "format": "html-control",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-09",
+        "note": "no fence; whole output used",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 37,
+        "interactiveControls": 0,
+        "overflow360": true,
+        "scrollWidth": 482,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/html-control__deepseek-v4.1-flash__2d-09.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.28662109375,
+          3.85107421875,
+          4.19580078125
+        ],
+        "cpus": 10,
+        "freeMemBefore": 832569344,
+        "loadavgAfter": [
+          3.0947265625,
+          3.7900390625,
+          4.16943359375
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-12",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1556.8957080000546,
+      "firstRenderableMs": 13395,
+      "totalMs": 33519.228250000044,
+      "outputTokens": 3372,
+      "outputTokensSource": "provider",
+      "inputTokens": 82,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 105.499183940003,
+        "source": "provider"
+      },
+      "costUsd": 0.0020355,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 11577,
+      "validity": {
+        "valid": null,
+        "reason": "no framework parser; HTML is checked by rendering only"
+      },
+      "renderablePrefixFraction": 0.6300863131935882,
+      "parse": null,
+      "render": {
+        "key": "html-control|deepseek-v4.1-flash|2d-12",
+        "format": "html-control",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-12",
+        "note": "no fence; whole output used",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 107,
+        "interactiveControls": 4,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/html-control__deepseek-v4.1-flash__2d-12.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.150390625,
+          3.666015625,
+          4.08935546875
+        ],
+        "cpus": 10,
+        "freeMemBefore": 556400640,
+        "loadavgAfter": [
+          3.22802734375,
+          3.63623046875,
+          4.06103515625
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-14",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1429.793249999988,
+      "firstRenderableMs": 9070,
+      "totalMs": 20222.129833000014,
+      "outputTokens": 2553,
+      "outputTokensSource": "provider",
+      "inputTokens": 85,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 135.85325000561676,
+        "source": "provider"
+      },
+      "costUsd": 0.00154455,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 8815,
+      "validity": {
+        "valid": null,
+        "reason": "no framework parser; HTML is checked by rendering only"
+      },
+      "renderablePrefixFraction": 0.5822050290135397,
+      "parse": null,
+      "render": {
+        "key": "html-control|deepseek-v4.1-flash|2d-14",
+        "format": "html-control",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-14",
+        "note": "no fence; whole output used",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 75,
+        "interactiveControls": 21,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/html-control__deepseek-v4.1-flash__2d-14.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.34130859375,
+          3.61328125,
+          4.0341796875
+        ],
+        "cpus": 10,
+        "freeMemBefore": 118996992,
+        "loadavgAfter": [
+          3.484375,
+          3.62255859375,
+          4.0263671875
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-01",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 3343.9812089999978,
+      "firstRenderableMs": 4196,
+      "totalMs": 23562.658209,
+      "outputTokens": 2446,
+      "outputTokensSource": "provider",
+      "inputTokens": 6236,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 120.97725286377539,
+        "source": "provider"
+      },
+      "costUsd": 0.002403,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 8818,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.957089552238806,
+      "parse": {
+        "p50Ms": 0.11075000000005275,
+        "p95Ms": 0.14411635000005846,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "jsonrender-shadcn|deepseek-v4.1-flash|2d-01",
+        "format": "jsonrender-shadcn",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-01",
+        "note": "shadcn Tailwind CSS built from class candidates (partial)",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 112,
+        "interactiveControls": 4,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/jsonrender-shadcn__deepseek-v4.1-flash__2d-01.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          4.94287109375,
+          4.50341796875,
+          4.46826171875
+        ],
+        "cpus": 10,
+        "freeMemBefore": 110198784,
+        "loadavgAfter": [
+          4.404296875,
+          4.39990234375,
+          4.43017578125
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-02",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2024.9735000000073,
+      "firstRenderableMs": 2612,
+      "totalMs": 22648.645791999996,
+      "outputTokens": 2683,
+      "outputTokensSource": "provider",
+      "inputTokens": 6236,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 130.09322306972203,
+        "source": "provider"
+      },
+      "costUsd": 0.0025452,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 9229,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.9737827715355806,
+      "parse": {
+        "p50Ms": 0.08456199999994851,
+        "p95Ms": 0.1404402000000232,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "jsonrender-shadcn|deepseek-v4.1-flash|2d-02",
+        "format": "jsonrender-shadcn",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-02",
+        "note": "shadcn Tailwind CSS built from class candidates (partial)",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 74,
+        "interactiveControls": 0,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/jsonrender-shadcn__deepseek-v4.1-flash__2d-02.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          5.1376953125,
+          4.6123046875,
+          4.50537109375
+        ],
+        "cpus": 10,
+        "freeMemBefore": 289259520,
+        "loadavgAfter": [
+          4.6455078125,
+          4.525390625,
+          4.4755859375
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-04",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2496.4324579999957,
+      "firstRenderableMs": 3247,
+      "totalMs": 17882.242999999988,
+      "outputTokens": 1890,
+      "outputTokensSource": "provider",
+      "inputTokens": 6234,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 122.8404571108361,
+        "source": "provider"
+      },
+      "costUsd": 0.0020691,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 6141,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.9477806788511749,
+      "parse": {
+        "p50Ms": 0.04562449999997398,
+        "p95Ms": 0.06020624999994766,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "jsonrender-shadcn|deepseek-v4.1-flash|2d-04",
+        "format": "jsonrender-shadcn",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-04",
+        "note": "shadcn Tailwind CSS built from class candidates (partial)",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 40,
+        "interactiveControls": 3,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/jsonrender-shadcn__deepseek-v4.1-flash__2d-04.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.84716796875,
+          4.4140625,
+          4.443359375
+        ],
+        "cpus": 10,
+        "freeMemBefore": 120406016,
+        "loadavgAfter": [
+          4.14599609375,
+          4.44384765625,
+          4.4521484375
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-05",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1820.7546250000014,
+      "firstRenderableMs": 2502,
+      "totalMs": 12730.80700000003,
+      "outputTokens": 1343,
+      "outputTokensSource": "provider",
+      "inputTokens": 6230,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 123.0974842134978,
+        "source": "provider"
+      },
+      "costUsd": 0.0017403,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 4609,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.9330985915492958,
+      "parse": {
+        "p50Ms": 0.04766699999998991,
+        "p95Ms": 0.059066649999971334,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "jsonrender-shadcn|deepseek-v4.1-flash|2d-05",
+        "format": "jsonrender-shadcn",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-05",
+        "note": "shadcn Tailwind CSS built from class candidates (partial)",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 55,
+        "interactiveControls": 0,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/jsonrender-shadcn__deepseek-v4.1-flash__2d-05.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.791015625,
+          4.3642578125,
+          4.4248046875
+        ],
+        "cpus": 10,
+        "freeMemBefore": 345604096,
+        "loadavgAfter": [
+          3.861328125,
+          4.3466796875,
+          4.4169921875
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-07",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2156.092875000031,
+      "firstRenderableMs": 2813,
+      "totalMs": 12613.828207999992,
+      "outputTokens": 1410,
+      "outputTokensSource": "provider",
+      "inputTokens": 6230,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 134.8284265285111,
+        "source": "provider"
+      },
+      "costUsd": 0.0017805,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 5180,
+      "validity": {
+        "valid": false,
+        "reason": "Invalid input: expected object, received null"
+      },
+      "renderablePrefixFraction": 0.9370629370629371,
+      "parse": {
+        "p50Ms": 0.06558350000000246,
+        "p95Ms": 0.0813937499999554,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "jsonrender-shadcn|deepseek-v4.1-flash|2d-07",
+        "format": "jsonrender-shadcn",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-07",
+        "note": "shadcn Tailwind CSS built from class candidates (partial)",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 34,
+        "interactiveControls": 5,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/jsonrender-shadcn__deepseek-v4.1-flash__2d-07.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.640625,
+          4.1357421875,
+          4.3271484375
+        ],
+        "cpus": 10,
+        "freeMemBefore": 71843840,
+        "loadavgAfter": [
+          3.28271484375,
+          4.03076171875,
+          4.2861328125
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-09",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2026.9907080000266,
+      "firstRenderableMs": 2576,
+      "totalMs": 10713.750457999995,
+      "outputTokens": 1090,
+      "outputTokensSource": "provider",
+      "inputTokens": 6232,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 125.47831773521813,
+        "source": "provider"
+      },
+      "costUsd": 0.0015888,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 3618,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.932806324110672,
+      "parse": {
+        "p50Ms": 0.031812499999944066,
+        "p95Ms": 0.03657884999992689,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "jsonrender-shadcn|deepseek-v4.1-flash|2d-09",
+        "format": "jsonrender-shadcn",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-09",
+        "note": "shadcn Tailwind CSS built from class candidates (partial)",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 72,
+        "interactiveControls": 0,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/jsonrender-shadcn__deepseek-v4.1-flash__2d-09.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.03076171875,
+          3.84228515625,
+          4.20166015625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 97665024,
+        "loadavgAfter": [
+          3.1728515625,
+          3.8466796875,
+          4.19873046875
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-12",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2231.25,
+      "firstRenderableMs": 2996,
+      "totalMs": 22829.670250000025,
+      "outputTokens": 2215,
+      "outputTokensSource": "provider",
+      "inputTokens": 6229,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 107.53251817939763,
+        "source": "provider"
+      },
+      "costUsd": 0.00226335,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 8063,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.9618320610687023,
+      "parse": {
+        "p50Ms": 0.09183300000000827,
+        "p95Ms": 0.21564935000003518,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "jsonrender-shadcn|deepseek-v4.1-flash|2d-12",
+        "format": "jsonrender-shadcn",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-12",
+        "note": "shadcn Tailwind CSS built from class candidates (partial)",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 119,
+        "interactiveControls": 0,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/jsonrender-shadcn__deepseek-v4.1-flash__2d-12.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.19970703125,
+          3.73388671875,
+          4.13134765625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 725417984,
+        "loadavgAfter": [
+          3.37646484375,
+          3.73486328125,
+          4.12158203125
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-14",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2655.122250000015,
+      "firstRenderableMs": 3289,
+      "totalMs": 16818.051790999947,
+      "outputTokens": 1734,
+      "outputTokensSource": "provider",
+      "inputTokens": 6232,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 122.43229728569108,
+        "source": "provider"
+      },
+      "costUsd": 0.0019752,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 6367,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.9510869565217391,
+      "parse": {
+        "p50Ms": 0.05985400000002983,
+        "p95Ms": 0.06735894999994799,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "jsonrender-shadcn|deepseek-v4.1-flash|2d-14",
+        "format": "jsonrender-shadcn",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-14",
+        "note": "shadcn Tailwind CSS built from class candidates (partial)",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 101,
+        "interactiveControls": 22,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/jsonrender-shadcn__deepseek-v4.1-flash__2d-14.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.44970703125,
+          3.67529296875,
+          4.072265625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 83951616,
+        "loadavgAfter": [
+          3.3017578125,
+          3.6171875,
+          4.041015625
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-01",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2444.500875,
+      "firstRenderableMs": 14751,
+      "totalMs": 43382.617792,
+      "outputTokens": 4297,
+      "outputTokensSource": "provider",
+      "inputTokens": 8882,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 104.9633037277204,
+        "source": "provider"
+      },
+      "costUsd": 0.0039105,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 13221,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.50730282375852,
+      "parse": {
+        "p50Ms": 0.25562550000000783,
+        "p95Ms": 0.8706452000000199,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-flow|deepseek-v4.1-flash|2d-01",
+        "format": "netra-flow",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-01",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 140,
+        "interactiveControls": 5,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-flow__deepseek-v4.1-flash__2d-01.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          4.5478515625,
+          4.40234375,
+          4.43603515625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 260407296,
+        "loadavgAfter": [
+          4.94287109375,
+          4.50341796875,
+          4.46826171875
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-02",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2478.5188329999946,
+      "firstRenderableMs": 8671,
+      "totalMs": 12386.426625000007,
+      "outputTokens": 916,
+      "outputTokensSource": "provider",
+      "inputTokens": 9030,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 92.45140540565085,
+        "source": "provider"
+      },
+      "costUsd": 0.0019041,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 2914,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.011627906976744186,
+      "parse": {
+        "p50Ms": 0.05533300000001873,
+        "p95Ms": 0.07688925000003338,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-flow|deepseek-v4.1-flash|2d-02",
+        "format": "netra-flow",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-02",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 58,
+        "interactiveControls": 8,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-flow__deepseek-v4.1-flash__2d-02.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          5.4462890625,
+          4.6435546875,
+          4.515625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 232390656,
+        "loadavgAfter": [
+          5.1376953125,
+          4.6123046875,
+          4.50537109375
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-04",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2606.758916999999,
+      "firstRenderableMs": 10442,
+      "totalMs": 24142.42420800001,
+      "outputTokens": 2357,
+      "outputTokensSource": "provider",
+      "inputTokens": 8723,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 109.44635181458806,
+        "source": "provider"
+      },
+      "costUsd": 0.00272265,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 7808,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.4317343173431734,
+      "parse": {
+        "p50Ms": 0.12025049999999737,
+        "p95Ms": 0.12942644999999403,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-flow|deepseek-v4.1-flash|2d-04",
+        "format": "netra-flow",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-04",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 175,
+        "interactiveControls": 35,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-flow__deepseek-v4.1-flash__2d-04.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          4.7109375,
+          4.60888671875,
+          4.51123046875
+        ],
+        "cpus": 10,
+        "freeMemBefore": 161579008,
+        "loadavgAfter": [
+          3.84716796875,
+          4.4140625,
+          4.443359375
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-05",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 3051.946291,
+      "firstRenderableMs": 8807,
+      "totalMs": 11257.130458,
+      "outputTokens": 794,
+      "outputTokensSource": "provider",
+      "inputTokens": 8556,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 96.76809000745493,
+        "source": "provider"
+      },
+      "costUsd": 0.0017598,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 2418,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.009569377990430622,
+      "parse": {
+        "p50Ms": 0.04989549999999099,
+        "p95Ms": 0.05415355000005208,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-flow|deepseek-v4.1-flash|2d-05",
+        "format": "netra-flow",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-05",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 181,
+        "interactiveControls": 7,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-flow__deepseek-v4.1-flash__2d-05.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          4.12451171875,
+          4.44580078125,
+          4.4541015625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 430964736,
+        "loadavgAfter": [
+          3.791015625,
+          4.3642578125,
+          4.4248046875
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-07",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2440.757082999975,
+      "firstRenderableMs": 13810,
+      "totalMs": 45108.12604199996,
+      "outputTokens": 4971,
+      "outputTokensSource": "provider",
+      "inputTokens": 8767,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 116.50589481570198,
+        "source": "provider"
+      },
+      "costUsd": 0.00420357,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 16643,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.5857011915673694,
+      "parse": {
+        "p50Ms": 0.21429200000000037,
+        "p95Ms": 0.23669344999999567,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-flow|deepseek-v4.1-flash|2d-07",
+        "format": "netra-flow",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-07",
+        "note": "",
+        "rendered": false,
+        "pageErrors": [
+          "Failed to execute 'write' on 'Document': missing ) after argument list"
+        ],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 98,
+        "interactiveControls": 7,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-flow__deepseek-v4.1-flash__2d-07.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.724609375,
+          4.24755859375,
+          4.376953125
+        ],
+        "cpus": 10,
+        "freeMemBefore": 201998336,
+        "loadavgAfter": [
+          3.640625,
+          4.1357421875,
+          4.3271484375
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-09",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2117.521624999994,
+      "firstRenderableMs": 3151,
+      "totalMs": 12150.375416000024,
+      "outputTokens": 970,
+      "outputTokensSource": "provider",
+      "inputTokens": 8721,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 96.6823617892387,
+        "source": "provider"
+      },
+      "costUsd": 0.00149501,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 3224,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.5752895752895753,
+      "parse": {
+        "p50Ms": 0.05337499999995998,
+        "p95Ms": 0.06811940000004599,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-flow|deepseek-v4.1-flash|2d-09",
+        "format": "netra-flow",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-09",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 61,
+        "interactiveControls": 3,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-flow__deepseek-v4.1-flash__2d-09.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          2.96875,
+          3.8701171875,
+          4.2177734375
+        ],
+        "cpus": 10,
+        "freeMemBefore": 231669760,
+        "loadavgAfter": [
+          3.03076171875,
+          3.84228515625,
+          4.20166015625
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-12",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2539.509166999953,
+      "firstRenderableMs": 5029,
+      "totalMs": 38800.410041999945,
+      "outputTokens": 3615,
+      "outputTokensSource": "provider",
+      "inputTokens": 8875,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 99.69415852247496,
+        "source": "provider"
+      },
+      "costUsd": 0.00350025,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 11962,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.796440489432703,
+      "parse": {
+        "p50Ms": 0.14535399999999754,
+        "p95Ms": 0.20373955000000632,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-flow|deepseek-v4.1-flash|2d-12",
+        "format": "netra-flow",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-12",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 82,
+        "interactiveControls": 7,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-flow__deepseek-v4.1-flash__2d-12.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.0947265625,
+          3.7900390625,
+          4.16943359375
+        ],
+        "cpus": 10,
+        "freeMemBefore": 271613952,
+        "loadavgAfter": [
+          3.19970703125,
+          3.73388671875,
+          4.13134765625
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-14",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1628.3495000000112,
+      "firstRenderableMs": 6501,
+      "totalMs": 7487.861584000057,
+      "outputTokens": 519,
+      "outputTokensSource": "provider",
+      "inputTokens": 8921,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 88.57392775367403,
+        "source": "provider"
+      },
+      "costUsd": 0.00164955,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 2052,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.02040816326530612,
+      "parse": {
+        "p50Ms": 0.03329099999996288,
+        "p95Ms": 0.035060449999969025,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-flow|deepseek-v4.1-flash|2d-14",
+        "format": "netra-flow",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-14",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 26,
+        "interactiveControls": 4,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-flow__deepseek-v4.1-flash__2d-14.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.22802734375,
+          3.63623046875,
+          4.06103515625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 95371264,
+        "loadavgAfter": [
+          3.44970703125,
+          3.67529296875,
+          4.072265625
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-01",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1858.9755000000005,
+      "firstRenderableMs": 1884,
+      "totalMs": 7746.726916999993,
+      "outputTokens": 611,
+      "outputTokensSource": "provider",
+      "inputTokens": 9523,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 103.7747616578767,
+        "source": "provider"
+      },
+      "costUsd": 0.00179505,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 2001,
+      "validity": {
+        "valid": false,
+        "reason": "1 prop errors"
+      },
+      "renderablePrefixFraction": 0.99375,
+      "parse": {
+        "p50Ms": 0.24012449999997898,
+        "p95Ms": 0.3702773999999977,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "openui-lang|deepseek-v4.1-flash|2d-01",
+        "format": "openui-lang",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-01",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "[openui] Rendered with 1 error:\n  - parser/type-mismatch: field \"/subtextVariant\" expects one of [\"text\", \"number\", \"metric\"] but got \"md\"\nSee https://www.openui.com/docs/openui-lang/reliability for h"
+        ],
+        "visibleElements": 135,
+        "interactiveControls": 0,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/openui-lang__deepseek-v4.1-flash__2d-01.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          4.404296875,
+          4.39990234375,
+          4.43017578125
+        ],
+        "cpus": 10,
+        "freeMemBefore": 244744192,
+        "loadavgAfter": [
+          4.29150390625,
+          4.37646484375,
+          4.42138671875
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-02",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1289.2345830000122,
+      "firstRenderableMs": 1312,
+      "totalMs": 5418.419499999989,
+      "outputTokens": 433,
+      "outputTokensSource": "provider",
+      "inputTokens": 9523,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 104.86331048467366,
+        "source": "provider"
+      },
+      "costUsd": 0.00029587,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 1567,
+      "validity": {
+        "valid": false,
+        "reason": "5 prop errors"
+      },
+      "renderablePrefixFraction": 0.9830508474576272,
+      "parse": {
+        "p50Ms": 0.18716649999998936,
+        "p95Ms": 0.2439562499999795,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "openui-lang|deepseek-v4.1-flash|2d-02",
+        "format": "openui-lang",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-02",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 1,
+        "consoleErrors": [
+          "[openui] Rendered with 5 errors:\n  - parser/unknown-function: Unknown function \"@MonthlyPayment\": not a built-in or action step. The call evaluates to null\n  - parser/unknown-function: Unknown functio"
+        ],
+        "visibleElements": 147,
+        "interactiveControls": 3,
+        "overflow360": true,
+        "scrollWidth": 371,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/openui-lang__deepseek-v4.1-flash__2d-02.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          4.6455078125,
+          4.525390625,
+          4.4755859375
+        ],
+        "cpus": 10,
+        "freeMemBefore": 102678528,
+        "loadavgAfter": [
+          4.43359375,
+          4.4833984375,
+          4.4609375
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-04",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2311.7288750000007,
+      "firstRenderableMs": 2312,
+      "totalMs": 7465.093916999991,
+      "outputTokens": 561,
+      "outputTokensSource": "provider",
+      "inputTokens": 9521,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 108.86090844095905,
+        "source": "provider"
+      },
+      "costUsd": 0.00176475,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 1674,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.9931506849315068,
+      "parse": {
+        "p50Ms": 0.17064550000003464,
+        "p95Ms": 0.1993148999999619,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "openui-lang|deepseek-v4.1-flash|2d-04",
+        "format": "openui-lang",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-04",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 148,
+        "interactiveControls": 1,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/openui-lang__deepseek-v4.1-flash__2d-04.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          4.14599609375,
+          4.44384765625,
+          4.4521484375
+        ],
+        "cpus": 10,
+        "freeMemBefore": 242794496,
+        "loadavgAfter": [
+          4.95263671875,
+          4.60888671875,
+          4.5107421875
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-05",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2713.5071669999743,
+      "firstRenderableMs": 2714,
+      "totalMs": 8474.594666999998,
+      "outputTokens": 652,
+      "outputTokensSource": "provider",
+      "inputTokens": 9517,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 113.17307713170428,
+        "source": "provider"
+      },
+      "costUsd": 0.00181875,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 1709,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.993103448275862,
+      "parse": {
+        "p50Ms": 0.19754199999999855,
+        "p95Ms": 0.26377740000005484,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "openui-lang|deepseek-v4.1-flash|2d-05",
+        "format": "openui-lang",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-05",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 200,
+        "interactiveControls": 1,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/openui-lang__deepseek-v4.1-flash__2d-05.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.861328125,
+          4.3466796875,
+          4.4169921875
+        ],
+        "cpus": 10,
+        "freeMemBefore": 93110272,
+        "loadavgAfter": [
+          3.8720703125,
+          4.3408203125,
+          4.4140625
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-07",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2537.948167000024,
+      "firstRenderableMs": 2538,
+      "totalMs": 6851.187708000012,
+      "outputTokens": 457,
+      "outputTokensSource": "provider",
+      "inputTokens": 9517,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 105.95284487586062,
+        "source": "provider"
+      },
+      "costUsd": 0.00170175,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 1763,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.9911504424778761,
+      "parse": {
+        "p50Ms": 0.15839600000003884,
+        "p95Ms": 0.2172023999999173,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "openui-lang|deepseek-v4.1-flash|2d-07",
+        "format": "openui-lang",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-07",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 86,
+        "interactiveControls": 8,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/openui-lang__deepseek-v4.1-flash__2d-07.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.28271484375,
+          4.03076171875,
+          4.2861328125
+        ],
+        "cpus": 10,
+        "freeMemBefore": 362233856,
+        "loadavgAfter": [
+          3.1796875,
+          3.99658203125,
+          4.2724609375
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-09",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1404.7648749999935,
+      "firstRenderableMs": 1405,
+      "totalMs": 8912.444458000013,
+      "outputTokens": 736,
+      "outputTokensSource": "provider",
+      "inputTokens": 9519,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 98.03295304005226,
+        "source": "provider"
+      },
+      "costUsd": 0.00186945,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 2383,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.9952380952380953,
+      "parse": {
+        "p50Ms": 0.17908350000004702,
+        "p95Ms": 0.2174360499999409,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "openui-lang|deepseek-v4.1-flash|2d-09",
+        "format": "openui-lang",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-09",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 196,
+        "interactiveControls": 1,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/openui-lang__deepseek-v4.1-flash__2d-09.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.1728515625,
+          3.8466796875,
+          4.19873046875
+        ],
+        "cpus": 10,
+        "freeMemBefore": 2282618880,
+        "loadavgAfter": [
+          3.28662109375,
+          3.85107421875,
+          4.19580078125
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-12",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2266.2590830000117,
+      "firstRenderableMs": 2266,
+      "totalMs": 15336.309707999928,
+      "outputTokens": 1180,
+      "outputTokensSource": "provider",
+      "inputTokens": 9516,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 90.282741349367,
+        "source": "provider"
+      },
+      "costUsd": 0.0021354,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 4360,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.9972375690607734,
+      "parse": {
+        "p50Ms": 0.2228334999999788,
+        "p95Ms": 0.2563291500000276,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "openui-lang|deepseek-v4.1-flash|2d-12",
+        "format": "openui-lang",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-12",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 86,
+        "interactiveControls": 11,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/openui-lang__deepseek-v4.1-flash__2d-12.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.37646484375,
+          3.73486328125,
+          4.12158203125
+        ],
+        "cpus": 10,
+        "freeMemBefore": 511754240,
+        "loadavgAfter": [
+          3.150390625,
+          3.666015625,
+          4.08935546875
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-14",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1663.1017090000678,
+      "firstRenderableMs": 1692,
+      "totalMs": 9016.142500000075,
+      "outputTokens": 828,
+      "outputTokensSource": "provider",
+      "inputTokens": 9519,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 112.60647445522912,
+        "source": "provider"
+      },
+      "costUsd": 0.00192465,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 2479,
+      "validity": {
+        "valid": true,
+        "reason": null
+      },
+      "renderablePrefixFraction": 0.9895833333333334,
+      "parse": {
+        "p50Ms": 0.180791499999998,
+        "p95Ms": 0.19796874999992728,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "openui-lang|deepseek-v4.1-flash|2d-14",
+        "format": "openui-lang",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-14",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 217,
+        "interactiveControls": 22,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/openui-lang__deepseek-v4.1-flash__2d-14.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          3.3017578125,
+          3.6171875,
+          4.041015625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 168837120,
+        "loadavgAfter": [
+          3.34130859375,
+          3.61328125,
+          4.0341796875
+        ],
+        "underLoad": false
+      }
+    }
+  ],
+  "groups": [
+    {
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "n": 8,
+      "ok": 8,
+      "ttftMs": {
+        "min": 1078.5289589999593,
+        "max": 1688.8698330000043,
+        "median": 1594.6641870000021,
+        "n": 8
+      },
+      "firstRenderableMs": {
+        "min": 6845,
+        "max": 23212,
+        "median": 13602,
+        "n": 8
+      },
+      "totalMs": {
+        "min": 11180.304416999978,
+        "max": 47374.74637500002,
+        "median": 27530.464770499995,
+        "n": 8
+      },
+      "outputTokens": {
+        "min": 1362,
+        "max": 5823,
+        "median": 3265.5,
+        "n": 8
+      },
+      "tokensPerSec": {
+        "min": 105.499183940003,
+        "max": 135.85325000561676,
+        "median": 128.11968494166405,
+        "n": 8
+      },
+      "validCount": 0,
+      "validDenom": 0
+    },
+    {
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "n": 8,
+      "ok": 8,
+      "ttftMs": {
+        "min": 1820.7546250000014,
+        "max": 3343.9812089999978,
+        "median": 2193.6714375000156,
+        "n": 8
+      },
+      "firstRenderableMs": {
+        "min": 2502,
+        "max": 4196,
+        "median": 2904.5,
+        "n": 8
+      },
+      "totalMs": {
+        "min": 10713.750457999995,
+        "max": 23562.658209,
+        "median": 17350.147395499967,
+        "n": 8
+      },
+      "outputTokens": {
+        "min": 1090,
+        "max": 2683,
+        "median": 1812,
+        "n": 8
+      },
+      "tokensPerSec": {
+        "min": 107.53251817939763,
+        "max": 134.8284265285111,
+        "median": 122.96897066216695,
+        "n": 8
+      },
+      "validCount": 7,
+      "validDenom": 8
+    },
+    {
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "n": 8,
+      "ok": 8,
+      "ttftMs": {
+        "min": 1628.3495000000112,
+        "max": 3051.946291,
+        "median": 2461.509853999997,
+        "n": 8
+      },
+      "firstRenderableMs": {
+        "min": 3151,
+        "max": 14751,
+        "median": 8739,
+        "n": 8
+      },
+      "totalMs": {
+        "min": 7487.861584000057,
+        "max": 45108.12604199996,
+        "median": 18264.42541650001,
+        "n": 8
+      },
+      "outputTokens": {
+        "min": 519,
+        "max": 4971,
+        "median": 1663.5,
+        "n": 8
+      },
+      "tokensPerSec": {
+        "min": 88.57392775367403,
+        "max": 116.50589481570198,
+        "median": 98.23112426496495,
+        "n": 8
+      },
+      "validCount": 8,
+      "validDenom": 8
+    },
+    {
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "n": 8,
+      "ok": 8,
+      "ttftMs": {
+        "min": 1289.2345830000122,
+        "max": 2713.5071669999743,
+        "median": 2062.617291500006,
+        "n": 8
+      },
+      "firstRenderableMs": {
+        "min": 1312,
+        "max": 2714,
+        "median": 2075,
+        "n": 8
+      },
+      "totalMs": {
+        "min": 5418.419499999989,
+        "max": 15336.309707999928,
+        "median": 8110.660791999995,
+        "n": 8
+      },
+      "outputTokens": {
+        "min": 433,
+        "max": 1180,
+        "median": 631.5,
+        "n": 8
+      },
+      "tokensPerSec": {
+        "min": 90.282741349367,
+        "max": 113.17307713170428,
+        "median": 105.40807768026714,
+        "n": 8
+      },
+      "validCount": 6,
+      "validDenom": 8
+    }
+  ],
+  "offline": {
+    "generatedAt": "2026-12-13T16:04:53.543Z",
+    "rows": [
+      {
+        "name": "@json-render/react",
+        "version": "0.23.2",
+        "license": "Apache-2.0",
+        "bundleKind": "minimal",
+        "installedBytes": 606208,
+        "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+        "minifiedBytes": 525971,
+        "gzipBytes": 115964,
+        "gzipBytesReactExternal": 112776,
+        "entry": "jsonrender.mjs"
+      },
+      {
+        "name": "@openuidev/react-lang",
+        "version": "1.1.1",
+        "license": "MIT",
+        "bundleKind": "minimal",
+        "installedBytes": 745472,
+        "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+        "minifiedBytes": 562684,
+        "gzipBytes": 130102,
+        "gzipBytesReactExternal": 126849,
+        "entry": "openui.mjs"
+      },
+      {
+        "name": "netra-artifacts (flow runtime)",
+        "version": "0.3.0-beta.0",
+        "license": "MIT",
+        "bundleKind": "minimal",
+        "installedBytes": 9625600,
+        "installedBytesNote": "dist/ folder of the repo package (not an npm install)",
+        "minifiedBytes": 793995,
+        "gzipBytes": 234513,
+        "gzipBytesReactExternal": 234513,
+        "entry": "netra-flow.mjs"
+      },
+      {
+        "name": "@a2ui/react",
+        "version": "0.15.0",
+        "license": "Apache-2.0",
+        "bundleKind": "whole",
+        "installedBytes": 6275072,
+        "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+        "minifiedBytes": 320811,
+        "gzipBytes": 86261,
+        "gzipBytesReactExternal": 82060,
+        "entry": "whole-a2ui-react.mjs"
+      },
+      {
+        "name": "@copilotkit/a2ui-renderer",
+        "version": "1.90.0",
+        "license": "MIT",
+        "bundleKind": "whole",
+        "installedBytes": 6848512,
+        "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+        "minifiedBytes": 692555,
+        "gzipBytes": 189512,
+        "gzipBytesReactExternal": 186657,
+        "entry": "whole-copilotkit-a2ui.mjs"
+      },
+      {
+        "name": "@hashbrownai/react",
+        "version": "0.8.3",
+        "license": "MIT",
+        "bundleKind": "whole",
+        "installedBytes": 581632,
+        "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+        "minifiedBytes": 2885617,
+        "gzipBytes": 721622,
+        "gzipBytesReactExternal": 718466,
+        "entry": "whole-hashbrown-react.mjs"
+      },
+      {
+        "name": "@tambo-ai/react",
+        "version": "1.4.0",
+        "license": "MIT",
+        "bundleKind": "whole",
+        "installedBytes": 16584704,
+        "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+        "minifiedBytes": 2200815,
+        "gzipBytes": 501830,
+        "gzipBytesReactExternal": 499164,
+        "entry": "whole-tambo-react.mjs"
+      },
+      {
+        "name": "@mcp-ui/client",
+        "version": "7.1.1",
+        "license": "Apache-2.0",
+        "bundleKind": "whole",
+        "installedBytes": 7507968,
+        "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+        "minifiedBytes": 481558,
+        "gzipBytes": 110796,
+        "gzipBytesReactExternal": 107647,
+        "entry": "whole-mcp-ui-client.mjs"
+      },
+      {
+        "name": "@modelcontextprotocol/ext-apps/react",
+        "version": "2.0.4",
+        "license": "MIT",
+        "bundleKind": "whole",
+        "installedBytes": 1871872,
+        "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+        "minifiedBytes": 677767,
+        "gzipBytes": 151632,
+        "gzipBytesReactExternal": 148590,
+        "entry": "whole-ext-apps-react.mjs"
+      },
+      {
+        "name": "@ag-ui/core",
+        "version": "1.0.5",
+        "license": "MIT",
+        "bundleKind": "protocol (no renderer)",
+        "installedBytes": 1212416,
+        "installedBytesNote": "own package folder under sandbox/node_modules (excludes dependencies not in that folder)",
+        "minifiedBytes": 14517,
+        "gzipBytes": 3566,
+        "gzipBytesReactExternal": 3566,
+        "entry": "whole-ag-ui-core.mjs"
+      }
+    ]
+  }
+}

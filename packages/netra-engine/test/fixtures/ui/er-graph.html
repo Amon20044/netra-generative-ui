@@ -1,0 +1,7 @@
+<div class="nx-tile"><div class="nx-head"><span class="nx-head-icon"><span class="nx-icon" data-icon="table"></span></span><div><div class="nx-head-title">Store database</div><div class="nx-head-sub">Four tables and how they relate</div></div></div>
+<div class="nx-graph" data-dir="right" data-edges="users--orders|1:N, orders--items|1:N, products--items|1:N">
+  <div class="nx-gnode nx-entity" data-id="users"><header>users</header><ul><li data-key="PK">id <i>uuid</i></li><li>email <i>text</i></li><li>created_at <i>timestamp</i></li></ul></div>
+  <div class="nx-gnode nx-entity" data-id="orders"><header>orders</header><ul><li data-key="PK">id <i>uuid</i></li><li data-key="FK">user_id <i>uuid</i></li><li>total <i>numeric</i></li></ul></div>
+  <div class="nx-gnode nx-entity" data-id="items"><header>order_items</header><ul><li data-key="PK">id <i>uuid</i></li><li data-key="FK">order_id <i>uuid</i></li><li data-key="FK">product_id <i>uuid</i></li><li>qty <i>int</i></li></ul></div>
+  <div class="nx-gnode nx-entity" data-id="products"><header>products</header><ul><li data-key="PK">id <i>uuid</i></li><li>name <i>text</i></li><li>price <i>numeric</i></li></ul></div>
+</div></div>

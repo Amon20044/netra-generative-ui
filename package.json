@@ -1,0 +1,18 @@
+{
+  "name": "netra-generative-ui",
+  "private": true,
+  "description": "Generative UI for AI apps. The netra-engine library, its docs and benchmarks.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w netra-engine",
+    "test": "npm run ci -w netra-engine",
+    "typecheck": "npm run typecheck -w netra-engine",
+    "bench:parser": "npm run bench:parser -w netra-engine"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  }
+}

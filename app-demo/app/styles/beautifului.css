@@ -1,0 +1,186 @@
+/* Chat and generated visuals inherit the same palette, fonts and controls as the site. */
+.bui-root {
+  --bui-page:var(--bg);
+  --bui-canvas:var(--shell);
+  --bui-surface:var(--panel);
+  --bui-inset:var(--shell);
+  --bui-hover:var(--bg-hover);
+  --bui-hover-2:color-mix(in srgb,var(--fg) 9%,var(--panel));
+  --bui-field:var(--bui-hover);
+  --bui-ink:var(--fg);
+  --bui-ink-2:var(--fg-muted);
+  --bui-ink-3:color-mix(in srgb,var(--fg-muted) 94%,var(--fg));
+  --bui-line:var(--border);
+  --bui-line-strong:var(--border-strong);
+  --bui-line-soft:var(--border);
+  --bui-stripe:color-mix(in srgb,var(--fg) 5%,transparent);
+  --bui-accent:var(--accent-solid-from);
+  --bui-accent-ink:var(--accent-text);
+  --bui-accent-tint:var(--accent-soft-bg);
+  --bui-green:var(--success-fg);
+  --bui-orange:var(--warning-fg);
+  --bui-red:var(--danger-fg);
+  --bui-green-tint:color-mix(in srgb,var(--success-fg) 12%,transparent);
+  --bui-orange-tint:color-mix(in srgb,var(--warning-fg) 12%,transparent);
+  --bui-red-tint:color-mix(in srgb,var(--danger-fg) 12%,transparent);
+  --bui-shadow-hairline:0 0 0 1px var(--border);
+  --bui-shadow-btn:var(--shadow-button);
+  --bui-shadow-card:var(--shadow-card);
+  --bui-shadow-raised:var(--shadow-shell);
+  --bui-shadow-overlay:var(--shadow-float);
+  --bui-shadow-inset-field:inset 0 1px 2px #0001;
+  --nx-bg: var(--bui-page);
+  --nx-fg: var(--bui-ink);
+  --nx-muted: var(--bui-ink-2);
+  --nx-border: var(--bui-line);
+  --nx-surface: var(--bui-canvas);
+  --nx-panel: var(--bui-surface);
+  --nx-well: var(--bui-inset);
+  --nx-primary: var(--bui-accent);
+  --nx-good: var(--bui-green);
+  --nx-warn: var(--bui-orange);
+  --nx-bad: var(--bui-red);
+  --nx-focus: var(--bui-accent);
+
+  background:var(--bg);
+  color:var(--fg);
+}
+/* ---- Beautiful UI 3x3 Pixel Grid Loader ---- */
+@keyframes bui-px-pulse {
+  0%, 100% { opacity: 0.2; transform: scale(0.84); }
+  45% { opacity: 1; transform: scale(1); }
+}
+
+.bui-pixel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 3.5px);
+  gap: 2px;
+  flex: none;
+}
+.bui-pixel-grid i {
+  display: block;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 1px;
+  background: var(--bui-ink-2);
+  animation: bui-px-pulse 1.2s ease-in-out infinite;
+}
+.bui-pixel-grid i:nth-child(1) { animation-delay: 0ms; }
+.bui-pixel-grid i:nth-child(2) { animation-delay: 110ms; }
+.bui-pixel-grid i:nth-child(3) { animation-delay: 220ms; }
+.bui-pixel-grid i:nth-child(4) { animation-delay: 330ms; }
+.bui-pixel-grid i:nth-child(5) { animation-delay: 440ms; }
+.bui-pixel-grid i:nth-child(6) { animation-delay: 550ms; }
+.bui-pixel-grid i:nth-child(7) { animation-delay: 660ms; }
+.bui-pixel-grid i:nth-child(8) { animation-delay: 770ms; }
+.bui-pixel-grid i:nth-child(9) { animation-delay: 880ms; }
+
+@keyframes bui-shimmer {
+  0% { opacity: 1; }
+  100% { opacity: 0.5; }
+}
+.bui-shimmer {
+  color: var(--bui-ink-3);
+  animation: bui-shimmer 1.4s ease-in-out infinite alternate;
+}
+
+/* ---- Beautiful UI Trace & Tool Chip Styling ---- */
+.bui-root .bui-trace [data-nx-ws],
+.bui-root .bui-trace [data-nx-agent] {
+  color: var(--bui-ink-2);
+}
+.bui-root .bui-trace .nx-think-panel {
+  border-left-color: var(--bui-line);
+}
+.bui-root .bui-trace .nx-think-head:hover {
+  background: var(--bui-hover);
+  color: var(--bui-ink);
+}
+
+/* Prompt bar focus ring: subtle hairline shift, never an ugly harsh box */
+.bui-composer-shell {
+  background: var(--bui-surface);
+  box-shadow: var(--bui-shadow-raised);
+  border-radius: 20px;
+  transition: box-shadow 150ms ease, background 150ms ease;
+}
+.bui-composer-shell:focus-within {
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--accent-text) 55%,var(--border)),0 0 0 4px color-mix(in srgb,var(--accent-text) 6%,transparent),0 8px 24px #0000000a;
+}
+.bui-composer-shell textarea:focus,
+.bui-composer-shell textarea:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bui-pixel-grid i,
+  .bui-shimmer {
+    animation: none;
+  }
+  .bui-shimmer {
+    color: var(--bui-ink-2);
+    background: none;
+  }
+}
+
+.bui-root .netra-new-chat { min-height:40px; justify-content:flex-start; margin-bottom:10px; padding-inline:14px; gap:8px; font-size:14px; }
+.bui-root .netra-send { padding:0; width:36px; height:36px; flex-shrink:0; }
+.bui-root .netra-send:disabled { opacity:.5; cursor:default; box-shadow:none; }
+.netra-welcome {
+  isolation:isolate; position:relative; display:grid; align-content:center; justify-items:center;
+  min-height:100dvh; padding:78px 24px 10vh;
+}
+.netra-welcome::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background-image:radial-gradient(circle,var(--border-strong) .85px,transparent 1px);
+  background-size:22px 22px; opacity:.58;
+  mask-image:radial-gradient(ellipse 65% 57% at 50% 28%,black,transparent);
+}
+.netra-start { min-width:0; width:min(100%,45.5rem); }
+.netra-intro { margin:0 auto 32px; text-align:center; }
+.netra-intro p { font-size:14px; color:var(--fg-muted); font-weight:500; }
+.netra-intro h1 { font-size:clamp(30px,3.25vw,44px); letter-spacing:-.051em; font-weight:640; line-height:1.11; margin:8px auto 0; text-wrap:balance; }
+.netra-intro em { color:var(--accent-text); font-style:normal; }
+.netra-signal { display:flex; align-items:center; justify-content:center; gap:14px; margin-bottom:4px; }
+.netra-signal span { width:78px; background:linear-gradient(90deg,transparent,var(--accent-text)); height:1px; opacity:.5; position:relative; }
+.netra-signal span::after { content:""; width:6px; height:6px; border-radius:50%; position:absolute; right:0; top:-2.5px; background:var(--accent-text); box-shadow:0 0 0 4px var(--accent-soft-bg); }
+.netra-signal span:last-child { transform:rotate(180deg); }
+.netra-welcome .bui-composer-shell { padding:17px 15px 13px; }
+.netra-welcome textarea { min-height:70px; }
+.netra-suggestions { margin-top:32px; }
+.netra-ideas-head { display:flex; align-items:center; justify-content:space-between; font-size:13px; margin-bottom:7px; }
+.netra-ideas-head h2 { font-weight:580; }
+.netra-ideas-head button { display:flex; gap:4px; align-items:center; color:var(--fg-muted); min-height:32px; padding:0 4px; cursor:pointer; }
+.netra-ideas-head button:hover { color:var(--accent-text); }
+.netra-ideas-head [aria-expanded=true] svg { transform:rotate(180deg); }
+.netra-ideas { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.netra-ideas button {
+  --picture:var(--accent-text);
+  display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center;
+  border-radius:15px; border:1px solid var(--border); padding:14px;
+  background:linear-gradient(0deg,var(--panel) 38%,color-mix(in srgb,var(--picture) 5%,var(--panel)));
+  font-size:13px; font-weight:510; line-height:1.4; text-align:left; cursor:pointer;
+  box-shadow:var(--shadow-card); transition:border-color .18s, box-shadow .18s;
+}
+.netra-ideas [data-idea=heart] { --picture:#ec516b; }
+.netra-ideas [data-idea=dna] { --picture:light-dark(#008675,#4edec6); }
+.netra-ideas button>svg { color:var(--fg-muted); }
+.netra-ideas button:hover,.netra-ideas button:focus-visible { border-color:color-mix(in srgb,var(--picture) 55%,var(--border)); box-shadow:var(--shadow-dropdown); }
+.netra-ideas button:hover>svg { color:var(--picture); }
+.netra-sketch { display:flex; justify-content:center; grid-column:1/-1; align-items:center; color:var(--picture); height:55px; }
+.netra-sketch svg { width:100%; height:44px; stroke:currentColor; stroke-width:2; fill:none; stroke-linejoin:round; stroke-linecap:round; }
+.netra-sketch rect,.netra-sketch circle { fill:currentColor; stroke:none; }
+.netra-sketch svg[width="14"] { width:29px; stroke-width:1.5; }
+@media (max-width:740px) {
+  .netra-welcome { padding:80px 16px 42px; }
+  .netra-intro { margin-bottom:24px; }
+  .netra-intro h1 { max-width:16ch; font-size:33px; }
+  .netra-suggestions { margin-top:19px; }
+  .netra-ideas { grid-template-columns:1fr; gap:8px; }
+  .netra-ideas button { grid-template-columns:60px 1fr auto; padding:11px 12px; gap:13px; font-size:14px; }
+  .netra-sketch { height:30px; grid-column:auto; }
+  .netra-sketch svg { height:28px; stroke-width:3; }
+  .netra-welcome .bui-composer-shell { padding:12px 9px 10px; }
+  .netra-welcome textarea { min-height:60px; }
+}

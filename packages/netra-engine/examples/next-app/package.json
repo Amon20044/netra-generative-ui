@@ -1,0 +1,19 @@
+{
+  "name": "netra-example",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Illustrative Next.js wiring for netra-engine. The runnable, styled integration lives in the repo's my-app project.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^4.0.0-canary.66",
+    "ai": "^7.0.0-canary.159",
+    "netra-engine": "^0.2.0-beta.1",
+    "next": "^16",
+    "react": "^19",
+    "react-dom": "^19"
+  }
+}

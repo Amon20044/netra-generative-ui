@@ -1,0 +1,135 @@
+{
+  "node": "v24.22.2",
+  "arch": "arm64",
+  "upstream": "e1b9028e6c0f68a4527ec23b209771baeee35f78",
+  "rows": [
+    {
+      "kind": "box",
+      "engine": "Netra",
+      "triangles": 12,
+      "max_relative_error": 7.066e-7,
+      "median_ms": 0.022,
+      "p95_ms": 0.0501
+    },
+    {
+      "kind": "box",
+      "engine": "Sculta",
+      "triangles": 12,
+      "max_relative_error": 1.115e-7,
+      "median_ms": 0.0436,
+      "p95_ms": 0.0646
+    },
+    {
+      "kind": "cylinder",
+      "engine": "Netra",
+      "triangles": 128,
+      "max_relative_error": 0.000001286,
+      "median_ms": 0.0847,
+      "p95_ms": 0.1612
+    },
+    {
+      "kind": "cylinder",
+      "engine": "Sculta",
+      "triangles": 124,
+      "max_relative_error": 9.195e-8,
+      "median_ms": 0.1751,
+      "p95_ms": 0.2267
+    },
+    {
+      "kind": "assembly",
+      "engine": "Netra",
+      "triangles": 1120,
+      "max_relative_error": 0.000001599,
+      "median_ms": 0.3877,
+      "p95_ms": 0.4968
+    },
+    {
+      "kind": "assembly",
+      "engine": "Sculta",
+      "triangles": 1088,
+      "max_relative_error": 7.602e-7,
+      "median_ms": 1.2503,
+      "p95_ms": 1.326
+    },
+    {
+      "kind": "bore",
+      "engine": "Netra",
+      "triangles": 288,
+      "max_relative_error": 0.00001294,
+      "median_ms": 0.1399,
+      "p95_ms": 0.2437
+    },
+    {
+      "kind": "bore",
+      "engine": "Sculta",
+      "triangles": 144,
+      "max_relative_error": 1.126e-7,
+      "median_ms": 0.6337,
+      "p95_ms": 0.7188
+    },
+    {
+      "kind": "blind",
+      "engine": "Netra",
+      "triangles": 288,
+      "max_relative_error": 0.000006687,
+      "median_ms": 0.1324,
+      "p95_ms": 0.1924
+    },
+    {
+      "kind": "blind",
+      "engine": "Sculta",
+      "triangles": 140,
+      "max_relative_error": 1.12e-7,
+      "median_ms": 0.4814,
+      "p95_ms": 0.5469
+    },
+    {
+      "kind": "edge",
+      "engine": "Netra",
+      "triangles": 80,
+      "max_relative_error": 6.628e-7,
+      "median_ms": 0.0805,
+      "p95_ms": 0.137
+    },
+    {
+      "kind": "edge",
+      "engine": "Sculta",
+      "triangles": 80,
+      "max_relative_error": 1.1e-7,
+      "median_ms": 0.3367,
+      "p95_ms": 0.3992
+    },
+    {
+      "kind": "cross",
+      "engine": "Netra",
+      "triangles": 288,
+      "max_relative_error": 0.00003074,
+      "median_ms": 0.1321,
+      "p95_ms": 0.1971
+    },
+    {
+      "kind": "cross",
+      "engine": "Sculta",
+      "triangles": 144,
+      "max_relative_error": 1.141e-7,
+      "median_ms": 0.5795,
+      "p95_ms": 0.6258
+    },
+    {
+      "kind": "compound",
+      "engine": "Netra",
+      "triangles": 620,
+      "max_relative_error": 7.955e-7,
+      "median_ms": 4.3537,
+      "p95_ms": 5.7137
+    },
+    {
+      "kind": "compound",
+      "engine": "Sculta",
+      "triangles": 284,
+      "max_relative_error": 1.138e-7,
+      "median_ms": 1.5208,
+      "p95_ms": 1.6818
+    }
+  ]
+}

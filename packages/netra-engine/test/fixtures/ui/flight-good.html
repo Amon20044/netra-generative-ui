@@ -1,0 +1,15 @@
+<div class="nx-card nx-stack">
+ <div class="nx-fields">
+  <label class="nx-field"><span class="nx-label">Flight</span><select id="f" class="nx-input"><option value="0">NX 214 · SFO to JFK</option><option value="1">NX 88 · LHR to DXB</option></select></label>
+  <label class="nx-field"><span class="nx-label">Journey <span class="nx-value" id="pv">46%</span></span><input id="p" type="range" min="0" max="100" value="46"></label>
+ </div>
+ <div class="nx-stack nx-gap-2">
+  <div class="nx-row nx-between nx-nowrap"><div><div class="nx-h2" id="a">SFO</div><div class="nx-muted">San Francisco</div></div><span class="nx-badge" data-tone="good">On time</span><div class="nx-text-right"><div class="nx-h2" id="b">JFK</div><div class="nx-muted">New York</div></div></div>
+  <div class="nx-track" id="t" style="--v:.46"><span class="nx-track-dot"><span class="nx-icon" data-icon="plane"></span></span></div>
+ </div>
+ <div class="nx-stats"><div class="nx-stat"><span class="nx-stat-value" id="c">1,914 km</span><span class="nx-stat-label">Covered</span></div><div class="nx-stat"><span class="nx-stat-value">2,246 km</span><span class="nx-stat-label">Remaining</span></div><div class="nx-stat"><span class="nx-stat-value">820 km/h</span><span class="nx-stat-label">Ground speed</span></div></div>
+ <div class="nx-fields"><div class="nx-field"><span class="nx-label">Units</span><div class="nx-segment"><button type="button" aria-pressed="true">Kilometres</button><button type="button" aria-pressed="false">Miles</button></div></div><div class="nx-field"><span class="nx-label">Load <span class="nx-value">72%</span></span><div class="nx-meter" style="--v:.72"></div></div></div>
+ <ul class="nx-list"><li><span class="nx-icon-box"><span class="nx-icon" data-icon="bell"></span></span><span class="nx-grow">Landing alert</span><input class="nx-switch" type="checkbox" checked aria-label="Landing alert"></li></ul>
+ <div class="nx-row"><button class="nx-btn">Share trip</button><button class="nx-btn nx-btn-ghost">Details</button><button>Raw</button></div>
+</div>
+<script>p.addEventListener("input",()=>{pv.textContent=p.value+"%";t.style.setProperty("--v",p.value/100);c.textContent=Math.round(41.6*p.value).toLocaleString()+" km"});document.querySelectorAll("button,select,.nx-switch").forEach(e=>e.addEventListener("click",()=>{e.toggleAttribute("data-x");e.setAttribute("aria-pressed",e.getAttribute("aria-pressed")!=="true")}))</script>

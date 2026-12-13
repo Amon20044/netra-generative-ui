@@ -1,0 +1,4349 @@
+{
+  "generatedAt": "2026-11-22T20:05:07.540Z",
+  "rows": [
+    {
+      "file": "html-control__claude-haiku-5-5__2d-01.json",
+      "format": "html-control",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 699,
+        "renderablePrefixes": 362,
+        "firstRenderableMs": 15466,
+        "firstRenderableChars": 4453,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__claude-haiku-5-5__2d-02.json",
+      "format": "html-control",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 756,
+        "renderablePrefixes": 566,
+        "firstRenderableMs": 15441,
+        "firstRenderableChars": 2532,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__claude-haiku-5-5__2d-04.json",
+      "format": "html-control",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 592,
+        "renderablePrefixes": 373,
+        "firstRenderableMs": 9250,
+        "firstRenderableChars": 2813,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__claude-haiku-5-5__2d-05.json",
+      "format": "html-control",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 592,
+        "renderablePrefixes": 349,
+        "firstRenderableMs": 7463,
+        "firstRenderableChars": 3386,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__claude-haiku-5-5__2d-07.json",
+      "format": "html-control",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 718,
+        "renderablePrefixes": 498,
+        "firstRenderableMs": 5416,
+        "firstRenderableChars": 3023,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__claude-haiku-5-5__2d-09.json",
+      "format": "html-control",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 365,
+        "renderablePrefixes": 208,
+        "firstRenderableMs": 7148,
+        "firstRenderableChars": 1839,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__claude-haiku-5-5__2d-12.json",
+      "format": "html-control",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 829,
+        "renderablePrefixes": 810,
+        "firstRenderableMs": 10674,
+        "firstRenderableChars": 217,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__claude-haiku-5-5__2d-14.json",
+      "format": "html-control",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 584,
+        "renderablePrefixes": 357,
+        "firstRenderableMs": 5681,
+        "firstRenderableChars": 2666,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__deepseek-v4.1-flash__2d-01.json",
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "hasFence": true,
+        "preamble": true,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 713,
+        "renderablePrefixes": 251,
+        "firstRenderableMs": 12543,
+        "firstRenderableChars": 7241,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__deepseek-v4.1-flash__2d-02.json",
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 417,
+        "renderablePrefixes": 274,
+        "firstRenderableMs": 5252,
+        "firstRenderableChars": 2161,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__deepseek-v4.1-flash__2d-04.json",
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 512,
+        "renderablePrefixes": 277,
+        "firstRenderableMs": 8258,
+        "firstRenderableChars": 3524,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__deepseek-v4.1-flash__2d-05.json",
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 490,
+        "renderablePrefixes": 118,
+        "firstRenderableMs": 13173,
+        "firstRenderableChars": 6106,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__deepseek-v4.1-flash__2d-07.json",
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 869,
+        "renderablePrefixes": 486,
+        "firstRenderableMs": 10073,
+        "firstRenderableChars": 6035,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__deepseek-v4.1-flash__2d-09.json",
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 447,
+        "renderablePrefixes": 205,
+        "firstRenderableMs": 7444,
+        "firstRenderableChars": 3344,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__deepseek-v4.1-flash__2d-12.json",
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 892,
+        "renderablePrefixes": 521,
+        "firstRenderableMs": 11363,
+        "firstRenderableChars": 5230,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__deepseek-v4.1-flash__2d-14.json",
+      "format": "html-control",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 565,
+        "renderablePrefixes": 288,
+        "firstRenderableMs": 10017,
+        "firstRenderableChars": 3848,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__gpt-6-luna__2d-01.json",
+      "format": "html-control",
+      "model": "gpt-6-luna",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 2480,
+        "renderablePrefixes": 2476,
+        "firstRenderableMs": 8288,
+        "firstRenderableChars": 22,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__gpt-6-luna__2d-02.json",
+      "format": "html-control",
+      "model": "gpt-6-luna",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 3693,
+        "renderablePrefixes": 1992,
+        "firstRenderableMs": 15300,
+        "firstRenderableChars": 4978,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__gpt-6-luna__2d-04.json",
+      "format": "html-control",
+      "model": "gpt-6-luna",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 2333,
+        "renderablePrefixes": 2329,
+        "firstRenderableMs": 13060,
+        "firstRenderableChars": 22,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__gpt-6-luna__2d-05.json",
+      "format": "html-control",
+      "model": "gpt-6-luna",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 4203,
+        "renderablePrefixes": 2688,
+        "firstRenderableMs": 18265,
+        "firstRenderableChars": 4418,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__gpt-6-luna__2d-07.json",
+      "format": "html-control",
+      "model": "gpt-6-luna",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 2436,
+        "renderablePrefixes": 1279,
+        "firstRenderableMs": 10725,
+        "firstRenderableChars": 3471,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__gpt-6-luna__2d-09.json",
+      "format": "html-control",
+      "model": "gpt-6-luna",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 1233,
+        "renderablePrefixes": 427,
+        "firstRenderableMs": 12041,
+        "firstRenderableChars": 2336,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__gpt-6-luna__2d-12.json",
+      "format": "html-control",
+      "model": "gpt-6-luna",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 3596,
+        "renderablePrefixes": 3592,
+        "firstRenderableMs": 8217,
+        "firstRenderableChars": 21,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "html-control__gpt-6-luna__2d-14.json",
+      "format": "html-control",
+      "model": "gpt-6-luna",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "hasFence": false,
+        "preamble": false,
+        "hasHtmlTag": true,
+        "validator": null,
+        "reason": "no framework parser; HTML is checked by rendering only",
+        "valid": null
+      },
+      "streaming": {
+        "prefixes": 2472,
+        "renderablePrefixes": 1388,
+        "firstRenderableMs": 12370,
+        "firstRenderableChars": 3045,
+        "method": "approximation (common block tag)"
+      },
+      "parse": {
+        "runs": 0,
+        "reason": "no framework validator"
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__claude-haiku-5-5__2d-01.json",
+      "format": "jsonrender-shadcn",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 164,
+        "renderablePrefixes": 143,
+        "firstRenderableMs": 6260,
+        "firstRenderableChars": 321,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.12189600000010614,
+        "p95Ms": 0.5161292000001823,
+        "meanMs": 0.17015009999997802,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 85000192,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.098Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 89407488,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.108Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__claude-haiku-5-5__2d-02.json",
+      "format": "jsonrender-shadcn",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 209,
+        "renderablePrefixes": 190,
+        "firstRenderableMs": 15017,
+        "firstRenderableChars": 312,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.11606250000022555,
+        "p95Ms": 0.1564187500000572,
+        "meanMs": 0.12156040000008943,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 89899008,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.110Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 86458368,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.113Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__claude-haiku-5-5__2d-04.json",
+      "format": "jsonrender-shadcn",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 398,
+        "renderablePrefixes": 387,
+        "firstRenderableMs": 17965,
+        "firstRenderableChars": 195,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.24372950000019955,
+        "p95Ms": 0.5575062499997332,
+        "meanMs": 0.3119562500000484,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 88276992,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.115Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 88473600,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.121Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__claude-haiku-5-5__2d-05.json",
+      "format": "jsonrender-shadcn",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 254,
+        "renderablePrefixes": 240,
+        "firstRenderableMs": 17387,
+        "firstRenderableChars": 218,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.10572900000011032,
+        "p95Ms": 0.2643940499999418,
+        "meanMs": 0.13946245000006458,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 88735744,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.123Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80691200,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.126Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__claude-haiku-5-5__2d-07.json",
+      "format": "jsonrender-shadcn",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 162,
+        "renderablePrefixes": 148,
+        "firstRenderableMs": 7428,
+        "firstRenderableChars": 268,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.06268800000020747,
+        "p95Ms": 0.19541184999980035,
+        "meanMs": 0.09628959999997733,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.127Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.129Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__claude-haiku-5-5__2d-09.json",
+      "format": "jsonrender-shadcn",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 71,
+        "renderablePrefixes": 56,
+        "firstRenderableMs": 4626,
+        "firstRenderableChars": 278,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.022208000000091488,
+        "p95Ms": 0.07692470000024516,
+        "meanMs": 0.03146255000003748,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.130Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.131Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__claude-haiku-5-5__2d-12.json",
+      "format": "jsonrender-shadcn",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 315,
+        "renderablePrefixes": 304,
+        "firstRenderableMs": 8388,
+        "firstRenderableChars": 204,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.0858335000000352,
+        "p95Ms": 0.2412896000002548,
+        "meanMs": 0.11367510000000039,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.132Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.135Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__claude-haiku-5-5__2d-14.json",
+      "format": "jsonrender-shadcn",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 410,
+        "renderablePrefixes": 397,
+        "firstRenderableMs": 18686,
+        "firstRenderableChars": 225,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.15760450000016135,
+        "p95Ms": 0.8918848000002759,
+        "meanMs": 0.2729977500000132,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.137Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.142Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__deepseek-v4.1-flash__2d-01.json",
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 599,
+        "renderablePrefixes": 577,
+        "firstRenderableMs": 2430,
+        "firstRenderableChars": 294,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.4715209999999388,
+        "p95Ms": 0.8654916500002857,
+        "meanMs": 0.540277049999986,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.147Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.159Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__deepseek-v4.1-flash__2d-02.json",
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 303,
+        "renderablePrefixes": 286,
+        "firstRenderableMs": 1824,
+        "firstRenderableChars": 230,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.1963745000000472,
+        "p95Ms": 0.5218618499998229,
+        "meanMs": 0.22987279999999827,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.160Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.165Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__deepseek-v4.1-flash__2d-04.json",
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 1201,
+        "renderablePrefixes": 1179,
+        "firstRenderableMs": 2564,
+        "firstRenderableChars": 245,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.9617085000002135,
+        "p95Ms": 2.6662639499998932,
+        "meanMs": 1.122916599999985,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.172Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.195Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__deepseek-v4.1-flash__2d-05.json",
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 239,
+        "renderablePrefixes": 221,
+        "firstRenderableMs": 2062,
+        "firstRenderableChars": 226,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.33387450000009267,
+        "p95Ms": 7.4174437500001025,
+        "meanMs": 1.5223749000000226,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.200Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.231Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__deepseek-v4.1-flash__2d-07.json",
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 220,
+        "renderablePrefixes": 204,
+        "firstRenderableMs": 1819,
+        "firstRenderableChars": 223,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.2661249999998745,
+        "p95Ms": 2.361329499999921,
+        "meanMs": 0.7207833999998684,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.234Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.256Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__deepseek-v4.1-flash__2d-09.json",
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 210,
+        "renderablePrefixes": 190,
+        "firstRenderableMs": 1783,
+        "firstRenderableChars": 239,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.07837450000010904,
+        "p95Ms": 0.548090249999814,
+        "meanMs": 0.18586875000007694,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.261Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.265Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__deepseek-v4.1-flash__2d-12.json",
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 486,
+        "renderablePrefixes": 474,
+        "firstRenderableMs": 2603,
+        "firstRenderableChars": 184,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.11262499999997999,
+        "p95Ms": 2.000546499999928,
+        "meanMs": 0.38366459999999736,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.273Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.281Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__deepseek-v4.1-flash__2d-14.json",
+      "format": "jsonrender-shadcn",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 298,
+        "renderablePrefixes": 285,
+        "firstRenderableMs": 1910,
+        "firstRenderableChars": 187,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.1945624999998472,
+        "p95Ms": 1.504493749999629,
+        "meanMs": 0.9850270999999339,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.282Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.302Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__gpt-6-luna__2d-01.json",
+      "format": "jsonrender-shadcn",
+      "model": "gpt-6-luna",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 841,
+        "renderablePrefixes": 0,
+        "firstRenderableMs": null,
+        "firstRenderableChars": null,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.08183349999990241,
+        "p95Ms": 0.22774314999960554,
+        "meanMs": 0.10197709999993095,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.304Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.306Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__gpt-6-luna__2d-02.json",
+      "format": "jsonrender-shadcn",
+      "model": "gpt-6-luna",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 1578,
+        "renderablePrefixes": 1516,
+        "firstRenderableMs": 15399,
+        "firstRenderableChars": 245,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.20522950000031415,
+        "p95Ms": 0.6143645999995445,
+        "meanMs": 0.2896000499998991,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.309Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.315Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__gpt-6-luna__2d-04.json",
+      "format": "jsonrender-shadcn",
+      "model": "gpt-6-luna",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 1528,
+        "renderablePrefixes": 1477,
+        "firstRenderableMs": 11090,
+        "firstRenderableChars": 196,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.148000000000593,
+        "p95Ms": 0.5221627999997058,
+        "meanMs": 0.2398853000001054,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.319Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.324Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__gpt-6-luna__2d-05.json",
+      "format": "jsonrender-shadcn",
+      "model": "gpt-6-luna",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 1139,
+        "renderablePrefixes": 1082,
+        "firstRenderableMs": 5870,
+        "firstRenderableChars": 225,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.09727100000009159,
+        "p95Ms": 0.19519614999967497,
+        "meanMs": 0.15742074999998296,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.326Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.329Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__gpt-6-luna__2d-07.json",
+      "format": "jsonrender-shadcn",
+      "model": "gpt-6-luna",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "valid": false,
+        "reason": "Invalid input: expected array, received undefined",
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 837,
+        "renderablePrefixes": 780,
+        "firstRenderableMs": 10065,
+        "firstRenderableChars": 222,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.23710350000010294,
+        "p95Ms": 0.8646187499998182,
+        "meanMs": 0.34484164999985295,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.332Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.339Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__gpt-6-luna__2d-09.json",
+      "format": "jsonrender-shadcn",
+      "model": "gpt-6-luna",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 492,
+        "renderablePrefixes": 431,
+        "firstRenderableMs": 7260,
+        "firstRenderableChars": 238,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.05943750000005821,
+        "p95Ms": 0.46186490000022795,
+        "meanMs": 0.1394165500001236,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.342Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.344Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__gpt-6-luna__2d-12.json",
+      "format": "jsonrender-shadcn",
+      "model": "gpt-6-luna",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 1551,
+        "renderablePrefixes": 1493,
+        "firstRenderableMs": 7402,
+        "firstRenderableChars": 233,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.09366699999964112,
+        "p95Ms": 0.308675299999959,
+        "meanMs": 0.12817930000005617,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.347Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.350Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "jsonrender-shadcn__gpt-6-luna__2d-14.json",
+      "format": "jsonrender-shadcn",
+      "model": "gpt-6-luna",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "root": true
+      },
+      "streaming": {
+        "prefixes": 2562,
+        "renderablePrefixes": 2508,
+        "firstRenderableMs": 14954,
+        "firstRenderableChars": 205,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.2794789999998102,
+        "p95Ms": 0.909810449999759,
+        "meanMs": 0.3850041500000316,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.356Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.364Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__claude-haiku-5-5__2d-01.json",
+      "format": "netra-flow",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 1,
+        "segments": 3
+      },
+      "streaming": {
+        "prefixes": 236,
+        "renderablePrefixes": 126,
+        "firstRenderableMs": 10194,
+        "firstRenderableChars": 998,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.011938000000100146,
+        "p95Ms": 0.09090180000002879,
+        "meanMs": 0.0269249999999829,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.367Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.368Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__claude-haiku-5-5__2d-02.json",
+      "format": "netra-flow",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 3,
+        "segments": 6
+      },
+      "streaming": {
+        "prefixes": 501,
+        "renderablePrefixes": 299,
+        "firstRenderableMs": 16204,
+        "firstRenderableChars": 958,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.020729500000015832,
+        "p95Ms": 0.03948714999919504,
+        "meanMs": 0.02367085000005318,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.371Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.371Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__claude-haiku-5-5__2d-04.json",
+      "format": "netra-flow",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 298,
+        "renderablePrefixes": 172,
+        "firstRenderableMs": 12360,
+        "firstRenderableChars": 1078,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.012312000000292755,
+        "p95Ms": 0.02765830000021203,
+        "meanMs": 0.01843114999996942,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.373Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.373Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__claude-haiku-5-5__2d-05.json",
+      "format": "netra-flow",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 5
+      },
+      "streaming": {
+        "prefixes": 120,
+        "renderablePrefixes": 34,
+        "firstRenderableMs": 7385,
+        "firstRenderableChars": 594,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.012041500000123051,
+        "p95Ms": 0.08679164999985076,
+        "meanMs": 0.06458120000006602,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.375Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.376Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__claude-haiku-5-5__2d-07.json",
+      "format": "netra-flow",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 537,
+        "renderablePrefixes": 322,
+        "firstRenderableMs": 19721,
+        "firstRenderableChars": 1711,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.01695849999987331,
+        "p95Ms": 0.2044479500004856,
+        "meanMs": 0.05318969999998444,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.381Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.383Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__claude-haiku-5-5__2d-09.json",
+      "format": "netra-flow",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 189,
+        "renderablePrefixes": 1,
+        "firstRenderableMs": 11104,
+        "firstRenderableChars": 2271,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.010020499999882304,
+        "p95Ms": 0.03126460000012232,
+        "meanMs": 0.014074900000014167,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.388Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.389Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__claude-haiku-5-5__2d-12.json",
+      "format": "netra-flow",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 313,
+        "renderablePrefixes": 2,
+        "firstRenderableMs": 10030,
+        "firstRenderableChars": 2803,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.014624999999796273,
+        "p95Ms": 0.06130805000011615,
+        "meanMs": 0.025801999999930558,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.396Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.396Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__claude-haiku-5-5__2d-14.json",
+      "format": "netra-flow",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 1,
+        "segments": 3
+      },
+      "streaming": {
+        "prefixes": 105,
+        "renderablePrefixes": 1,
+        "firstRenderableMs": 7806,
+        "firstRenderableChars": 1509,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.010521000000608183,
+        "p95Ms": 0.016476450000209312,
+        "meanMs": 0.012610300000187636,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.399Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.400Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__deepseek-v4.1-flash__2d-01.json",
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 303,
+        "renderablePrefixes": 194,
+        "firstRenderableMs": 1987,
+        "firstRenderableChars": 262,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.008499999999912689,
+        "p95Ms": 0.01508779999944637,
+        "meanMs": 0.010585299999956988,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.401Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.402Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__deepseek-v4.1-flash__2d-02.json",
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 476,
+        "renderablePrefixes": 365,
+        "firstRenderableMs": 1937,
+        "firstRenderableChars": 335,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.023271000000022468,
+        "p95Ms": 0.5274527500001114,
+        "meanMs": 0.10265405000004649,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.417Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.420Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__deepseek-v4.1-flash__2d-04.json",
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 3,
+        "segments": 6
+      },
+      "streaming": {
+        "prefixes": 582,
+        "renderablePrefixes": 291,
+        "firstRenderableMs": 6199,
+        "firstRenderableChars": 1811,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.013249999999970896,
+        "p95Ms": 0.03630209999951153,
+        "meanMs": 0.01925210000003972,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.423Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.423Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__deepseek-v4.1-flash__2d-05.json",
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 533,
+        "renderablePrefixes": 240,
+        "firstRenderableMs": 7441,
+        "firstRenderableChars": 3323,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.012666499999795633,
+        "p95Ms": 0.02416694999942597,
+        "meanMs": 0.017435399999976654,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.426Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.427Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__deepseek-v4.1-flash__2d-07.json",
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 747,
+        "renderablePrefixes": 534,
+        "firstRenderableMs": 2944,
+        "firstRenderableChars": 457,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.020812500000374712,
+        "p95Ms": 0.028928849999738316,
+        "meanMs": 0.022829300000194053,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.430Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.431Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__deepseek-v4.1-flash__2d-09.json",
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 3,
+        "segments": 6
+      },
+      "streaming": {
+        "prefixes": 204,
+        "renderablePrefixes": 5,
+        "firstRenderableMs": 3399,
+        "firstRenderableChars": 586,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.013125500000569446,
+        "p95Ms": 0.11230655000008484,
+        "meanMs": 0.03165840000010576,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.434Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.435Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__deepseek-v4.1-flash__2d-12.json",
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 3,
+        "segments": 6
+      },
+      "streaming": {
+        "prefixes": 394,
+        "renderablePrefixes": 5,
+        "firstRenderableMs": 8429,
+        "firstRenderableChars": 2606,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.014542000000346889,
+        "p95Ms": 0.02170835000042646,
+        "meanMs": 0.016304250000075626,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.446Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.446Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__deepseek-v4.1-flash__2d-14.json",
+      "format": "netra-flow",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 1,
+        "segments": 3
+      },
+      "streaming": {
+        "prefixes": 129,
+        "renderablePrefixes": 3,
+        "firstRenderableMs": 8182,
+        "firstRenderableChars": 1600,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.011561999999685213,
+        "p95Ms": 0.02001730000019964,
+        "meanMs": 0.014272899999878064,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.448Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.449Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__gpt-6-luna__2d-01.json",
+      "format": "netra-flow",
+      "model": "gpt-6-luna",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 1258,
+        "renderablePrefixes": 664,
+        "firstRenderableMs": 15305,
+        "firstRenderableChars": 1680,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.0068754999997509,
+        "p95Ms": 0.010431600000720218,
+        "meanMs": 0.008343849999982922,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.452Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.452Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__gpt-6-luna__2d-02.json",
+      "format": "netra-flow",
+      "model": "gpt-6-luna",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 2570,
+        "renderablePrefixes": 1592,
+        "firstRenderableMs": 11079,
+        "firstRenderableChars": 2793,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.014958499999920605,
+        "p95Ms": 0.11660210000036388,
+        "meanMs": 0.02857920000001286,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.465Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.465Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__gpt-6-luna__2d-04.json",
+      "format": "netra-flow",
+      "model": "gpt-6-luna",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 1715,
+        "renderablePrefixes": 1010,
+        "firstRenderableMs": 24716,
+        "firstRenderableChars": 2019,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.01304149999987203,
+        "p95Ms": 0.22058124999953205,
+        "meanMs": 0.06243125000000873,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.471Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.474Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__gpt-6-luna__2d-05.json",
+      "format": "netra-flow",
+      "model": "gpt-6-luna",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 722,
+        "renderablePrefixes": 438,
+        "firstRenderableMs": 8693,
+        "firstRenderableChars": 564,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.005895499999951426,
+        "p95Ms": 0.03919519999963098,
+        "meanMs": 0.017991649999976288,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.482Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.482Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__gpt-6-luna__2d-07.json",
+      "format": "netra-flow",
+      "model": "gpt-6-luna",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 1618,
+        "renderablePrefixes": 1239,
+        "firstRenderableMs": 18972,
+        "firstRenderableChars": 954,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.012812499999654392,
+        "p95Ms": 0.017445850000149237,
+        "meanMs": 0.014262500000040746,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.487Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.488Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__gpt-6-luna__2d-09.json",
+      "format": "netra-flow",
+      "model": "gpt-6-luna",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 740,
+        "renderablePrefixes": 398,
+        "firstRenderableMs": 13812,
+        "firstRenderableChars": 779,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.005625000000691216,
+        "p95Ms": 0.010327050000478283,
+        "meanMs": 0.0072665500001221515,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.489Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.490Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__gpt-6-luna__2d-12.json",
+      "format": "netra-flow",
+      "model": "gpt-6-luna",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 2,
+        "segments": 4
+      },
+      "streaming": {
+        "prefixes": 648,
+        "renderablePrefixes": 8,
+        "firstRenderableMs": 7340,
+        "firstRenderableChars": 2117,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.011083500000040658,
+        "p95Ms": 0.08906874999997902,
+        "meanMs": 0.04971254999991288,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.500Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.501Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-flow__gpt-6-luna__2d-14.json",
+      "format": "netra-flow",
+      "model": "gpt-6-luna",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "uiBlocks": 1,
+        "segments": 3
+      },
+      "streaming": {
+        "prefixes": 356,
+        "renderablePrefixes": 5,
+        "firstRenderableMs": 3918,
+        "firstRenderableChars": 1315,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.011332999999922322,
+        "p95Ms": 0.09973990000034981,
+        "meanMs": 0.024183300000140663,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.513Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.514Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__claude-haiku-5-5__2d-01.json",
+      "format": "openui-lang",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 13,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 56,
+        "renderablePrefixes": 55,
+        "firstRenderableMs": 10143,
+        "firstRenderableChars": 20,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 1.0390209999995932,
+        "p95Ms": 3.7981639500000717,
+        "meanMs": 1.367147749999822,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.534Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.562Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__claude-haiku-5-5__2d-02.json",
+      "format": "openui-lang",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 22,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 119,
+        "renderablePrefixes": 118,
+        "firstRenderableMs": 30054,
+        "firstRenderableChars": 23,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 1.0391670000003614,
+        "p95Ms": 2.604281550000543,
+        "meanMs": 1.3540874000000713,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.596Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.623Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__claude-haiku-5-5__2d-04.json",
+      "format": "openui-lang",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "valid": false,
+        "reason": "28 prop errors",
+        "statements": 36,
+        "propErrors": 28,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 330,
+        "renderablePrefixes": 329,
+        "firstRenderableMs": 12346,
+        "firstRenderableChars": 25,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 1.7464380000001256,
+        "p95Ms": 4.268667000000188,
+        "meanMs": 2.2862209500000517,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.740Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.787Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__claude-haiku-5-5__2d-05.json",
+      "format": "openui-lang",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 25,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 127,
+        "renderablePrefixes": 126,
+        "firstRenderableMs": 1134,
+        "firstRenderableChars": 17,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.8660624999997708,
+        "p95Ms": 1.9484937499997628,
+        "meanMs": 1.1693438000000242,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.807Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.831Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__claude-haiku-5-5__2d-07.json",
+      "format": "openui-lang",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 13,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 72,
+        "renderablePrefixes": 71,
+        "firstRenderableMs": 14323,
+        "firstRenderableChars": 37,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.6553545000001577,
+        "p95Ms": 3.640305900000251,
+        "meanMs": 1.234383299999945,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.847Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.872Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__claude-haiku-5-5__2d-09.json",
+      "format": "openui-lang",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 13,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 59,
+        "renderablePrefixes": 58,
+        "firstRenderableMs": 4727,
+        "firstRenderableChars": 22,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.48562499999934516,
+        "p95Ms": 1.187181250000731,
+        "meanMs": 0.621650050000062,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.879Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.891Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__claude-haiku-5-5__2d-12.json",
+      "format": "openui-lang",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 12,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 135,
+        "renderablePrefixes": 134,
+        "firstRenderableMs": 4291,
+        "firstRenderableChars": 22,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.46835400000054506,
+        "p95Ms": 1.6620246999995745,
+        "meanMs": 0.6783666000000267,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.900Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.914Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__claude-haiku-5-5__2d-14.json",
+      "format": "openui-lang",
+      "model": "claude-haiku-5-5",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 27,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 173,
+        "renderablePrefixes": 172,
+        "firstRenderableMs": 13412,
+        "firstRenderableChars": 24,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 1.063083000000006,
+        "p95Ms": 2.2989166500003195,
+        "meanMs": 1.1750581500000408,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.956Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.979Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__deepseek-v4.1-flash__2d-01.json",
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 26,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 146,
+        "renderablePrefixes": 145,
+        "firstRenderableMs": 1976,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.5459795000001577,
+        "p95Ms": 1.0401014500002022,
+        "meanMs": 0.6446709499999997,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:05.993Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.006Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__deepseek-v4.1-flash__2d-02.json",
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 30,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 171,
+        "renderablePrefixes": 169,
+        "firstRenderableMs": 1323,
+        "firstRenderableChars": 20,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.7462914999996428,
+        "p95Ms": 1.2995232500003568,
+        "meanMs": 0.7999959499999022,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.029Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 80789504,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.045Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__deepseek-v4.1-flash__2d-04.json",
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 32,
+        "propErrors": 0,
+        "unresolved": 140,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 483,
+        "renderablePrefixes": 482,
+        "firstRenderableMs": 2223,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 1.5634380000001329,
+        "p95Ms": 4.398622900000464,
+        "meanMs": 2.1230727999999544,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 163987456,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.174Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 148914176,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.217Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__deepseek-v4.1-flash__2d-05.json",
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 28,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 132,
+        "renderablePrefixes": 131,
+        "firstRenderableMs": 1902,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 1.0594790000000103,
+        "p95Ms": 3.405797899999698,
+        "meanMs": 1.5936414499999956,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.244Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.277Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__deepseek-v4.1-flash__2d-07.json",
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 14,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 80,
+        "renderablePrefixes": 78,
+        "firstRenderableMs": 2595,
+        "firstRenderableChars": 20,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.633666500000345,
+        "p95Ms": 1.2085402499994418,
+        "meanMs": 0.744285599999921,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.308Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.323Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__deepseek-v4.1-flash__2d-09.json",
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 25,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 159,
+        "renderablePrefixes": 157,
+        "firstRenderableMs": 1804,
+        "firstRenderableChars": 19,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.6528960000000552,
+        "p95Ms": 1.2098434499998805,
+        "meanMs": 0.7060311999999612,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.341Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.356Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__deepseek-v4.1-flash__2d-12.json",
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 28,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 403,
+        "renderablePrefixes": 402,
+        "firstRenderableMs": 1937,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.8568125000001601,
+        "p95Ms": 1.7876398999995227,
+        "meanMs": 1.0214542500000334,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.423Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.443Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__deepseek-v4.1-flash__2d-14.json",
+      "format": "openui-lang",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 42,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 223,
+        "renderablePrefixes": 221,
+        "firstRenderableMs": 1383,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.7493750000003274,
+        "p95Ms": 1.0048503000004076,
+        "meanMs": 0.7720145000000229,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.466Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.481Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__gpt-6-luna__2d-01.json",
+      "format": "openui-lang",
+      "model": "gpt-6-luna",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 10,
+        "propErrors": 0,
+        "unresolved": 1,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 236,
+        "renderablePrefixes": 233,
+        "firstRenderableMs": 5417,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.3858959999997751,
+        "p95Ms": 0.623535100000345,
+        "meanMs": 0.4371312499999476,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.495Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.503Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__gpt-6-luna__2d-02.json",
+      "format": "openui-lang",
+      "model": "gpt-6-luna",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 25,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 672,
+        "renderablePrefixes": 669,
+        "firstRenderableMs": 20551,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.8353329999999914,
+        "p95Ms": 1.7272271000003925,
+        "meanMs": 1.0450436500001161,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.573Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:06.594Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__gpt-6-luna__2d-04.json",
+      "format": "openui-lang",
+      "model": "gpt-6-luna",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "valid": false,
+        "reason": "1 prop errors",
+        "statements": 47,
+        "propErrors": 1,
+        "unresolved": 1,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 1000,
+        "renderablePrefixes": 997,
+        "firstRenderableMs": 22571,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 1.2109369999998307,
+        "p95Ms": 3.918201449999289,
+        "meanMs": 1.7565102999999909,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.091Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 119848960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.127Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__gpt-6-luna__2d-05.json",
+      "format": "openui-lang",
+      "model": "gpt-6-luna",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 27,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 507,
+        "renderablePrefixes": 504,
+        "firstRenderableMs": 3560,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.5873750000000655,
+        "p95Ms": 1.0244917000005902,
+        "meanMs": 0.7015668500000174,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 83132416,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.188Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 89358336,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.202Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__gpt-6-luna__2d-07.json",
+      "format": "openui-lang",
+      "model": "gpt-6-luna",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 14,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 297,
+        "renderablePrefixes": 294,
+        "firstRenderableMs": 6972,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.7981879999997545,
+        "p95Ms": 4.604879149999807,
+        "meanMs": 1.3265126499998587,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 89440256,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.228Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 82984960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.255Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__gpt-6-luna__2d-09.json",
+      "format": "openui-lang",
+      "model": "gpt-6-luna",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 18,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 306,
+        "renderablePrefixes": 303,
+        "firstRenderableMs": 5204,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.7377920000003542,
+        "p95Ms": 12.932712499999806,
+        "meanMs": 3.4015332999999828,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 82984960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.273Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 82984960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.341Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__gpt-6-luna__2d-12.json",
+      "format": "openui-lang",
+      "model": "gpt-6-luna",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 16,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 778,
+        "renderablePrefixes": 775,
+        "firstRenderableMs": 4776,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.738291499999832,
+        "p95Ms": 1.3012580000004628,
+        "meanMs": 0.8456478000001425,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 82984960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.437Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 82984960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.454Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "openui-lang__gpt-6-luna__2d-14.json",
+      "format": "openui-lang",
+      "model": "gpt-6-luna",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "statements": 36,
+        "propErrors": 0,
+        "unresolved": 0,
+        "orphaned": 0,
+        "incomplete": false
+      },
+      "streaming": {
+        "prefixes": 703,
+        "renderablePrefixes": 700,
+        "firstRenderableMs": 4674,
+        "firstRenderableChars": 14,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.6859585000001971,
+        "p95Ms": 1.187937200000124,
+        "meanMs": 0.7774499000001469,
+        "takenUnderLoad": true,
+        "machine": {
+          "before": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 82984960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.524Z"
+          },
+          "after": {
+            "loadavg": [
+              171.9228515625,
+              139.6455078125,
+              185.6982421875
+            ],
+            "cpus": 10,
+            "freeMemBytes": 82984960,
+            "totalMemBytes": 17179869184,
+            "at": "2026-11-22T20:05:07.540Z"
+          }
+        }
+      }
+    }
+  ]
+}

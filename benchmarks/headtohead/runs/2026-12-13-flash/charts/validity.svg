@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" role="img">
+<rect x="0" y="0" width="760" height="300" fill="#ffffff"/>
+<text x="16" y="24" font-size="15" font-weight="600" fill="#1f2328">Framework validator passes</text>
+<text x="16" y="42" font-size="11" fill="#57606a">Share of live outputs passing each framework's own validator. Pooled over 8 prompts x 3 models. Control has no validator, so it is not shown.</text>
+<line x1="200.0" x2="200.0" y1="50" y2="250" stroke="#d0d7de" stroke-width="1"/><text x="200.0" y="266" font-size="11" text-anchor="middle" fill="#57606a">0%</text>
+<line x1="310.0" x2="310.0" y1="50" y2="250" stroke="#d0d7de" stroke-width="1"/><text x="310.0" y="266" font-size="11" text-anchor="middle" fill="#57606a">28%</text>
+<line x1="420.0" x2="420.0" y1="50" y2="250" stroke="#d0d7de" stroke-width="1"/><text x="420.0" y="266" font-size="11" text-anchor="middle" fill="#57606a">55%</text>
+<line x1="530.0" x2="530.0" y1="50" y2="250" stroke="#d0d7de" stroke-width="1"/><text x="530.0" y="266" font-size="11" text-anchor="middle" fill="#57606a">83%</text>
+<line x1="640.0" x2="640.0" y1="50" y2="250" stroke="#d0d7de" stroke-width="1"/><text x="640.0" y="266" font-size="11" text-anchor="middle" fill="#57606a">110%</text>
+<text x="192" y="75" font-size="12" text-anchor="end" fill="#1f2328">Netra flow HTML (n=8)</text><rect x="200" y="60" width="400.0" height="22" fill="#3b6fb6"/><text x="606.0" y="75" font-size="12" fill="#1f2328">8/8</text>
+<text x="192" y="109" font-size="12" text-anchor="end" fill="#1f2328">json-render (shadcn) (n=8)</text><rect x="200" y="94" width="350.0" height="22" fill="#3b6fb6"/><text x="556.0" y="109" font-size="12" fill="#1f2328">7/8</text>
+<text x="192" y="143" font-size="12" text-anchor="end" fill="#1f2328">OpenUI Lang (n=8)</text><rect x="200" y="128" width="300.0" height="22" fill="#3b6fb6"/><text x="506.0" y="143" font-size="12" fill="#1f2328">6/8</text>
+<text x="420" y="292" font-size="11" text-anchor="middle" fill="#57606a">% valid (axis starts at 0)</text>
+</svg>

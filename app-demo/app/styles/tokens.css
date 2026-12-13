@@ -1,0 +1,346 @@
+/* ===========================================================================
+   Netra shared token bridge.
+   Maps --nx-* tokens onto BoardUI light (:root) & dark (html.dark) materials
+   and the active "Make it yours" accent palette, while preserving spacing,
+   radii, type scale, motion and utility component classes.
+   ======================================================================== */
+:root {
+  /* Space: 4px base with 2px half steps */
+  --nx-space-0: 0;
+  --nx-space-025: 1px;
+  --nx-space-050: 2px;
+  --nx-space-100: 4px;
+  --nx-space-150: 6px;
+  --nx-space-200: 8px;
+  --nx-space-300: 12px;
+  --nx-space-400: 16px;
+  --nx-space-500: 20px;
+  --nx-space-600: 24px;
+  --nx-space-800: 32px;
+  --nx-space-1000: 40px;
+  --nx-space-1200: 48px;
+  --nx-space-1600: 64px;
+  --nx-space-2000: 80px;
+  --nx-space-2400: 96px;
+  --nx-space-2800: 112px;
+  --nx-space-3200: 128px;
+
+  /* Radius (BoardUI softness ladder: 10 controls, 14 panels, 20 cards, 24 shells) */
+  --nx-radius-0: 0;
+  --nx-radius-050: 2px;
+  --nx-radius-100: 4px;
+  --nx-radius-150: 6px;
+  --nx-radius-200: 8px;
+  --nx-radius-250: 10px;
+  --nx-radius-300: 12px;
+  --nx-radius-400: 16px;
+  --nx-radius-500: 20px;
+  --nx-radius-600: 24px;
+  --nx-radius-750: 30px;
+  --nx-radius-full: 9999px;
+
+  /* Type scale */
+  --nx-font-size-275: 11px;
+  --nx-font-size-300: 12px;
+  --nx-font-size-325: 13px;
+  --nx-font-size-350: 14px;
+  --nx-font-size-400: 16px;
+  --nx-font-size-450: 18px;
+  --nx-font-size-500: 20px;
+  --nx-font-size-550: 22px;
+  --nx-font-size-600: 24px;
+  --nx-font-size-750: 30px;
+  --nx-font-size-800: 32px;
+  --nx-font-size-900: 36px;
+  --nx-font-size-1000: 40px;
+  --nx-font-size-1200: 48px;
+  --nx-font-size-1600: 64px;
+  --nx-font-line-height-300: 12px;
+  --nx-font-line-height-400: 16px;
+  --nx-font-line-height-500: 20px;
+  --nx-font-line-height-600: 24px;
+  --nx-font-line-height-700: 28px;
+  --nx-font-line-height-800: 32px;
+  --nx-font-line-height-1000: 40px;
+  --nx-font-line-height-1200: 48px;
+  --nx-font-weight-regular: 400;
+  --nx-font-weight-medium: 500;
+  --nx-font-weight-semibold: 600;
+  --nx-font-weight-bold: 700;
+  --nx-font-letter-spacing-densest: -0.54px;
+  --nx-font-letter-spacing-denser: -0.3px;
+  --nx-font-letter-spacing-dense: -0.2px;
+  --nx-font-letter-spacing-normal: 0;
+
+  /* Control & touch target heights */
+  --nx-height-600: 24px;
+  --nx-height-800: 32px;
+  --nx-height-900: 36px;
+  --nx-height-1000: 40px;
+  --nx-height-1100: 44px;
+  --nx-height-1200: 48px;
+
+  /* Motion */
+  --nx-motion-duration-0: 0ms;
+  --nx-motion-duration-50: 50ms;
+  --nx-motion-duration-100: 100ms;
+  --nx-motion-duration-150: 150ms;
+  --nx-motion-duration-200: 200ms;
+  --nx-motion-duration-250: 250ms;
+  --nx-motion-duration-300: 300ms;
+  --nx-motion-duration-350: 350ms;
+  --nx-motion-duration-400: 400ms;
+  --nx-motion-duration-500: 500ms;
+  --nx-motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --nx-motion-ease-in: cubic-bezier(0.42, 0, 1, 1);
+  --nx-motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --nx-motion-ease-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+  --nx-motion-linear: cubic-bezier(0, 0, 1, 1);
+
+  --nx-breakpoint-sm: 490px;
+  --nx-breakpoint-md: 768px;
+  --nx-breakpoint-lg: 1040px;
+  --nx-breakpoint-xl: 1440px;
+
+  --nx-font-family-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nx-font-family-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --nx-width-page: 1200px;
+  --nx-width-prose: 680px;
+  --nx-width-chat: 768px;
+  --nx-height-header: 64px;
+
+  /* Semantic color bridge -> BoardUI tokens (flips automatically under html.dark & data-accent) */
+  --nx-color-bg: var(--bg);
+  --nx-color-bg-alt: var(--shell);
+  --nx-color-surface: var(--panel);
+  --nx-color-surface-raised: var(--shell);
+  --nx-color-surface-hover: var(--bg-hover);
+  --nx-color-border: var(--border);
+  --nx-color-border-strong: var(--border-strong);
+  --nx-color-text: var(--fg);
+  --nx-color-text-secondary: var(--fg-muted);
+  --nx-color-text-muted: var(--fg-muted);
+  --nx-color-accent: var(--accent-solid-from);
+  --nx-color-accent-soft: var(--accent-400);
+  --nx-color-accent-bg: var(--accent-soft-bg);
+  --nx-color-accent-border: color-mix(in srgb, var(--accent-solid-from) 32%, transparent);
+  --nx-color-teal: #14b8a6;
+  --nx-color-teal-bg: color-mix(in srgb, #14b8a6 12%, transparent);
+  --nx-color-focus: var(--focus-ring);
+  --nx-color-success: var(--success-fg);
+  --nx-color-warning: var(--warning-fg);
+  --nx-color-critical: var(--danger-fg);
+  --nx-color-info: var(--info-fg);
+  --nx-color-on-accent: #ffffff;
+  --nx-color-on-inverse: var(--fg-inverse);
+  --nx-color-inverse: var(--fg);
+  --nx-color-inverse-hover: color-mix(in srgb, var(--fg) 88%, var(--bg));
+  --nx-color-success-bg: color-mix(in srgb, var(--success-fg) 10%, transparent);
+  --nx-color-warning-bg: color-mix(in srgb, var(--warning-fg) 10%, transparent);
+  --nx-color-critical-bg: color-mix(in srgb, var(--danger-fg) 9%, transparent);
+  --nx-color-critical-border: color-mix(in srgb, var(--danger-fg) 26%, transparent);
+  --nx-color-tint-050: var(--fill-hover);
+  --nx-color-tint-100: var(--fill-selected);
+  --nx-color-tint-200: var(--fill-press);
+  --nx-color-tint-300: var(--border-strong);
+  --nx-color-scrim: var(--overlay);
+  --nx-color-code-bg: var(--shell);
+  --nx-color-code-text: var(--fg);
+  --nx-color-scrollbar: rgb(140 140 150 / 0.3);
+  --nx-color-scrollbar-hover: rgb(140 140 150 / 0.55);
+
+  --nx-shadow-100: var(--shadow-card);
+  --nx-shadow-200: var(--shadow-button);
+  --nx-shadow-300: var(--shadow-dropdown);
+  --nx-shadow-400: var(--shadow-shell);
+  --nx-shadow-500: var(--shadow-float);
+  --nx-shadow-600: var(--shadow-float);
+  --nx-shadow-bevel-100: var(--highlight-top);
+
+  /* Short names read by Netra UI kit */
+  --nx-bg: var(--bg);
+  --nx-fg: var(--fg);
+  --nx-muted: var(--fg-muted);
+  --nx-border: var(--border);
+  --nx-surface: var(--shell);
+  --nx-panel: var(--panel);
+  --nx-well: var(--well);
+  --nx-primary: var(--accent-solid-from);
+  --nx-primary-to: var(--accent-solid-to);
+  --nx-on-primary: #ffffff;
+  --nx-info: var(--info-fg);
+  --nx-good: var(--success-fg);
+  --nx-warn: var(--warning-fg);
+  --nx-bad: var(--danger-fg);
+  --nx-focus: var(--focus-ring);
+  --nx-font: var(--nx-font-family-sans);
+  --nx-shadow-card: var(--shadow-card);
+  --palette-1: var(--accent-solid-from);
+  --palette-2: var(--chart-1);
+  --palette-3: var(--chart-5);
+  --palette-4: var(--chart-3);
+  --palette-5: var(--chart-2);
+  --palette-6: var(--chart-4);
+}
+
+html.dark {
+  --nx-primary: var(--accent-400);
+  --nx-primary-to: var(--accent-solid-from);
+  --nx-color-code-bg: #171717;
+  --nx-color-code-text: #f0f0f0;
+}
+
+/* ---- While-you-wait runner ---- */
+.netra-runner {
+  margin: var(--nx-space-200) 0 var(--nx-space-300);
+  border: 1px solid var(--nx-color-border);
+  border-radius: var(--nx-radius-400);
+  background: var(--nx-color-tint-050);
+  padding: var(--nx-space-300) var(--nx-space-400) var(--nx-space-200);
+  max-width: 560px;
+}
+.netra-runner__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nx-space-300);
+  font-size: var(--nx-font-size-325);
+  line-height: var(--nx-font-line-height-500);
+}
+.netra-runner__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nx-space-200);
+  color: var(--nx-color-text-secondary);
+  font-weight: var(--nx-font-weight-medium);
+}
+.netra-runner__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--nx-radius-full);
+  background: var(--nx-color-accent);
+  animation: netra-ping 1.6s var(--nx-motion-ease-out) infinite;
+}
+.netra-runner__score {
+  color: var(--nx-color-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--nx-font-size-300);
+}
+.netra-runner__stage {
+  position: relative;
+  height: 132px;
+  margin-top: var(--nx-space-200);
+}
+.netra-runner__canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.netra-runner__half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.netra-runner__half:focus-visible {
+  outline: 2px solid var(--nx-color-focus);
+  outline-offset: -2px;
+  border-radius: var(--nx-radius-300);
+}
+.netra-runner__half--l { left: 0; }
+.netra-runner__half--r { right: 0; }
+.netra-runner__hint {
+  margin: var(--nx-space-100) 0 0;
+  font-size: var(--nx-font-size-275);
+  color: var(--nx-color-text-muted);
+  text-align: center;
+}
+@keyframes netra-ping {
+  0% { box-shadow: 0 0 0 0 var(--nx-color-accent-border); }
+  80%, 100% { box-shadow: 0 0 0 var(--nx-space-200) transparent; }
+}
+
+/* ---- Sidebar: a chat that is still being answered ---- */
+.netra-row-spinner {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: var(--nx-radius-full);
+  border: 1.5px solid var(--nx-color-border-strong);
+  border-top-color: var(--nx-color-accent);
+  animation: lov-spin 0.8s linear infinite;
+}
+
+/* ---- "Still working" note under a slow answer ---- */
+.netra-quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nx-space-200) var(--nx-space-300);
+  margin: var(--nx-space-100) 0 var(--nx-space-200);
+  padding: var(--nx-space-200) var(--nx-space-300);
+  border-radius: var(--nx-radius-300);
+  background: var(--nx-color-accent-bg);
+  color: var(--nx-color-text-secondary);
+  font-size: var(--nx-font-size-325);
+  line-height: var(--nx-font-line-height-500);
+  max-width: 560px;
+}
+.netra-quiet button {
+  margin-left: auto;
+  height: var(--nx-height-800);
+  padding: 0 var(--nx-space-300);
+  border-radius: var(--nx-radius-200);
+  border: 1px solid var(--nx-color-border-strong);
+  background: transparent;
+  color: var(--nx-color-text);
+  font-weight: var(--nx-font-weight-medium);
+  cursor: pointer;
+}
+.netra-quiet button:hover { background: var(--nx-color-tint-100); }
+
+@media (prefers-reduced-motion: reduce) {
+  .netra-runner__dot, .netra-row-spinner { animation: none; }
+}
+
+.netra-stopped {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--nx-space-300);
+  padding: var(--nx-space-300) var(--nx-space-400);
+  border-radius: var(--nx-radius-300);
+  border: 1px solid var(--nx-color-critical-border);
+  background: var(--nx-color-critical-bg);
+  font-size: var(--nx-font-size-325);
+  line-height: var(--nx-font-line-height-500);
+}
+.netra-stopped__dot {
+  width: var(--nx-space-200);
+  height: var(--nx-space-200);
+  margin-top: var(--nx-space-150);
+  border-radius: var(--nx-radius-full);
+  background: var(--nx-color-critical);
+  flex: none;
+}
+.netra-stopped__title { margin: 0; font-weight: var(--nx-font-weight-semibold); color: var(--nx-color-text); }
+.netra-stopped__text { margin: var(--nx-space-050) 0 0; color: var(--nx-color-text-secondary); }
+.netra-stopped__btn {
+  flex: none;
+  align-self: center;
+  min-height: var(--nx-height-900);
+  padding: 0 var(--nx-space-400);
+  border-radius: var(--nx-radius-full);
+  border: 1px solid var(--nx-color-border-strong);
+  background: var(--nx-color-tint-100);
+  color: var(--nx-color-text);
+  font-size: var(--nx-font-size-325);
+  font-weight: var(--nx-font-weight-medium);
+  cursor: pointer;
+}
+.netra-stopped__btn:hover { background: var(--nx-color-tint-200); }
+@media (pointer: coarse) { .netra-stopped__btn, .netra-quiet button { min-height: var(--nx-height-1100); } }

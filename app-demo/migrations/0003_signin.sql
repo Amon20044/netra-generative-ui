@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS account_credentials (account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, salt TEXT NOT NULL, digest TEXT NOT NULL, rounds INTEGER NOT NULL, discovery TEXT, changed_at INTEGER NOT NULL, last_attempt INTEGER NOT NULL DEFAULT 0, failures INTEGER NOT NULL DEFAULT 0);

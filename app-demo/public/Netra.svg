@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Netra</title>
+  <style>path{fill:#155dfc}@media (prefers-color-scheme:dark){path{fill:#3392ff}}</style>
+  <path fill-rule="evenodd" d="M2 32C21 9.5 43 9.5 62 32C43 54.5 21 54.5 2 32ZM19.9 32a12.1 12.1 0 1 0 24.2 0a12.1 12.1 0 1 0-24.2 0ZM32 19.9A12.1 12.1 0 0 0 44.1 32A12.1 12.1 0 0 0 32 44.1A12.1 12.1 0 0 0 19.9 32A12.1 12.1 0 0 0 32 19.9Z"/>
+</svg>
