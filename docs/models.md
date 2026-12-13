@@ -28,32 +28,11 @@ const model = createModelAdapter(({ system, messages, abortSignal }) =>
 
 Keep keys on the server. Never send them to the browser or put them in the prompt.
 
-## Models in the demo app
+## Use your own model
 
-The [demo](/demo) in this repository uses OpenCode Go, an OpenAI compatible service at `https://opencode.ai/zen/go/v1`. Its default model is `deepseek-v4.1-flash`, and the model picker lists the other Go models plus a few free ones. The list lives in `app/lib/models.ts`.
+The local component playground uses sample data and needs no key. For live generation, provide a server-side model adapter. The [quick start](quickstart.md) shows a streaming route using an OpenAI-compatible client. Change its endpoint, model ID and credentials to match your provider. Keep credentials on your server.
 
-To run the demo, set `OPENCODE_API_KEY` in `.dev.vars` on your machine, or as a Wrangler secret for a deployment.
-
-## Bring your own key
-
-The demo also lets a visitor use their own key with one of these providers.
-
-| Provider | Id |
-|---|---|
-| OpenCode Go | `opencode-go` |
-| Anthropic | `anthropic` |
-| OpenAI | `openai` |
-| Google Gemini | `google` |
-| DeepSeek | `deepseek` |
-| OpenRouter | `openrouter` |
-| Groq | `groq` |
-| Any OpenAI compatible server | `custom` |
-| Any Anthropic compatible server | `custom-anthropic` |
-
-The provider list is part of the demo app, not the package. Copy the idea from `app/lib/sessions.ts` if you want the same in your product.
-
-> [!WARNING]
-> If you accept a custom base URL from users, check it on the server before you call it. Otherwise your server can be asked to reach addresses inside your own network.
+If your application accepts user-supplied endpoints, validate destination addresses on the server before making a request.
 
 ## Choosing a model
 

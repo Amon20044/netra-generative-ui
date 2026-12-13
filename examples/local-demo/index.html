@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Netra components</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 32px 20px; max-width: 1100px; }
+    h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -.04em; margin: 8px 0; }
+    p { max-width: 65ch; line-height: 1.6; }
+    a { color: #2877ef; }
+    main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+    section { min-width: 0; border: 1px solid #8885; border-radius: 14px; overflow: hidden; }
+    label, .heading { display: block; padding: 12px 16px; border-bottom: 1px solid #8885; font-weight: 600; }
+    textarea { box-sizing: border-box; display: block; width: 100%; min-height: 400px; border: 0; padding: 16px; font: 13px/1.6 ui-monospace, monospace; background: transparent; color: inherit; resize: vertical; }
+    iframe { display: block; width: 100%; min-height: 400px; border: 0; background: transparent; }
+    .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+    button, select { border: 1px solid #8888; border-radius: 8px; padding: 10px 14px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+    button { color: white; background: #155dfc; border-color: #155dfc; }
+    #error { color: #db4450; }
+    @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="https://netra.arisyn.studio/docs">Netra Engine documentation</a>
+    <h1>Try a component</h1>
+    <p>Edit the sample data and render it locally. The component catalogue, layouts and custom component APIs are available in the library.</p>
+  </header>
+  <div class="controls">
+    <label for="example" style="border:0;padding:0">Example</label>
+    <select id="example"><option value="dashboard">Dashboard</option><option value="flow">Flowchart</option><option value="table">Table</option></select>
+    <button id="render" type="button">Render</button>
+    <span id="error" role="status"></span>
+  </div>
+  <main>
+    <section><label for="spec">Component JSON</label><textarea id="spec" spellcheck="false"></textarea></section>
+    <section><div class="heading">Preview</div><iframe id="preview" title="Component preview" sandbox="allow-scripts"></iframe></section>
+  </main>
+  <script>
+    const examples = {
+      dashboard: { type: 'Dashboard', kpis: [['Revenue', '$48k', 0.12], ['Orders', '324', 0.08]], chart: { kind: 'area', labels: ['Jan', 'Feb', 'Mar'], series: [{ name: 'Revenue', values: [32, 41, 48] }] } },
+      flow: { type: 'Flowchart', nodes: [{ id: 'order', title: 'Order placed' }, { id: 'check', title: 'Check inventory' }, { id: 'ship', title: 'Dispatch' }], edges: [{ from: 'order', to: 'check' }, { from: 'check', to: 'ship' }] },
+      table: { type: 'Table', columns: ['Channel', 'Visitors', 'Signups'], rows: [['Search', 4210, 387], ['Direct', 2590, 201], ['Referrals', 1830, 264]] }
+    };
+    const select = document.querySelector('#example');
+    const editor = document.querySelector('#spec');
+    const preview = document.querySelector('#preview');
+    const error = document.querySelector('#error');
+    async function render() {
+      error.textContent = '';
+      try {
+        JSON.parse(editor.value);
+        const response = await fetch('/render', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: editor.value });
+        const html = await response.text();
+        if (!response.ok) throw new Error(html);
+        preview.srcdoc = html;
+      } catch (reason) { error.textContent = reason instanceof Error ? reason.message : 'Could not render this component.'; }
+    }
+    select.addEventListener('change', () => { editor.value = JSON.stringify(examples[select.value], null, 2); render(); });
+    document.querySelector('#render').addEventListener('click', render);
+    editor.value = JSON.stringify(examples.dashboard, null, 2);
+    render();
+  </script>
+</body>
+</html>

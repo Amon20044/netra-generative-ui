@@ -1,17 +1,17 @@
 // The only model ids the benchmark may call are the OpenCode Go ids listed in app/lib/models.ts (GO_MODELS).
-// They are read from that file, not copied, so the list cannot drift from the app.
+// This snapshot records the model list used by the published benchmark.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const MODELS_TS = join(dirname(fileURLToPath(import.meta.url)), "../../app-demo/app/lib/models.ts");
+export const MODELS_TS = join(dirname(fileURLToPath(import.meta.url)), "./reference-models.ts");
 
 /** [{id, label, vision, thinks}] for the GO_MODELS block only (FREE_MODELS and Zen are excluded). */
 export function loadGoModels(file = MODELS_TS) {
   const src = readFileSync(file, "utf8");
   const start = src.indexOf("export const GO_MODELS");
   const end = src.indexOf("];", start);
-  if (start < 0 || end < 0) throw new Error("GO_MODELS block not found in app/lib/models.ts");
+  if (start < 0 || end < 0) throw new Error("GO_MODELS block not found in the benchmark snapshot");
   const block = src.slice(start, end);
   const out = [];
   for (const line of block.split("\n")) {
@@ -26,6 +26,6 @@ export function loadGoModels(file = MODELS_TS) {
 
 export function assertGoModel(id, models = loadGoModels()) {
   const m = models.find((x) => x.id === id);
-  if (!m) throw new Error(`"${id}" is not an OpenCode Go model in app/lib/models.ts`);
+  if (!m) throw new Error(`"${id}" is not in the benchmark model snapshot`);
   return m;
 }

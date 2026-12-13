@@ -10,7 +10,8 @@
     "build": "npm run build -w netra-engine",
     "test": "npm run ci -w netra-engine",
     "typecheck": "npm run typecheck -w netra-engine",
-    "bench:parser": "npm run bench:parser -w netra-engine"
+    "bench:parser": "npm run bench:parser -w netra-engine",
+    "demo": "npm run build && node examples/local-demo/server.mjs"
   },
   "engines": {
     "node": ">=18.18.0"

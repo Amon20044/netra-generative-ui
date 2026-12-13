@@ -139,7 +139,7 @@ Medians over 8 prompts. Netra was the only format with every answer valid. It wa
 
 ```
 packages/netra-engine   the library (published to npm as netra-engine)
-app-demo/               the demo app: chat, docs and 3D Studio on Cloudflare Workers
+examples/local-demo/    a local component playground using sample data
 docs/                   the guide, the same pages as netra.arisyn.studio/docs
 benchmarks/headtohead   the comparison harness, prompts and results
 benchmarks/openui-official  OpenUI's official benchmark with a Netra column
@@ -152,6 +152,7 @@ assets/                 images used in this README
 git clone https://github.com/Amon20044/netra-generative-ui.git
 cd netra-generative-ui
 npm install
+npm run demo      # open http://127.0.0.1:4173
 npm test          # typecheck, build and the full test suite for the library
 ```
 
