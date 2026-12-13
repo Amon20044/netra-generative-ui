@@ -762,15 +762,15 @@ Also accepted: `EmptyState`, `Placeholder`.
 
 #### Carousel
 
-Swipe through cards or pictures.
+Swipe through cards or pictures. Pictures become a gallery with thumbnails.
 
 [Edit this example](/ui#component=Carousel)
 
 ```txt
-{slides:[component|{title,text,icon?}]} or children
+{slides:[component|{title,text,icon?}], images?:[{src,alt,caption?}], ratio?} or children
 ```
 
-Also accepted: `Slider Cards`, `Gallery`.
+Also accepted: `Slider Cards`, `Gallery`, `ImageGallery`, `Image Gallery`, `Photos`, `Slideshow`.
 
 ```json
 ["Carousel",["Card","Starter","For one project"],["Card","Pro","Unlimited projects"]]

@@ -234,6 +234,24 @@ export function buildUiTreePrompt(options: { branches?: readonly string[]; tools
   return `${CHOOSE_RULE}\n\n${buildSignaturePrompt(sigs)}${index}${recipes}\n${COMPOSE_RULE}`;
 }
 
+/**
+ * A complete system prompt for apps that only want generated UI, with no prose answer around it: the model replies with one
+ * `<netra-ui use="ui">` block holding a compact tuple tree. Netra's counterpart to a component library's own prompt
+ * (OpenUI's `library.prompt()`). Pass `branches` to trim the catalogue; every branch except custom HTML is open by default.
+ */
+export function buildUiOnlyPrompt(options: { branches?: readonly string[] } = {}): string {
+  const branches = (options.branches ?? UI_BRANCH_IDS).filter((b) => b !== "custom");
+  return `You build the interface the user asks for out of Netra components.
+
+OUTPUT: exactly one block and nothing else. No prose, no Markdown fences:
+<netra-ui use="ui">["Stack", ...components]</netra-ui>
+Write every component as a compact tuple: ["Name", arg1, arg2, ...children], arguments in the signature order below. Skip an optional argument with null, or end a tuple with an object that sets arguments by name: ["Input","Email","you@example.com",{"kind":"email","rules":["required"]}].
+Form controls also take "name" and "rules" (required, email, url, minLength:n, maxLength:n) by name.
+Use the components the user names, mapped to the closest one here. Fill them with realistic sample data. Never write HTML, CSS or scripts.
+
+${buildUiTreePrompt({ branches })}`;
+}
+
 // ---------------------------------------------------------------- tools (MCP / function calling)
 
 const str = (description: string) => ({ type: "string", description, maxLength: 200 });

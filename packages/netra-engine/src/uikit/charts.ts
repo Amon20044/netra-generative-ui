@@ -15,6 +15,9 @@ export interface ChartSpec {
   unit?: string;
   prefix?: string;
   caption?: string;
+  /** Axis titles for bar, line, area and stacked charts. */
+  xLabel?: string;
+  yLabel?: string;
   height?: number;
 }
 
@@ -40,6 +43,8 @@ const num = (v: unknown): number | undefined => {
 const str = (v: unknown, max = 60) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 
 /** Untrusted chart props to a bounded spec, or null when there is nothing to draw. */
+const CURRENCY_SIGN = /^(\$|€|£|¥|₹|₩|₽|₺|₦|R\$|A\$|C\$)$/;
+
 export function normalizeChart(raw: Record<string, unknown>): ChartSpec | null {
   const kindRaw = str(raw.kind ?? raw.chart ?? raw.variant ?? raw.chartType ?? raw.type2 ?? "bar", 30).toLowerCase().replace(/[^a-z]/g, "");
   let kind: ChartKind = KINDS[kindRaw] ?? KINDS[kindRaw.replace(/chart$/, "")] ?? "bar";
@@ -85,9 +90,12 @@ export function normalizeChart(raw: Record<string, unknown>): ChartSpec | null {
   return {
     kind, labels, series, ...(points.length ? { points } : {}),
     ...(raw.title ? { title: str(raw.title, 90) } : {}),
-    ...(raw.unit ? { unit: str(raw.unit, 12) } : {}),
-    ...(raw.prefix ? { prefix: str(raw.prefix, 4) } : {}),
+    // A currency symbol given as the unit ("$") reads before the number: $500, never 500 $.
+    ...(raw.unit && !(CURRENCY_SIGN.test(str(raw.unit, 12).trim()) && !raw.prefix) ? { unit: str(raw.unit, 12) } : {}),
+    ...(raw.prefix || (raw.unit && CURRENCY_SIGN.test(str(raw.unit, 12).trim())) ? { prefix: str(raw.prefix ?? str(raw.unit, 12).trim(), 4) } : {}),
     ...(raw.caption ? { caption: str(raw.caption, 240) } : {}),
+    ...(raw.xLabel ?? raw.xTitle ?? raw.x_label ? { xLabel: str(raw.xLabel ?? raw.xTitle ?? raw.x_label, 40) } : {}),
+    ...(raw.yLabel ?? raw.yTitle ?? raw.y_label ? { yLabel: str(raw.yLabel ?? raw.yTitle ?? raw.y_label, 40) } : {}),
     ...(height ? { height: Math.max(160, Math.min(520, height)) } : {}),
   };
 }
@@ -141,14 +149,18 @@ function cartesian(spec: ChartSpec, W: number, H: number): string {
   const ticks = niceTicks(lo, hi);
   const t0 = ticks[0]!, t1 = ticks[ticks.length - 1]!;
   const labelW = Math.max(...ticks.map((t) => fmt(t, spec).length)) * 6.6 + 10;
-  const L = Math.min(96, Math.max(34, labelW)), R = 12, T = 12, B = 30;
+  // Axis titles take a strip below the x labels and left of the y ticks.
+  const yT = spec.yLabel ? 18 : 0, xT = spec.xLabel ? 18 : 0;
+  const L = Math.min(96, Math.max(34, labelW)) + yT, R = 12, T = 12, B = 30 + xT;
   const pw = W - L - R, ph = H - T - B;
   const y = (v: number) => T + ph - ((v - t0) / (t1 - t0 || 1)) * ph;
   const band = pw / Math.max(1, n);
   const cx = (i: number) => L + band * i + band / 2;
   const grid = ticks.map((t) => `<line class="nxk-gl${t === 0 ? " nxk-zero" : ""}" x1="${L}" x2="${W - R}" y1="${r1(y(t))}" y2="${r1(y(t))}"/><text class="nxk-tick" x="${L - 8}" y="${r1(y(t)) + 4}" text-anchor="end">${esc(fmt(t, spec))}</text>`).join("");
   const every = Math.max(1, Math.ceil(n / Math.floor(pw / 56)));
-  const xl = spec.labels.map((l, i) => (i % every === 0 ? `<text class="nxk-tick" x="${r1(cx(i))}" y="${H - 10}" text-anchor="middle">${esc(l.length > 12 ? `${l.slice(0, 11)}…` : l)}</text>` : "")).join("");
+  const xl = spec.labels.map((l, i) => (i % every === 0 ? `<text class="nxk-tick" x="${r1(cx(i))}" y="${H - 10 - xT}" text-anchor="middle">${esc(l.length > 12 ? `${l.slice(0, 11)}…` : l)}</text>` : "")).join("")
+    + (spec.xLabel ? `<text class="nxk-tick nxk-axis-title" x="${r1(L + pw / 2)}" y="${H - 6}" text-anchor="middle">${esc(spec.xLabel)}</text>` : "")
+    + (spec.yLabel ? `<text class="nxk-tick nxk-axis-title" x="0" y="0" text-anchor="middle" transform="translate(12 ${r1(T + ph / 2)}) rotate(-90)">${esc(spec.yLabel)}</text>` : "");
   let marks = "";
   if (spec.kind === "bar" || stacked) {
     const k = stacked ? 1 : spec.series.length;

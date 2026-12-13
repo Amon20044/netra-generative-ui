@@ -62,8 +62,23 @@ export function extraRenderers(h: KitHelpers): Record<string, (o: Node) => strin
     Spinner: (o) => `<span class="nxk-spinner" role="status"><i aria-hidden="true"></i>${o.label ? `<span>${esc(s(o.label, 80))}</span>` : `<span class="nxk-sr">Loading</span>`}</span>`,
     Tooltip: (o) => `<span class="nxk-hint" tabindex="0" data-tip="${esc(s(o.tip ?? o.content ?? o.hint, 200))}">${inline(o.text ?? o.label)}</span>`,
     Carousel: (o) => {
-      const slides = (o.children?.length ? o.children : arr(o.slides ?? o.items).map((x) => (typeof x === "object" && x && (x as Node).type ? (x as Node) : { type: "Card", ...item(x) }))) as Node[];
-      return `<div class="nxk-carousel" data-nxk-carousel><div class="nxk-car-track" tabindex="0">${slides.slice(0, 12).map((c, i) => `<div class="nxk-car-slide" aria-label="${i + 1} of ${slides.length}">${node(c)}</div>`).join("")}</div><div class="nxk-car-nav"><button type="button" class="nxk-ov-x" data-dir="-1" aria-label="Previous">${icon("chevron-left", 16)}</button><span class="nxk-car-dots">${slides.slice(0, 12).map((_, i) => `<i${i === 0 ? ' data-on=""' : ""}></i>`).join("")}</span><button type="button" class="nxk-ov-x" data-dir="1" aria-label="Next">${icon("chevron-right", 16)}</button></div></div>`;
+      // Slides: children, or slides/items, or images ({src, alt, caption|details}) as written for a gallery.
+      const imgs = arr(o.images).map((x) => (typeof x === "string" ? { type: "Image", src: x, alt: "" } : { type: "Image", ...obj(x), caption: obj(x).caption ?? obj(x).details ?? obj(x).description })) as Node[];
+      const slides = (o.children?.length ? o.children : imgs.length ? imgs : arr(o.slides ?? o.items).map((x) => (typeof x === "object" && x && (x as Node).type ? (x as Node) : { type: "Card", ...item(x) }))).slice(0, 12) as Node[];
+      if (!slides.length) return "";
+      const srcOf = (c: Node) => s(c.src ?? c.url, 1000);
+      const gallery = slides.every((c) => c.type === "Image" && /^(https:\/\/|data:image\/)/.test(srcOf(c)));
+      const n = slides.length, label = esc(s(o.title ?? o.label, 80) || (gallery ? "Gallery" : "Carousel"));
+      const ratio = esc(s(o.ratio ?? slides[0]?.ratio, 10) || "4/3");
+      const slideHtml = (c: Node, i: number) => gallery
+        ? `<figure class="nxk-car-media"${i ? "" : " data-on"}><img src="${esc(srcOf(c))}" alt="${esc(s(c.alt ?? c.caption, 200))}"${i ? ' loading="lazy"' : ""} decoding="async" draggable="false">${c.caption ? `<figcaption>${inline(c.caption)}</figcaption>` : ""}</figure>`
+        : node(c);
+      const arrows = n > 1 ? `<button type="button" class="nxk-car-arrow" data-dir="-1" aria-label="Previous slide" disabled>${icon("chevron-left", 18)}</button><button type="button" class="nxk-car-arrow" data-dir="1" aria-label="Next slide">${icon("chevron-right", 18)}</button>` : "";
+      const count = gallery && n > 1 ? `<span class="nxk-car-count" aria-hidden="true"><b>1</b> / ${n}</span>` : "";
+      const pick = n < 2 ? "" : gallery
+        ? `<div class="nxk-car-thumbs" role="group" aria-label="Choose a picture">${slides.map((c, i) => `<button type="button" data-go="${i}" aria-label="Picture ${i + 1} of ${n}"${i ? "" : ' aria-current="true" data-on=""'}><span class="nxk-car-ph" aria-hidden="true">${icon("image", 16)}</span><img src="${esc(srcOf(c))}" alt="" loading="lazy" decoding="async" draggable="false"></button>`).join("")}</div>`
+        : `<div class="nxk-car-dots" role="group" aria-label="Choose a slide">${slides.map((_, i) => `<button type="button" data-go="${i}" aria-label="Slide ${i + 1} of ${n}"${i ? "" : ' aria-current="true" data-on=""'}></button>`).join("")}</div>`;
+      return `<div class="nxk-carousel"${gallery ? " data-gallery" : ""} data-nxk-carousel role="region" aria-roledescription="carousel" aria-label="${label}" style="--car-ratio:${ratio}"><div class="nxk-car-stage"><div class="nxk-car-track" tabindex="0">${slides.map((c, i) => `<div class="nxk-car-slide" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}">${slideHtml(c, i)}</div>`).join("")}</div>${arrows}${count}</div>${pick}</div>`;
     },
     Collapsible: (o) => `<details class="nxk-collapsible"${o.open ? " open" : ""}><summary>${o.icon ? icon(o.icon, 15) : ""}<span>${inline(o.title ?? o.label)}</span>${icon("chevron-down", 16)}</summary><div class="nxk-acc-body">${body(o)}</div></details>`,
     Popover: (o) => overlay(o, "popover"),

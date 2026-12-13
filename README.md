@@ -101,6 +101,27 @@ All images above are the real renderer drawing sample data. See [docs/ui.md](doc
 
 ## Benchmarks
 
+### OpenUI's official benchmark
+
+We ran [OpenUI's own token benchmark](https://github.com/thesysdev/openui/tree/main/benchmarks) as published and added a Netra column. It has seven scenarios: a table, a chart, a contact form, a dashboard, a pricing page, a settings panel and a product page. Tokens are counted with tiktoken `gpt-5`, the same counter OpenUI uses.
+
+| | YAML | Vercel JSON-Render | Thesys C1 JSON | OpenUI Lang | **Netra** |
+|---|---:|---:|---:|---:|---:|
+| Tokens, all seven of OpenUI's samples | 9,129 | 10,180 | 9,650 | 4,800 | **3,040** |
+
+Netra needs 36.7% fewer tokens than OpenUI Lang and 70.1% fewer than Vercel JSON-Render. Every Netra file was also validated and rendered: 7/7 valid, 7/7 rendered, and 100% of the visible content (396/396) and behaviour (69/69) of OpenUI's versions came through.
+
+We then sent OpenUI's seven prompts to DeepSeek V4.1 Flash, once with OpenUI's official system prompt and once with Netra's component prompt.
+
+| Live, DeepSeek V4.1 Flash | Valid | Asked-for items | Output tokens | Median total time |
+|---|---|---|---:|---:|
+| OpenUI Lang (official prompt) | 7/7 | 44/44 | 3,546 | 7.4 s |
+| **Netra (component prompt)** | **7/7** | **44/44** | **2,436** | **4.3 s** |
+
+Method, the converter's carried and dropped props, the first live pass (6/7 valid before we fixed our prompt hints and checker) and limits: [benchmarks/openui-official](benchmarks/openui-official/README.md).
+
+### Head to head on Netra's own prompts
+
 We ran the same 8 prompts through Netra, json-render (shadcn), OpenUI Lang and plain HTML on **DeepSeek V4.1 Flash**, one call each, with each framework's own system prompt. Netra's automatic thinking picked Instant for every prompt, so all 32 calls ran without reasoning.
 
 | Format | Valid output | Rendered | First token | First drawable UI | Total | Output tokens |
@@ -121,6 +142,7 @@ packages/netra-engine   the library (published to npm as netra-engine)
 app-demo/               the demo app: chat, docs and 3D Studio on Cloudflare Workers
 docs/                   the guide, the same pages as netra.arisyn.studio/docs
 benchmarks/headtohead   the comparison harness, prompts and results
+benchmarks/openui-official  OpenUI's official benchmark with a Netra column
 assets/                 images used in this README
 ```
 

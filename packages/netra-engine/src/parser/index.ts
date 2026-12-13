@@ -280,6 +280,8 @@ export class StreamingFlowParser {
         this.tag = new TagLexer();
       } else if (this.mode === "head" || this.mode === "tail") {
         if (/\s/.test(c) && this.spaces.length < this.maxTag) this.spaces += c;
+        // An extra closing bracket after a finished JSON body is a counting slip by the model: drop it, never show it as prose.
+        else if (this.mode === "tail" && (c === "]" || c === "}")) this.report("repaired-json", this.offset, "reconcile", this.offset + 1);
         else if (this.mode === "tail") { this.missingCloser(out); continue; }
         else if (c === "{" || c === "[") {
           if (this.block!.emitted) { this.delta(out, "body", this.spaces); this.spaces = ""; }

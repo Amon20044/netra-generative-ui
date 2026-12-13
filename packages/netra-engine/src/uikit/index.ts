@@ -26,7 +26,7 @@ export function buildUiKitHead(allowScripts: boolean): string {
   return `<style data-nxk-css>${UIKIT_CSS}</style>${allowScripts ? `<script data-nxk-runtime>${UIKIT_RUNTIME}</script>` : ""}`;
 }
 
-export { UI_BRANCHES, UI_BRANCH_IDS, UI_EXAMPLES, UI_RECIPES, uiLs, uiRead, uiSearch, searchUiCatalog, pickUiBranches, buildUiTreePrompt, uiCatalogTools, callUiCatalogTool, type UiBranch, type UiRecipe } from "./tree.js";
+export { UI_BRANCHES, UI_BRANCH_IDS, UI_EXAMPLES, UI_RECIPES, uiLs, uiRead, uiSearch, searchUiCatalog, pickUiBranches, buildUiTreePrompt, buildUiOnlyPrompt, uiCatalogTools, callUiCatalogTool, type UiBranch, type UiRecipe } from "./tree.js";
 export { nxkCalc, nxkFormat } from "./calc.js";
 export { highlightCode, codeFamily } from "./highlight.js";
 export { qrMatrix, qrSvg } from "./qr.js";

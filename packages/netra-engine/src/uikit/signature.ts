@@ -58,6 +58,12 @@ export interface CheckedTree {
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
 const isTupleLike = (v: unknown): v is unknown[] => Array.isArray(v) && v.length > 0 && typeof v[0] === "string";
+/** A plain object whose keys are all argument names of the signature: named arguments, wherever it sits in the tuple. */
+const isPropsObj = (v: unknown, sig: Signature): v is Obj => {
+  if (!v || typeof v !== "object" || Array.isArray(v) || "type" in (v as object)) return false;
+  const keys = Object.keys(v as object);
+  return keys.length > 0 && keys.every((k) => sig.args.some((a) => a.name === k && a.type !== "object"));
+};
 const kindOf = (v: unknown) => (v === null ? "null" : Array.isArray(v) ? (isTupleLike(v) ? `component ${String(v[0]).slice(0, 30)}` : "list") : typeof v);
 export const fits = (v: unknown, t: ArgType | undefined): boolean => {
   switch (t ?? "any") {
@@ -106,6 +112,10 @@ export function extractUiJson(text: string): { value?: unknown; error?: string }
 // ---------------------------------------------------------------- strict check
 
 /** Validate a tuple tree against a catalogue and expand it to `{ type, ...props }` objects. Every problem is reported, none thrown. */
+/** Form controls also take these by name in a trailing object: the submitted field name and validation (see the renderer's ruleAttrs). */
+const FIELD_COMPONENTS = new Set(["Input", "Textarea", "Select", "Checkbox", "Switch", "Slider", "RadioGroup", "InputOTP", "DatePicker"]);
+const FIELD_NAMED = new Set(["name", "rules", "required", "minLength", "maxLength", "hint", "description"]);
+
 export function checkUiTuples(value: unknown, set: SignatureSet): CheckedTree {
   const issues: SignatureIssue[] = [];
   let count = 0;
@@ -126,6 +136,7 @@ export function checkUiTuples(value: unknown, set: SignatureSet): CheckedTree {
     const kids: Obj[] = [];
     const positional: unknown[] = [];
     for (const a of args) {
+      if (isPropsObj(a, sig)) { named = { ...(named ?? {}), ...a }; continue; }
       const kidList = Array.isArray(a) && a.length > 0 && a.every((x) => (isTupleLike(x) && set.has(x[0] as string)) || (isObj(x) && "type" in x));
       const dataArg = Array.isArray(a) && !(isTupleLike(a) && set.has(a[0] as string)) && !kidList && sig.args.slice(positional.length).some((x) => x.type === "array");
       if (sig.children && Array.isArray(a) && !dataArg) {
@@ -133,6 +144,8 @@ export function checkUiTuples(value: unknown, set: SignatureSet): CheckedTree {
       } else if (sig.inject && isTupleLike(a) && set.has(a[0] as string) && !sig.args.slice(positional.length).some((x) => x.req)) { const k = node(a, `${here}>`); if (k) kids.push(k); }
       else positional.push(a);
     }
+    // Trailing nulls are skipped slots, as the renderer reads them, so only real values count toward the arity.
+    while (positional.length > sig.args.length && (positional[positional.length - 1] === null || positional[positional.length - 1] === undefined)) positional.pop();
     if (positional.length > sig.args.length) push("signature-mismatch", here, `${positional.length} arguments, takes ${sig.args.length}`);
     const out: Obj = { type: sig.name };
     sig.args.forEach((spec, j) => {
@@ -140,7 +153,7 @@ export function checkUiTuples(value: unknown, set: SignatureSet): CheckedTree {
       if (val === undefined || val === null) { if (spec.req) push("required-field", `${here}.${spec.name}`, "missing"); return; }
       out[spec.name] = arg(val, spec, `${here}.${spec.name}`);
     });
-    if (named) for (const k of Object.keys(named)) if (!sig.args.some((a) => a.name === k)) push("signature-mismatch", `${here}.${k}`, "unknown argument");
+    if (named) for (const k of Object.keys(named)) if (!sig.args.some((a) => a.name === k) && !(FIELD_COMPONENTS.has(sig.name) && FIELD_NAMED.has(k))) push("signature-mismatch", `${here}.${k}`, "unknown argument");
     if (kids.length) out.children = kids;
     return out;
   };
@@ -152,11 +165,15 @@ export function checkUiTuples(value: unknown, set: SignatureSet): CheckedTree {
       if (!fits(val, "nodes")) { push("signature-mismatch", path, `expected a list of components, got ${kindOf(val)}`); return undefined; }
       return (val as unknown[]).map((c, k) => node(c, `${path}[${k}]:`, spec.allowed)).filter(Boolean);
     }
+    // A number written as a string ("2") is what the renderer reads anyway.
+    if (t === "number" && typeof val === "string" && /^-?\d+(\.\d+)?$/.test(val.trim())) return Number(val);
     if (!fits(val, t)) { push("signature-mismatch", path, `expected ${t}, got ${kindOf(val)}`); return val; }
     if (spec.enum && typeof val === "string" && !spec.enum.includes(val)) push("enum-mismatch", path, val.slice(0, 40));
     return val;
   };
 
+  // A list of components at the root is a Stack of them, as the renderer draws it.
+  if (Array.isArray(value) && value.length > 0 && !isTupleLike(value) && value.every((x) => isTupleLike(x) && set.has(x[0] as string))) value = ["Stack", ...value];
   if (!isTupleLike(value)) {
     push("root-missing", "", `root is ${kindOf(value)}, not a component`);
     return { root: null, issues, count };
@@ -197,6 +214,8 @@ export function tupleToNode(v: unknown, set: SignatureSet, resolve: (name: strin
   const kids: unknown[] = [];
   let j = 0;
   for (const a of args) {
+    // A props object anywhere in the tuple (["Stack",{"gap":"lg"},...children], as in JSX) sets arguments by name when every key is one.
+    if (isPropsObj(a, sig)) { named = { ...(named ?? {}), ...a }; continue; }
     // A container's data arrays (a Lab's controls) are arguments while an array argument is still open; component tuples stay children.
     const kidList = Array.isArray(a) && a.length > 0 && a.every((x) => (isTupleLike(x) && resolve(x[0] as string)) || (isObj(x) && "type" in x));
     const dataArg = Array.isArray(a) && !(isTupleLike(a) && resolve(a[0] as string)) && !kidList && sig.args.slice(j).some((x) => x.type === "array");
@@ -206,6 +225,8 @@ export function tupleToNode(v: unknown, set: SignatureSet, resolve: (name: strin
     // (a Table's column headers ["Task","Owner"]) is never mistaken for a child
     if (sig.inject && ((isTupleLike(a) && resolve(a[0] as string)) || (isObj(a) && "type" in a)) && !sig.args.slice(j).some((x) => x.req)) { kids.push(a); continue; }
     if (a === null || a === undefined) { j++; continue; }
+    // A number written as a string ("1" for a Heading level) fills the number slot it was written in, never the next string slot.
+    if (typeof a === "string" && sig.args[j]?.type === "number" && /^-?\d+(\.\d+)?$/.test(a.trim())) { out[sig.args[j]!.name] = Number(a); j++; continue; }
     // Skipped optionals: move forward to the first place this value fits.
     let k = j;
     while (k < sig.args.length && !fits(a, sig.args[k]!.type)) k++;
@@ -242,7 +263,7 @@ export function expandItems(o: Obj): Obj {
     case "Timeline": map("items", ["when", "title", "text", "tone"]); break;
     case "Steps": map("items", ["title", "text", "status"]); break;
     case "Accordion": map("items", ["title", "text"]); break;
-    case "Form": map("fields", ["name", "label", "kind", "options", "value", "format"]); map("results", ["label", "expr", "format"]); break;
+    case "Form": map("fields", ["name", "label", "kind", "options", "value", "format"]); map("results", ["label", "expr", "format"]); map("buttons", ["label", "ask", "variant"]); break;
     case "Lab": map("controls", ["name", "label", "kind", "options", "value", "unit"]); map("readouts", ["key", "label", "unit", "tone"]); break;
     case "RadioGroup": map("options", ["label", "hint"]); break;
     case "Flowchart": map("nodes", ["id", "title", "text"]); break;
@@ -306,7 +327,7 @@ const r = (name: string, type: ArgType = "any", extra: Partial<ArgSpec> = {}): A
 export const UI_SIGNATURES: Signature[] = [
   { name: "Stack", children: true, args: [a("gap", "string", { enum: GAP }), a("align", "string", { enum: ["start", "center", "end", "stretch"] })] },
   { name: "Row", children: true, args: [a("gap", "string", { enum: GAP }), a("justify", "string", { enum: ["start", "center", "end", "between"] }), a("align", "string")] },
-  { name: "Grid", children: true, args: [a("cols", "number"), a("min", "number"), a("gap", "string", { enum: GAP })] },
+  { name: "Grid", children: true, args: [a("cols", "number"), a("min", "number", { hint: "px number" }), a("gap", "string", { enum: GAP })] },
   { name: "Split", children: true, args: [a("ratio", "string", { enum: ["50/50", "60/40", "40/60", "70/30", "30/70"] }), a("gap", "string", { enum: GAP })] },
   { name: "Card", children: true, args: [a("title", "string"), a("description", "string"), a("badge", "string"), a("icon", "string"), a("tone", "string", { enum: TONE })] },
   { name: "Section", children: true, args: [r("title", "string"), a("description", "string"), a("eyebrow", "string")] },
@@ -328,12 +349,12 @@ export const UI_SIGNATURES: Signature[] = [
   { name: "Timeline", args: [r("items", "array", { hint: "[[when,title,text?]]" })] },
   { name: "Steps", args: [r("items", "array", { hint: "[text|[title,text?,done|current|todo]]" })] },
   { name: "Empty", args: [r("title", "string"), a("text", "string"), a("icon", "string")] },
-  { name: "Table", args: [r("columns", "array", { hint: '["Name",{label,format?:number|currency|percent|date|badge}]' }), r("rows", "array", { hint: "[[cells]]" }), a("caption", "string")] },
-  { name: "Chart", args: [r("kind", "string", { enum: ["bar", "line", "area", "pie", "donut", "scatter", "hbar", "stacked"] }), a("labels", "array"), a("series", "array", { hint: "[[name,[numbers]]]" }), a("title", "string"), a("unit", "string"), a("prefix", "string")] },
+  { name: "Table", args: [r("columns", "array", { hint: '[label|{label,format?:number|currency|percent|date|badge}]' }), r("rows", "array", { hint: "[[one plain value per column]]" }), a("caption", "string")] },
+  { name: "Chart", args: [r("kind", "string", { enum: ["bar", "line", "area", "pie", "donut", "scatter", "hbar", "stacked"] }), a("labels", "array"), a("series", "array", { hint: "[[name,[numbers]]]" }), a("title", "string"), a("unit", "string"), a("prefix", "string"), a("xLabel", "string"), a("yLabel", "string")] },
   { name: "Button", args: [r("label", "string"), a("ask", "string"), a("variant", "string", { enum: ["primary", "secondary", "outline", "ghost", "tertiary", "soft", "danger"] }), a("href", "string"), a("icon", "string")] },
   { name: "Accordion", args: [r("items", "array", { hint: "[[title,text]]" }), a("multiple", "boolean")] },
   { name: "Tabs", args: [r("tabs", "array", { hint: "[[label,...components]]" })] },
-  { name: "Form", args: [r("fields", "array", { hint: "[[name,label,kind?:text|number|select|radio|slider|switch|checkbox|date,options?|[min,max,step?],value?,format?]]" }), a("submit", "object", { hint: '{label,ask:"text {name}"}' }), a("title", "string"), a("results", "array", { hint: "[[label,expr over field names,format?:currency|percent]] e.g. pmt(rate/100/12,years*12,loan)" }), a("chart", "object", { hint: "{expr,x,from,to}" })] },
+  { name: "Form", args: [r("fields", "array", { hint: "[[name,label,kind?:text|textarea|email|number|select|radio|slider|switch|checkbox|date,options?|[min,max,step?],value?,format?]]" }), a("submit", "object", { hint: '{label,ask:"text {name}"}' }), a("title", "string"), a("results", "array", { hint: "[[label,expr over field names,format?:currency|percent]] e.g. pmt(rate/100/12,years*12,loan)" }), a("chart", "object", { hint: "{expr,x,from,to}" }), a("buttons", "array", { hint: "[[label,ask?,variant?]] besides submit" })] },
   { name: "Flowchart", args: [r("nodes", "array", { hint: "[[id,title,text?]|{id,title,text?,eyebrow?,icon?,tone?,chips?,size?}]" }), r("edges", "array", { hint: '["a>b","a~>b:label"]' }), a("title", "string"), a("dir", "string", { enum: ["down"] }), a("look", "string", { enum: ["clean", "sketch"] })] },
   { name: "Lab", children: true, args: [r("title", "string"), r("code", "string", { hint: '"function draw(ctx,w,h,t,dt,v,s,lab){...; return {key:value}}"' }), a("controls", "array", { hint: "[[name,label,slider|switch|choice|select|number|color|button,[min,max,step]|options?,value?,unit?]]" }), a("readouts", "array", { hint: "[[key,label,unit?,tone?]]" }), a("eyebrow", "string"), a("caption", "string"), a("animate", "boolean")] },
   { name: "Html", args: [r("html", "string"), a("css", "string"), a("js", "string")] },
@@ -341,9 +362,9 @@ export const UI_SIGNATURES: Signature[] = [
 
 UI_SIGNATURES.push(
   { name: "Slider", args: [r("label", "string"), r("min", "number"), r("max", "number"), a("value", "number"), a("step", "number"), a("format", "string", { enum: ["currency", "percent", "compact", "number"] }), a("ask", "string")] },
-  { name: "Select", args: [r("label", "string"), r("options", "array"), a("value", "string")] },
-  { name: "Input", args: [r("label", "string"), a("placeholder", "string"), a("value", "string"), a("prefix", "string"), a("suffix", "string")] },
-  { name: "Textarea", args: [r("label", "string"), a("placeholder", "string")] },
+  { name: "Select", args: [r("label", "string"), r("options", "array"), a("value", "string"), a("placeholder", "string")] },
+  { name: "Input", args: [r("label", "string"), a("placeholder", "string"), a("value", "string"), a("prefix", "string"), a("suffix", "string"), a("kind", "string", { enum: ["text", "email", "url", "tel", "password", "number"] })] },
+  { name: "Textarea", args: [r("label", "string"), a("placeholder", "string"), a("rows", "number")] },
   { name: "Switch", args: [r("label", "string"), a("hint", "string"), a("value", "boolean")] },
   { name: "Checkbox", args: [r("label", "string"), a("value", "boolean")] },
   { name: "RadioGroup", args: [r("label", "string"), r("options", "array", { hint: "[label|[label,hint]]" }), a("value", "string")] },

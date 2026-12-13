@@ -82,11 +82,24 @@ function otp(w){if(w.__k)return;w.__k=1;var inp=w.querySelector("input"),slots=a
   w.setAttribute("data-ready","");paint()}
 
 /* ---------------------------------------------------------------- carousel */
-function carousel(c){if(c.__k)return;c.__k=1;var tr=c.querySelector(".nxk-car-track"),dots=all(c,".nxk-car-dots i");if(!tr)return;
-  function at(){var sl=all(tr,".nxk-car-slide"),best=0,bd=1e9;sl.forEach(function(s,i){var d=Math.abs(s.offsetLeft-tr.offsetLeft-tr.scrollLeft);if(d<bd){bd=d;best=i}});return best}
-  function mark(){var i=at();dots.forEach(function(d,k){if(k===i)d.setAttribute("data-on","");else d.removeAttribute("data-on")})}
-  all(c,"[data-dir]").forEach(function(b){b.addEventListener("click",function(){var sl=all(tr,".nxk-car-slide"),i=Math.max(0,Math.min(sl.length-1,at()+(+b.getAttribute("data-dir")))),s=sl[i];if(s)tr.scrollTo({left:s.offsetLeft-tr.offsetLeft,behavior:reduced?"auto":"smooth"})})});
-  var t=null;tr.addEventListener("scroll",function(){clearTimeout(t);t=setTimeout(mark,60)},{passive:true})}
+function carousel(c){if(c.__k)return;c.__k=1;var tr=c.querySelector(".nxk-car-track");if(!tr)return;
+  var picks=all(c,"[data-go]"),prev=c.querySelector('[data-dir="-1"]'),next=c.querySelector('[data-dir="1"]'),num=c.querySelector(".nxk-car-count b"),cur=-1,raf=0;
+  function slides(){return all(tr,".nxk-car-slide")}
+  function at(){var sl=slides(),best=0,bd=1e9;sl.forEach(function(s,i){var d=Math.abs(s.offsetLeft-tr.offsetLeft-tr.scrollLeft);if(d<bd){bd=d;best=i}});return best}
+  function mark(){raf=0;var i=at(),n=slides().length;if(i===cur)return;cur=i;
+    picks.forEach(function(p,k){if(k===i){p.setAttribute("data-on","");p.setAttribute("aria-current","true")}else{p.removeAttribute("data-on");p.removeAttribute("aria-current")}});
+    var on=picks[i];if(on&&on.parentNode&&on.parentNode.scrollWidth>on.parentNode.clientWidth){var pr=on.parentNode;pr.scrollTo({left:on.offsetLeft-pr.offsetLeft-(pr.clientWidth-on.clientWidth)/2,behavior:reduced?"auto":"smooth"})}
+    if(num)num.textContent=String(i+1);if(prev)prev.disabled=i<=0;if(next)next.disabled=i>=n-1;
+    all(tr,".nxk-car-media").forEach(function(m,k){if(k===i)m.setAttribute("data-on","");else m.removeAttribute("data-on")})}
+  function go(i){var sl=slides(),s=sl[Math.max(0,Math.min(sl.length-1,i))];if(s)tr.scrollTo({left:s.offsetLeft-tr.offsetLeft,behavior:reduced?"auto":"smooth"})}
+  all(c,"[data-dir]").forEach(function(b){b.addEventListener("click",function(){go(at()+(+b.getAttribute("data-dir")))})});
+  picks.forEach(function(p){p.addEventListener("click",function(){go(+p.getAttribute("data-go"))})});
+  tr.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){e.preventDefault();go(at()+1)}else if(e.key==="ArrowLeft"){e.preventDefault();go(at()-1)}else if(e.key==="Home"){e.preventDefault();go(0)}else if(e.key==="End"){e.preventDefault();go(1e3)}});
+  tr.addEventListener("scroll",function(){if(!raf)raf=requestAnimationFrame(mark)},{passive:true});
+  // A picture that fails to load shows its description instead of a broken-image icon.
+  all(tr,".nxk-car-media img").forEach(function(im){function bad(){var f=im.parentNode;f.setAttribute("data-broken","");f.setAttribute("data-alt",im.getAttribute("alt")||"")}if(im.complete&&im.naturalWidth===0&&im.getAttribute("src"))bad();else im.addEventListener("error",bad)});
+  picks.forEach(function(p){var im=p.querySelector("img");if(!im)return;function bad(){p.setAttribute("data-broken","")}if(im.complete&&im.naturalWidth===0&&im.getAttribute("src"))bad();else im.addEventListener("error",bad)});
+  mark()}
 
 /* ---------------------------------------------------------------- chart tooltips */
 function chart(fig){if(fig.__k)return;fig.__k=1;var tip=null;all(fig,"title").forEach(function(t){t.remove()});

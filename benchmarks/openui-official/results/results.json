@@ -1,0 +1,204 @@
+{
+  "generatedAt": "2026-12-13T16:48:50.675Z",
+  "netraVersion": "0.3.1",
+  "encoder": "tiktoken gpt-5",
+  "tps": 60,
+  "openuiCommit": "143a406330344833004fd14a5a574d0c7574ad5d",
+  "total": {
+    "yaml": 9129,
+    "vercel": 10180,
+    "c1": 9650,
+    "openui": 4800,
+    "netra": 3040
+  },
+  "allPass": true,
+  "rows": [
+    {
+      "scenario": "simple-table",
+      "tokens": {
+        "yaml": 317,
+        "vercel": 340,
+        "c1": 322,
+        "openui": 148,
+        "netra": 108
+      },
+      "netra": {
+        "valid": true,
+        "issues": [],
+        "components": 3,
+        "rendered": true,
+        "visible": 25,
+        "visibleFound": 25,
+        "missingVisible": [],
+        "behaviour": 0,
+        "behaviourFound": 0,
+        "missingBehaviour": [],
+        "droppedStyleProps": []
+      }
+    },
+    {
+      "scenario": "chart-with-data",
+      "tokens": {
+        "yaml": 465,
+        "vercel": 520,
+        "c1": 498,
+        "openui": 231,
+        "netra": 138
+      },
+      "netra": {
+        "valid": true,
+        "issues": [],
+        "components": 8,
+        "rendered": true,
+        "visible": 23,
+        "visibleFound": 23,
+        "missingVisible": [],
+        "behaviour": 0,
+        "behaviourFound": 0,
+        "missingBehaviour": [],
+        "droppedStyleProps": [
+          "Stack.align=\"stretch\""
+        ]
+      }
+    },
+    {
+      "scenario": "contact-form",
+      "tokens": {
+        "yaml": 763,
+        "vercel": 893,
+        "c1": 824,
+        "openui": 294,
+        "netra": 232
+      },
+      "netra": {
+        "valid": true,
+        "issues": [],
+        "components": 3,
+        "rendered": true,
+        "visible": 18,
+        "visibleFound": 18,
+        "missingVisible": [],
+        "behaviour": 24,
+        "behaviourFound": 24,
+        "missingBehaviour": [],
+        "droppedStyleProps": [
+          "Form.name=\"contact\""
+        ]
+      }
+    },
+    {
+      "scenario": "dashboard",
+      "tokens": {
+        "yaml": 2129,
+        "vercel": 2247,
+        "c1": 2182,
+        "openui": 1226,
+        "netra": 624
+      },
+      "netra": {
+        "valid": true,
+        "issues": [],
+        "components": 18,
+        "rendered": true,
+        "visible": 128,
+        "visibleFound": 128,
+        "missingVisible": [],
+        "behaviour": 0,
+        "behaviourFound": 0,
+        "missingBehaviour": [],
+        "droppedStyleProps": [
+          "Stack.align=\"stretch\"",
+          "Stack.align=\"stretch\""
+        ]
+      }
+    },
+    {
+      "scenario": "pricing-page",
+      "tokens": {
+        "yaml": 2231,
+        "vercel": 2487,
+        "c1": 2285,
+        "openui": 1195,
+        "netra": 795
+      },
+      "netra": {
+        "valid": true,
+        "issues": [],
+        "components": 38,
+        "rendered": true,
+        "visible": 114,
+        "visibleFound": 114,
+        "missingVisible": [],
+        "behaviour": 6,
+        "behaviourFound": 6,
+        "missingBehaviour": [],
+        "droppedStyleProps": [
+          "MarkDownRenderer.variant=\"clear\"",
+          "MarkDownRenderer.variant=\"clear\"",
+          "MarkDownRenderer.variant=\"clear\"",
+          "Stack.align=\"stretch\""
+        ]
+      }
+    },
+    {
+      "scenario": "settings-panel",
+      "tokens": {
+        "yaml": 1078,
+        "vercel": 1244,
+        "c1": 1195,
+        "openui": 540,
+        "netra": 296
+      },
+      "netra": {
+        "valid": true,
+        "issues": [],
+        "components": 12,
+        "rendered": true,
+        "visible": 26,
+        "visibleFound": 26,
+        "missingVisible": [],
+        "behaviour": 15,
+        "behaviourFound": 15,
+        "missingBehaviour": [],
+        "droppedStyleProps": [
+          "Form.name=\"profile_update\"",
+          "SwitchGroup.variant=\"sunk\"",
+          "SwitchItem.value=\"enabled\"",
+          "SwitchGroup.variant=\"sunk\"",
+          "SwitchItem.value=\"enabled\"",
+          "SwitchItem.value=\"enabled\"",
+          "SwitchItem.value=\"enabled\""
+        ]
+      }
+    },
+    {
+      "scenario": "e-commerce-product",
+      "tokens": {
+        "yaml": 2146,
+        "vercel": 2449,
+        "c1": 2344,
+        "openui": 1166,
+        "netra": 847
+      },
+      "netra": {
+        "valid": true,
+        "issues": [],
+        "components": 37,
+        "rendered": true,
+        "visible": 62,
+        "visibleFound": 62,
+        "missingVisible": [],
+        "behaviour": 24,
+        "behaviourFound": 24,
+        "missingBehaviour": [],
+        "droppedStyleProps": [
+          "Card.variant=\"clear\"",
+          "Tag.size=\"md\"",
+          "Stack.align=\"start\"",
+          "MarkDownRenderer.variant=\"clear\"",
+          "Stack.align=\"start\""
+        ]
+      }
+    }
+  ]
+}

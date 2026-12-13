@@ -3,6 +3,16 @@
 All notable changes to `netra-engine` are documented here. This project
 adheres to [Semantic Versioning](https://semver.org/).
 
+## 0.3.1
+- Carousel is now a real gallery. Slides snap, glass arrows sit on the photo, a counter shows where you are and a thumbnail strip follows along. Keyboard and swipe both work, and reduced motion is respected. A photo that fails to load shows a calm placeholder, never a broken image. It takes children, `slides` or `images`, and answers to ImageGallery, Photos and Slideshow.
+- Fixed Carousel, Collapsible, Dialog, Sheet, Popover and Drawer drawing their children twice.
+- Charts take `xLabel` and `yLabel` axis titles. A currency sign given as the unit reads before the number ($400, never 400 $).
+- Form controls take `name` and validation `rules` (required, email, url, minLength, maxLength). Select takes a `placeholder`, Input takes a `kind` (email, url, tel, password, number), Textarea takes `rows`. Form takes extra `buttons` beside submit, and an extra Submit that repeats the real one is dropped.
+- A Chart inside a Card that repeats the card's title drops its own and sits on the card without a second frame. Photos side by side in a Grid share one crop.
+- `buildUiOnlyPrompt()` gives a component-only system prompt for apps that want one UI block and no prose.
+- Tuples are read more forgivingly: a props object can sit anywhere (`["Stack",{"gap":"lg"},...]`), a number written as a string fills its number slot, trailing `null` padding is a skipped slot, a root list of components is a Stack, and a stray closing bracket after a UI block is dropped instead of shown as text.
+- Benchmarks: OpenUI's official seven scenarios, offline (their committed samples) and live (their prompts). See `benchmarks/openui-official` in the repository.
+
 ## 0.3.0
 - New package name, `netra-engine`. Update your imports and reinstall. Existing flow tags still work.
 - Stream text and UI with `netra-engine/parser`. Recover missing wrappers and renderer attributes using the component catalogue, with explicit limits and diagnostics.

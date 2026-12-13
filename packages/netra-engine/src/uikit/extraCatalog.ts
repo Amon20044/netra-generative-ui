@@ -10,7 +10,7 @@ export const EXTRA_COMPONENTS: UiComponentDoc[] = [
   { name: "Skeleton", group: "display", props: '{kind?:"text|card|avatar", lines?}', use: "A loading placeholder." },
   { name: "Spinner", group: "display", props: '{label?}', use: "Something is in progress.", aliases: ["Loader", "Loading"] },
   { name: "Tooltip", group: "display", props: '{text, tip}', use: "A term with a short explanation on hover.", aliases: ["Hint"] },
-  { name: "Carousel", group: "display", props: '{slides:[component|{title,text,icon?}]} or children', use: "Swipe through cards or pictures.", aliases: ["Slider Cards", "Gallery"] },
+  { name: "Carousel", group: "display", props: '{slides:[component|{title,text,icon?}], images?:[{src,alt,caption?}], ratio?} or children', use: "Swipe through cards or pictures. Pictures become a gallery with thumbnails.", aliases: ["Slider Cards", "Gallery", "ImageGallery", "Image Gallery", "Photos", "Slideshow"] },
   { name: "Collapsible", group: "interactive", props: '{title, text?|children, open?, icon?}', use: "One section that opens on demand.", aliases: ["Details", "Disclosure", "Expandable"] },
   { name: "Popover", group: "interactive", props: '{label, title?, description?, text?|children}', use: "Extra detail behind a button." },
   { name: "Dialog", group: "interactive", props: '{label, title, description?, text?|children}', use: "A focused panel over the page.", aliases: ["Modal", "AlertDialog"] },

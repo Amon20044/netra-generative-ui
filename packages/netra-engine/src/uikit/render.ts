@@ -191,6 +191,8 @@ const CONTAINERS = new Set(["Stack", "Row", "Grid", "Split", "Section"]);
 const ITEM_TYPES = new Set(["List", "Timeline", "Steps", "KeyValue", "Accordion"]);
 /** Components that place their children themselves; every other component shows injected children in a slot below its content. */
 const OWNS_CHILDREN = new Set(["Stack", "Row", "Grid", "Split", "Card", "Section", "Lab"]);
+// Every built-in that takes children places them itself (Carousel slides, the body of a Dialog or Collapsible), so none gets the extra slot.
+for (const [name, sig] of UI_SIGNATURE_SET) if (sig.children) OWNS_CHILDREN.add(name);
 /** What each component needs before it is worth drawing. Missing it, the node is dropped instead of showing an empty frame. */
 const NEEDS: Record<string, (o: UiNode) => boolean> = {
   Text: (o) => anyOf(o, "text", "content", "value", "label"),
@@ -402,7 +404,7 @@ const RENDER: Record<string, (o: UiNode) => string> = {
     const cols = ratios[s(o.ratio, 10)] ?? ratios["50/50"]!;
     return `<div class="nxk-gridwrap"><div class="nxk-split" style="--split:${cols};--g:${gap(o.gap, 14)}px">${items.slice(0, 2).map((c) => `<div class="nxk-cell">${column([c])}</div>`).join("")}</div></div>`;
   },
-  Card: (o) => `<section class="nxk-card"${toneAttr(o.tone)}>${head(o)}${o.children?.length ? `<div class="nxk-card-body">${kids(o)}</div>` : o.text ? `<p class="nxk-text">${inline(o.text)}</p>` : ""}${Array.isArray(o.actions) && o.actions.length ? actionRow(o.actions as UiNode[]) : ""}${o.footer ? `<footer class="nxk-card-foot">${inline(s(o.footer, 300))}</footer>` : ""}</section>`,
+  Card: (o) => `<section class="nxk-card"${toneAttr(o.tone)}>${head(o)}${o.children?.length ? `<div class="nxk-card-body">${kids(sameTitleChart(o))}</div>` : o.text ? `<p class="nxk-text">${inline(o.text)}</p>` : ""}${Array.isArray(o.actions) && o.actions.length ? actionRow(o.actions as UiNode[]) : ""}${o.footer ? `<footer class="nxk-card-foot">${inline(s(o.footer, 300))}</footer>` : ""}</section>`,
   Section: (o) => `<section class="nxk-section">${o.eyebrow ? `<div class="nxk-eyebrow">${esc(s(o.eyebrow, 60))}</div>` : ""}${o.title ? `<h3 class="nxk-h2">${inline(o.title)}</h3>` : ""}${o.description ? `<p class="nxk-muted">${inline(o.description)}</p>` : ""}<div class="nxk-stack" style="--g:12px">${column(o.children ?? [])}</div></section>`,
   Separator: (o) => (o.label ? `<div class="nxk-sep-l" role="separator"><span>${esc(s(o.label, 60))}</span></div>` : `<hr class="nxk-sep">`),
 
@@ -518,13 +520,34 @@ function normField(raw: unknown): Record<string, unknown> {
   return fd;
 }
 
+/** Validation from `required: true`, `minLength`/`maxLength`, or a rules list like ["required", "minLength:2", "email"]. Returns HTML attributes. */
+function ruleAttrs(fd: Record<string, unknown>): { attrs: string; type?: string } {
+  const rules = (Array.isArray(fd.rules) ? fd.rules : typeof fd.rules === "string" ? fd.rules.split(/[,\s]+/) : []).map((r) => s(r, 40).trim()).filter(Boolean);
+  const rule = (name: string) => rules.find((r) => r.toLowerCase().split(":")[0] === name.toLowerCase());
+  const num = (name: string, direct: unknown) => n(direct) ?? n(rule(name)?.split(":")[1]);
+  const minL = num("minLength", fd.minLength ?? fd.minlength), maxL = num("maxLength", fd.maxLength ?? fd.maxlength);
+  let attrs = fd.required === true || rule("required") ? " required" : "";
+  if (minL !== undefined && minL >= 0) attrs += ` minlength="${Math.round(minL)}"`;
+  if (maxL !== undefined && maxL > 0) attrs += ` maxlength="${Math.round(maxL)}"`;
+  const type = rule("email") ? "email" : rule("url") ? "url" : undefined;
+  return { attrs, type };
+}
+
+/** A Chart that repeats its Card's title drops its own, so the card reads once: "Monthly Active Users" above the plot, not twice. */
+function sameTitleChart(o: UiNode): UiNode {
+  const t = s(o.title, 90).trim().toLowerCase();
+  if (!t || !o.children?.some((c) => c.type === "Chart" && s(c.title, 90).trim().toLowerCase() === t)) return o;
+  return { ...o, children: o.children.map((c) => (c.type === "Chart" && s(c.title, 90).trim().toLowerCase() === t ? { ...c, title: undefined } : c)) };
+}
+
 /** One labelled control. Every kind shares the field shell (label above, one height, one radius), so mixed forms line up. */
 function fieldHtml(fdIn: Record<string, unknown>, i: number, kindIn?: string): string {
   let fd = fdIn;
   const nm = esc(fieldName(fd, i)), label = esc(s(fd.label ?? fd.title ?? fd.name, 80)), kind = kindIn ?? kindOf(fd), fid = id("f");
   const val = s(fd.value ?? fd.default, 200), hint = fd.hint || fd.description ? `<small class="nxk-field-hint">${inline(fd.hint ?? fd.description)}</small>` : "";
-  if (kind === "select" || kind === "combobox") { const ops = optionsOf(fd); return `<label class="nxk-field" for="${fid}"><span>${label}</span><select id="${fid}" name="${nm}">${ops.map((op) => `<option value="${esc(op.value)}"${op.value === val || op.label === val ? " selected" : ""}>${esc(op.label)}</option>`).join("")}</select>${hint}</label>`; }
-  if (kind === "radio" || kind === "choice") { const ops = optionsOf(fd); return `<fieldset class="nxk-field nxk-radios"><legend>${label}</legend><div class="nxk-choices"${ops.length <= 4 && ops.every((op) => !op.hint) ? ' data-inline=""' : ""}>${ops.map((op, k) => `<label class="nxk-choice"><input type="radio" name="${nm}" value="${esc(op.value)}"${(val ? op.value === val || op.label === val : k === 0) ? " checked" : ""}><span class="nxk-choice-text"><b>${esc(op.label)}</b>${op.hint ? `<small>${esc(op.hint)}</small>` : ""}</span></label>`).join("")}</div>${hint}</fieldset>`; }
+  const rules = ruleAttrs(fd), ph = s(fd.placeholder, 120);
+  if (kind === "select" || kind === "combobox") { const ops = optionsOf(fd), picked = ops.some((op) => op.value === val || op.label === val); return `<label class="nxk-field" for="${fid}"><span>${label}</span><select id="${fid}" name="${nm}"${rules.attrs}>${ph && !picked ? `<option value="" disabled selected hidden>${esc(ph)}</option>` : ""}${ops.map((op) => `<option value="${esc(op.value)}"${op.value === val || op.label === val ? " selected" : ""}>${esc(op.label)}</option>`).join("")}</select>${hint}</label>`; }
+  if (kind === "radio" || kind === "choice") { const ops = optionsOf(fd); return `<fieldset class="nxk-field nxk-radios"><legend>${label}</legend><div class="nxk-choices"${ops.length <= 4 && ops.every((op) => !op.hint) ? ' data-inline=""' : ""}>${ops.map((op, k) => `<label class="nxk-choice"><input type="radio" name="${nm}" value="${esc(op.value)}"${(val ? op.value === val || op.label === val : k === 0) ? " checked" : ""}${k === 0 ? rules.attrs.replace(/ (minlength|maxlength)="\d+"/g, "") : ""}><span class="nxk-choice-text"><b>${esc(op.label)}</b>${op.hint ? `<small>${esc(op.hint)}</small>` : ""}</span></label>`).join("")}</div>${hint}</fieldset>`; }
   if (kind === "switch" || kind === "toggle") return `<label class="nxk-switch" for="${fid}"><span class="nxk-switch-text"><b>${label}</b>${fd.hint || fd.description ? `<small>${inline(fd.hint ?? fd.description)}</small>` : ""}</span><input id="${fid}" type="checkbox" role="switch" name="${nm}"${fd.value === true || /^(true|on|yes|1)$/i.test(val) ? " checked" : ""}><span class="nxk-switch-track" aria-hidden="true"></span></label>`;
   if (kind === "checkbox") return `<label class="nxk-check" for="${fid}"><input id="${fid}" type="checkbox" name="${nm}"${fd.value === true || /^(true|on|yes|1)$/i.test(val) ? " checked" : ""}><span>${label}</span></label>`;
   if (kind === "slider" || kind === "range") {
@@ -542,10 +565,11 @@ function fieldHtml(fdIn: Record<string, unknown>, i: number, kindIn?: string): s
     const slots = Array.from({ length: len }, (_, k) => `${half && k === half ? '<span class="nxk-otp-sep"></span>' : ""}<span class="nxk-otp-slot"${v[k] ? " data-filled" : ""}>${esc(v[k] ?? "")}</span>`).join("");
     return `<label class="nxk-field" for="${fid}"><span>${label}</span><span class="nxk-otp" data-nxk-otp style="--n:${len}"${alnum ? " data-alnum" : ""}>${slots}<input id="${fid}" class="nxk-otp-input" name="${nm}" inputmode="${alnum ? "text" : "numeric"}" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" maxlength="${len}"${alnum ? "" : ' pattern="[0-9]*"'} value="${esc(v)}" aria-label="${label}, ${len} ${alnum ? "characters" : "digits"}"></span>${hint}</label>`;
   }
-  if (kind === "textarea") return `<label class="nxk-field" for="${fid}"><span>${label}</span><textarea id="${fid}" name="${nm}" rows="3" placeholder="${esc(s(fd.placeholder, 120))}">${esc(val)}</textarea>${hint}</label>`;
-  const type = kind === "number" ? "number" : kind === "date" ? "date" : kind === "email" ? "email" : kind === "password" ? "password" : kind === "time" ? "time" : "text";
+  if (kind === "textarea") { const rows = Math.max(2, Math.min(12, Math.round(n(fd.rows) ?? 3))); return `<label class="nxk-field" for="${fid}"><span>${label}</span><textarea id="${fid}" name="${nm}" rows="${rows}" placeholder="${esc(ph)}"${rules.attrs}>${esc(val)}</textarea>${hint}</label>`; }
+  const asked = s(fd.inputType ?? fd.kind ?? fd.type, 12).toLowerCase(), tk = /^(email|url|tel|password|number|date|time)$/.test(asked) ? asked : kind;
+  const type = tk === "number" ? "number" : tk === "date" ? "date" : tk === "email" ? "email" : tk === "url" ? "url" : tk === "tel" || tk === "phone" ? "tel" : tk === "password" ? "password" : tk === "time" ? "time" : rules.type ?? "text";
   const pre = fd.prefix || fd.icon ? `<span class="nxk-input-pre">${fd.icon ? icon(fd.icon, 15) : esc(s(fd.prefix, 6))}</span>` : "", post = fd.suffix || fd.unit ? `<span class="nxk-input-post">${esc(s(fd.suffix ?? fd.unit, 12))}</span>` : "";
-  const input = `<input id="${fid}" type="${type}" name="${nm}" value="${esc(val)}" placeholder="${esc(s(fd.placeholder, 120))}"${n(fd.min) !== undefined ? ` min="${n(fd.min)}"` : ""}${n(fd.max) !== undefined ? ` max="${n(fd.max)}"` : ""}${n(fd.step) !== undefined ? ` step="${n(fd.step)}"` : ""}>`;
+  const input = `<input id="${fid}" type="${type}" name="${nm}" value="${esc(val)}" placeholder="${esc(ph)}"${rules.attrs}${n(fd.min) !== undefined ? ` min="${n(fd.min)}"` : ""}${n(fd.max) !== undefined ? ` max="${n(fd.max)}"` : ""}${n(fd.step) !== undefined ? ` step="${n(fd.step)}"` : ""}>`;
   return `<label class="nxk-field" for="${fid}"><span>${label}</span>${pre || post ? `<span class="nxk-input-group">${pre}${input}${post}</span>` : input}${hint}</label>`;
 }
 
@@ -583,7 +607,14 @@ function renderForm(o: UiNode): string {
     plot = `<figure class="nxk-calc-chart" data-nxk-calc-chart data-expr="${esc(chartExpr)}" data-x="${esc(x)}" data-from="${esc(from)}" data-to="${esc(to)}" data-fmt="${fmtAttr(f)}"><figcaption><span>${esc(s(chart.label ?? chart.title, 60))}</span><b data-end>${esc(nxkFormat(ys[N - 1] ?? NaN, f))}</b></figcaption><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--k-primary)" stop-opacity=".28"/><stop offset="1" stop-color="var(--k-primary)" stop-opacity="0"/></linearGradient></defs><path class="nxk-calc-area" d="${p.area}" fill="url(#${gid})"/><path class="nxk-calc-line" d="${p.line}" vector-effect="non-scaling-stroke"/></svg><div class="nxk-calc-axis"><small data-a>${esc(s(chart.fromLabel, 30) || nxkFormat(a, {}))}</small><small data-b>${esc(s(chart.toLabel, 30) || nxkFormat(b, {}))}</small></div></figure>`;
   }
   const live = outs || plot;
-  const btn = ask || !live ? `<div class="nxk-row" style="--g:8px"><button type="submit" class="nxk-btn" data-variant="${live ? "secondary" : "primary"}">${esc(s(submit.label ?? (live ? "Ask about this" : "Continue"), 40))}</button></div>` : "";
+  // Extra buttons beside submit (Cancel, Save draft): each sends its own ask and never submits the form.
+  // An extra "Submit" with no ask of its own repeats the submit button, so it is dropped.
+  const subLabel = s(submit.label, 40).trim().toLowerCase(), hasSubmit = !!(ask || !live);
+  const extra = arr(o.buttons ?? o.actions).slice(0, 4).map((b) => (typeof b === "string" ? { label: b } : obj(b))).filter((b) => s(b.label ?? b.text, 40)).filter((b) => { const l = s(b.label ?? b.text, 40).trim().toLowerCase(); return !(hasSubmit && !b.ask && !b.prompt && (l === subLabel || /^(submit|send)$/.test(l))); }).map((b) => {
+    const v = s(b.variant, 12), variant = ["primary", "secondary", "outline", "ghost", "tertiary", "soft", "danger"].includes(v) ? v : "secondary";
+    return `<button type="button" class="nxk-btn" data-variant="${variant}" data-nx-action="ask" data-nx-text="${esc(s(b.ask ?? b.prompt ?? b.label ?? b.text, 600))}"><span>${esc(s(b.label ?? b.text, 40))}</span></button>`;
+  }).join("");
+  const btn = ask || !live || extra ? `<div class="nxk-row" style="--g:8px">${ask || !live ? `<button type="submit" class="nxk-btn" data-variant="${live ? "secondary" : "primary"}">${esc(s(submit.label ?? (live ? "Ask about this" : "Continue"), 40))}</button>` : ""}${extra}</div>` : "";
   const controls = `${o.title ? `<p class="nxk-alert-title">${inline(o.title)}</p>` : ""}${o.description ? `<p class="nxk-muted">${inline(o.description)}</p>` : ""}${fields.map((fd, i) => fieldHtml(fd, i)).join("")}`;
   if (!live) return `<form class="nxk-form" data-nxk-form data-ask="${esc(ask)}">${controls}${btn}</form>`;
   return `<form class="nxk-form nxk-calc" data-nxk-form data-ask="${esc(ask)}"><div class="nxk-calc-in">${controls}${btn}</div><div class="nxk-calc-out">${outs ? `<div class="nxk-results">${outs}</div>` : ""}${plot}</div></form>`;
@@ -651,7 +682,8 @@ function renderTable(o: UiNode): string {
   const thead = `<thead><tr>${cols.map((c, i) => `<th scope="col" style="text-align:${c.align}"${sortable && c.label.trim() ? ` data-col="${i}" aria-sort="none"` : ""}>${sortable && c.label.trim() ? `<button type="button">${esc(c.label)}${icon("chevrons-up-down", 12)}</button>` : esc(c.label)}</th>`).join("")}</tr></thead>`;
   const tbody = `<tbody>${rows.map((r, ri) => `<tr${ri >= pageSize ? " data-page-hidden" : ""}>${cols.map((c, i) => { const x = signed(cell(r[i], c), r[i], c); return `<td style="text-align:${c.align}"${c.align === "right" ? ' class="nxk-num"' : ""} data-v="${esc(x.sort)}">${x.html}</td>`; }).join("")}</tr>`).join("")}</tbody>`;
   const tools = searchable ? `<div class="nxk-table-tools"><label class="nxk-search">${icon("search", 14)}<input type="search" placeholder="Search ${rows.length} rows" aria-label="Search the table"></label></div>` : "";
-  const foot = `<div class="nxk-table-foot"><span class="nxk-muted" data-count>${rows.length} row${rows.length === 1 ? "" : "s"}</span>${rows.length > pageSize ? `<span class="nxk-pager"><button type="button" class="nxk-btn" data-variant="ghost" data-page="-1" aria-label="Previous page">${icon("chevron-left", 15)}</button><span data-pageinfo>1 / ${Math.ceil(rows.length / pageSize)}</span><button type="button" class="nxk-btn" data-variant="ghost" data-page="1" aria-label="Next page">${icon("chevron-right", 15)}</button></span>` : ""}</div>`;
+  // The row count only earns a footer when it can change (search) or needs a pager; a short table ends on its last row.
+  const foot = !searchable && rows.length <= pageSize ? "" : `<div class="nxk-table-foot"><span class="nxk-muted" data-count>${rows.length} row${rows.length === 1 ? "" : "s"}</span>${rows.length > pageSize ? `<span class="nxk-pager"><button type="button" class="nxk-btn" data-variant="ghost" data-page="-1" aria-label="Previous page">${icon("chevron-left", 15)}</button><span data-pageinfo>1 / ${Math.ceil(rows.length / pageSize)}</span><button type="button" class="nxk-btn" data-variant="ghost" data-page="1" aria-label="Next page">${icon("chevron-right", 15)}</button></span>` : ""}</div>`;
   return `<div class="nxk-table" data-nxk-table data-page-size="${pageSize}">${o.title ? `<div class="nxk-table-title">${inline(o.title)}</div>` : ""}${tools}<div class="nxk-table-scroll"><table>${o.caption ? `<caption>${inline(o.caption)}</caption>` : ""}${thead}${tbody}</table></div>${foot}</div>`;
 }
 

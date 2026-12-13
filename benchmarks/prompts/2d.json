@@ -1,0 +1,30 @@
+{
+  "about": "24 varied, realistic 2D generative-UI prompts (no 3D). Tags describe the component family and the edge being exercised. Used by latency/ (live) and quality/ (review-loop runs). Add prompts; do not tune the app to these.",
+  "version": 1,
+  "prompts": [
+    { "id": "2d-01", "prompt": "Build a flight tracker for flight BA 117 showing status, gate, scheduled and estimated departure, and a progress bar to arrival", "tags": ["tracker", "status", "timeline", "progress"] },
+    { "id": "2d-02", "prompt": "Make a mortgage calculator with sliders for loan amount, interest rate and term, showing the monthly payment and a yearly balance chart", "tags": ["calculator", "slider", "chart"] },
+    { "id": "2d-03", "prompt": "Create a monthly budget tracker where I enter income and expenses by category and see what is left at the bottom", "tags": ["tracker", "form", "aggregate"] },
+    { "id": "2d-04", "prompt": "Habit tracker grid for the last four weeks: tap a cell to mark a habit done and show the current streak", "tags": ["tracker", "interactive", "state"] },
+    { "id": "2d-05", "prompt": "Dashboard of quarterly sales for four regions with KPI tiles at the top and a bar chart below", "tags": ["dashboard", "kpi", "chart"] },
+    { "id": "2d-06", "prompt": "Server status dashboard for three services with uptime percentage, and one service shown in a warning state", "tags": ["dashboard", "status", "edge-state"] },
+    { "id": "2d-07", "prompt": "Sign-up form with name, email and password fields, a password strength meter and inline validation messages", "tags": ["form", "validation"] },
+    { "id": "2d-08", "prompt": "Customer satisfaction survey with a five-star rating, a comment box, and a thank-you state after submitting", "tags": ["form", "interactive", "state"] },
+    { "id": "2d-09", "prompt": "Compare three laptops on price, weight, battery life and screen size in a table, highlighting the best value", "tags": ["comparison", "table"] },
+    { "id": "2d-10", "prompt": "Compare three phone plans side by side with a toggle that switches between monthly and yearly billing", "tags": ["comparison", "toggle"] },
+    { "id": "2d-11", "prompt": "Timeline of a six-month software launch with milestones, owners and a status badge on each", "tags": ["timeline", "schedule"] },
+    { "id": "2d-12", "prompt": "Timeline of the main events of the Apollo programme from 1961 to 1972", "tags": ["timeline", "education"] },
+    { "id": "2d-13", "prompt": "Weekly meeting scheduler: a grid from Monday to Friday, nine to five, with the free slots for three people", "tags": ["scheduler", "grid", "conflict"] },
+    { "id": "2d-14", "prompt": "Quiz with five multiple-choice questions about the solar system, scoring at the end and showing which answers were wrong", "tags": ["quiz", "interactive", "state"] },
+    { "id": "2d-15", "prompt": "Pie chart of household spending by category with a legend and values shown on hover", "tags": ["chart", "legend", "hover"] },
+    { "id": "2d-16", "prompt": "Line chart of monthly average temperatures for three cities across a full year", "tags": ["chart", "multi-series"] },
+    { "id": "2d-17", "prompt": "Mobile-style recipe card with an image placeholder, an ingredients checklist and a servings stepper", "tags": ["mobile-card", "checklist", "stepper"] },
+    { "id": "2d-18", "prompt": "Mobile-style music player card with a progress bar, play and pause control, and a track list", "tags": ["mobile-card", "media-controls"] },
+    { "id": "2d-19", "prompt": "An empty inbox screen with a short friendly message and a button to compose a new message", "tags": ["empty-state"] },
+    { "id": "2d-20", "prompt": "A 404 error page for a documentation site with a search box and links to three popular pages", "tags": ["edge-state", "empty-state", "search"] },
+    { "id": "2d-21", "prompt": "Length unit converter: type a value in metres and see feet, inches, yards and miles update as I type", "tags": ["calculator", "interactive", "live-update"] },
+    { "id": "2d-22", "prompt": "Kanban board with To do, Doing and Done columns and cards I can move between columns with buttons", "tags": ["board", "interactive", "state"] },
+    { "id": "2d-23", "prompt": "Shopping cart summary with quantity steppers, a line total per item, a coupon field and tax", "tags": ["cart", "calculator", "form"] },
+    { "id": "2d-24", "prompt": "Step-through explainer of how bubble sort orders the numbers 5, 2, 9, 1, 6, 3", "tags": ["algorithm", "motion", "step-through"] }
+  ]
+}

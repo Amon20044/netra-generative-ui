@@ -1,0 +1,13 @@
+{
+  "name": "netra-openui-official-benchmark",
+  "private": true,
+  "type": "module",
+  "description": "OpenUI's official token benchmark (thesysdev/openui benchmarks/) with a Netra column added.",
+  "scripts": {
+    "bench": "node run.mjs"
+  },
+  "dependencies": {
+    "@openuidev/react-lang": "1.1.1",
+    "tiktoken": "1.0.22"
+  }
+}
