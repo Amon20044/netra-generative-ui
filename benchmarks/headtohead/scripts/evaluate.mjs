@@ -1,12 +1,19 @@
 // Offline evaluation of the recorded live outputs. Imports competitor packages: run with the key stripped.
 //   env -u OPENCODE_API_KEY node benchmarks/headtohead/scripts/evaluate.mjs
 // Reads raw/*.json (written by live.mjs) and writes results/evaluation.json with, per record:
-//   validity   the framework's OWN validator on the final output (null + reason where there is none)
+//   validity   the framework's OWN validator on the final output (null + reason where there is none). For Netra the
+//              strict check is the engine's signature checker (checkUiTuples: known components, argument types, closed
+//              enums, required arguments, allowed children), as the OpenUI official track uses it. It applies to blocks
+//              written as component tuples. HTML bodies and named-layout objects (use="...") have no schema to check, so a
+//              record with any such block gets valid null and only `readable` (every block non-empty and, if JSON,
+//              recoverable by parseBlockJson). A weaker check is never reported as validity.
 //   streaming  per chunk prefix: is there a renderable partial? time to first renderable (from the recorded chunk times)
 //   parse      validator timing over repeated runs (ms per run; ops/s per format is aggregated in aggregate.mjs)
 // Renderable partial (defined per framework; the test is what the framework's own streaming parser exposes):
-//   netra-flow        an open <netra-ui> block whose body so far holds a complete HTML start tag (not style/script)
-//                     or a balanced JSON object (use="compare" etc. blocks are JSON)
+//   netra-flow,       an open <netra-ui> block whose body so far holds a complete HTML start tag (not style/script),
+//   netra-ui          a JSON body the engine's own progressive parser (ProgressiveUi) can already preview, or a
+//                     balanced JSON object; and from the moment a block closes with a body the engine can read
+//                     (parseBlockJson, the reader the app uses), the answer stays drawable
 //   jsonrender        the SpecStream compiler's result has a root key that names an element with a string type
 //   openui-lang       the streaming parser's ParseResult has a non-null root
 //   html-control      no framework parser exists; approximated by a complete start tag of a common block element in the
@@ -25,6 +32,11 @@ const shadcn = await import(req.resolve("@json-render/shadcn"));
 const oui = await import(req.resolve("@openuidev/react-ui/genui-lib"));
 const ouiRL = await import(req.resolve("@openuidev/react-lang"));
 const flowParser = await import(pathToFileURL(join(REPO, "packages/netra-engine/dist/artifacts/flowParser.js")).href);
+// Netra's own readers, as the app uses them: parseBlockJson at commit (it repairs what a model gets slightly wrong),
+// ProgressiveUi while a block is still streaming.
+const { parseBlockJson } = await import(pathToFileURL(join(REPO, "packages/netra-engine/dist/server/createFlowStream.js")).href);
+const { ProgressiveUi } = await import(pathToFileURL(join(REPO, "packages/netra-engine/dist/parser/progressive.js")).href);
+const uikit = await import(pathToFileURL(join(REPO, "packages/netra-engine/dist/uikit/index.js")).href);
 
 export const jrCatalog = core.defineCatalog(jr.schema, { components: shadcn.shadcnComponentDefinitions, actions: {} });
 export const ouiLib = oui.openuiLibrary;
@@ -37,14 +49,31 @@ const BLOCK_START = /<(div|section|main|h1|h2|h3|p|table|body|form|button|ul|ol|
 function uiBlockOk(content) {
   const t = content.trim();
   if (!t) return false;
-  if (t.startsWith("{") || t.startsWith("[")) { try { JSON.parse(t); return true; } catch { return false; } }
+  if (t.startsWith("{") || t.startsWith("[")) return parseBlockJson(t) !== undefined;
   return true;
+}
+/** One block by the engine's own checks: `schema` when a strict check applied, `issues` (empty: nothing wrong). */
+function uiBlockCheck(content) {
+  const t = String(content ?? "").trim();
+  if (!t) return { schema: false, issues: ["empty <netra-ui> block"] };
+  if (!t.startsWith("{") && !t.startsWith("[")) return { schema: false, issues: [] };
+  const value = parseBlockJson(t);
+  if (value === undefined) return { schema: false, issues: ["<netra-ui> JSON could not be read"] };
+  if (!Array.isArray(value)) return { schema: false, issues: [] };
+  return { schema: true, issues: uikit.checkUiTuples(value, uikit.UI_SIGNATURE_SET).issues.map((x) => `${x.cls} ${x.path}: ${x.detail}`.slice(0, 160)) };
 }
 export function netraValidity(output) {
   const segs = flowParser.parseFlow(output);
   const ui = segs.filter((s) => s.type === "ui");
-  const valid = ui.some((s) => uiBlockOk(s.content));
-  return { valid, reason: valid ? null : (ui.length ? "<netra-ui> JSON does not parse" : "no <netra-ui> block"), uiBlocks: ui.length, segments: segs.length };
+  const checks = ui.map((s) => uiBlockCheck(s.content));
+  const issues = checks.flatMap((c) => c.issues);
+  const readable = ui.length > 0 && checks.every((c) => !c.issues.length || c.schema);
+  const strict = ui.length > 0 && checks.every((c) => c.schema);
+  const base = { readable, issues: issues.slice(0, 8), uiBlocks: ui.length, schemaBlocks: checks.filter((c) => c.schema).length, segments: segs.length };
+  if (!ui.length) return { valid: false, reason: "no <netra-ui> block", ...base };
+  if (!strict) return { valid: null, reason: "HTML or named-layout bodies: no schema to check them against", ...base };
+  const valid = issues.length === 0;
+  return { valid, reason: valid ? null : issues[0], ...base };
 }
 /** True once the block body holds a complete HTML start tag (not style/script) or a balanced top-level JSON object. */
 export function netraBodyRenderable(body) {
@@ -60,15 +89,16 @@ export function netraBodyRenderable(body) {
 }
 export function netraStream(output, chunks) {
   const p = new flowParser.StreamingFlowParser();
-  let uiBody = "", inUi = false, prev = 0, renderable = [];
+  let uiBody = "", inUi = false, prev = 0, preview = null, previewed = false, committed = false;
+  const renderable = [];
   for (const c of chunks) {
     const delta = output.slice(prev, c.len); prev = c.len;
     for (const ev of p.feed(delta)) {
-      if (ev.kind === "open") { inUi = ev.block === "ui"; uiBody = ""; }
-      else if (ev.kind === "body" && inUi) uiBody += ev.delta;
-      else if (ev.kind === "close") inUi = false;
+      if (ev.kind === "open") { inUi = ev.block === "ui"; uiBody = ""; preview = inUi ? new ProgressiveUi() : null; previewed = false; }
+      else if (ev.kind === "body" && inUi) { uiBody += ev.delta; preview.push(ev.delta); if (preview.take()) previewed = true; }
+      else if (ev.kind === "close") { if (inUi && uiBlockOk(uiBody)) committed = true; inUi = false; }
     }
-    renderable.push(inUi && netraBodyRenderable(uiBody));
+    renderable.push(committed || (inUi && (previewed || netraBodyRenderable(uiBody))));
   }
   return renderable;
 }
@@ -116,7 +146,7 @@ export function ouiStream(output, chunks) {
 export function htmlControlCompliance(output) {
   const fence = /```(?:html)?\s*\n([\s\S]*?)(?:```|$)/i.exec(output);
   const body = fence ? fence[1] : output;
-  return { hasFence: !!fence, preamble: fence ? output.slice(0, fence.index).trim().length > 0 : false, hasHtmlTag: HTML_START.test(body), validator: null, reason: "no framework parser; HTML is checked by rendering only" };
+  return { hasFence: !!fence, preamble: fence ? output.slice(0, fence.index).trim().length > 0 : false, hasHtmlTag: HTML_START.test(body), validator: null, reason: "no framework parser, so HTML is checked by rendering only" };
 }
 export function htmlControlStream(output, chunks) {
   let prev = 0; const renderable = [];
@@ -136,8 +166,8 @@ export function evaluateRecord(rec) {
   const { format, output, chunks } = rec;
   const out = { format, model: rec.model, promptId: rec.promptId, status: rec.status, validity: null, streaming: null, parse: null };
   if (!output || !chunks?.length) return { ...out, validity: { valid: false, reason: `no output (${rec.status})` }, streaming: null };
-  const v = { "netra-flow": netraValidity, "jsonrender-shadcn": jrValidity, "openui-lang": ouiValidity }[format];
-  const s = { "netra-flow": netraStream, "jsonrender-shadcn": jrStream, "openui-lang": ouiStream, "html-control": htmlControlStream }[format];
+  const v = { "netra-flow": netraValidity, "netra-ui": netraValidity, "jsonrender-shadcn": jrValidity, "openui-lang": ouiValidity }[format];
+  const s = { "netra-flow": netraStream, "netra-ui": netraStream, "jsonrender-shadcn": jrStream, "openui-lang": ouiStream, "html-control": htmlControlStream }[format];
   if (format === "html-control") out.validity = { ...htmlControlCompliance(output), valid: null };
   else out.validity = v(output);
   const renderable = s(output, chunks);

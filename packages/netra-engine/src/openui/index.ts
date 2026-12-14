@@ -1,5 +1,4 @@
-import { expects3D } from "../three/intent.js";
-export { expects3D };
+export { expects3D } from "../three/intent.js";
 /** Optional OpenUI Lang adapter. The host owns rendering and all control state. */
 import { createStreamingParser, type LibraryJSONSchema } from "@openuidev/lang-core";
 import { assembly, buildAssembly, ASSEMBLY_PROMPT } from "./assembly.js";
@@ -142,12 +141,19 @@ export function createOpenUICatalogue(options:CatalogueOptions={}) {
 const standard=createOpenUICatalogue();
 export const NETRA_OPENUI_PROMPT=standard.prompt;
 export const createNetraOpenUI=standard.reader;
-export function netraPromptFor(question:string) {
+/** Optional prompt sections. The caller says which ones a turn needs (its router, or the user's choice of mode); nothing is guessed from words. */
+export interface NetraPromptSections { scene3d?: boolean; series?: boolean; diagram?: boolean; meshEdits?: boolean }
+/**
+ * The OpenUI prompt with only the sections a turn needs, to save tokens. Pass the sections explicitly. With no argument, or a string (the
+ * old signature), it is the full prompt: a question's wording is never used to decide what the model may build.
+ */
+export function netraPromptFor(sections?: NetraPromptSections | string) {
+  const want: NetraPromptSections = !sections || typeof sections === "string" ? { scene3d: true, series: true, diagram: true, meshEdits: true } : sections;
   let prompt=standard.prompt;
-  if (!expects3D(question)) prompt=prompt.replace("\n"+ASSEMBLY_PROMPT,"");
-  if (!/\b(ml|ai|deep|training|learning|curves?|models?|epochs?|loss|series|trends?|metrics?|plot|compare|charts?|graph|lines?)\b/i.test(question)) prompt=prompt.replace("\n"+hints.Series,"");
-  if (!/\b(er|erd|schema|sql|databases?|systems?|design|architectures?|neural|networks?|pipeline|layers?|diagrams?|relationships?|services?|microservices?)\b/i.test(question)) prompt=prompt.replace("\n"+hints.Diagram,"");
-  if (expects3D(question) && /\b(sweep|loft|thread|screw|extrude|bevel|mesh|inset|subdivide)\b/i.test(question)) {
+  if (!want.scene3d) prompt=prompt.replace("\n"+ASSEMBLY_PROMPT,"");
+  if (!want.series) prompt=prompt.replace("\n"+hints.Series,"");
+  if (!want.diagram) prompt=prompt.replace("\n"+hints.Diagram,"");
+  if (want.scene3d && want.meshEdits) {
     prompt+='\nBox or cylinder supports edit:[{op:"extrude",faces:{tag:"top"},distance:1,scale:0.6}] or transform with by:[x,y,z], inset with amount, subdivide with levels. Do not mix edit with modifiers. For generated solids use type:"polymesh",size:[],generator:{kind:"thread",radius:1,depth:0.1,pitch:0.3,length:2} or {kind:"sweep",profile:[[0,0],[1,0],[0,1]],path:[[0,0,0],[0,1,0],[0,2,0]],twist:45,endScale:0.8} (total degrees around path, use several stations) or {kind:"loft",sections:[{z:0,profile:[[0,0],[1,0],[0,1]]},{z:2,profile:[[0,0],[2,0],[0,2]]}]}.';
   }
   return prompt;

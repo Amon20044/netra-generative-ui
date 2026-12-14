@@ -84,6 +84,25 @@ export function sceneGraph(spec: Scene3DSpec): Graph | null {
   return null;
 }
 
+/** The fields that place a part, and the fields that turn it (span and mate do both). A part has one of each. */
+const PLACEMENT: ReadonlySet<string> = new Set(["pos", "at", "span", "mate"]);
+const ORIENTATION: ReadonlySet<string> = new Set(["rot", "quat", "axis", "span", "mate"]);
+
+/** Why a patch found no node: the field it is missing, or the op that makes the copies it named. */
+function missingNode(g: Graph, p: ScenePatch, spec: Scene3DSpec | null): string {
+  const asked = [p.id, ...(Array.isArray(p.ids) ? p.ids : [])].filter((x) => x !== undefined && x !== null && x !== "").map(slug);
+  if (!asked.length && p.group === undefined) return `name the node with "id" (or "ids":[...], or "group")${p.of !== undefined ? `; "of" is for op.* patches` : ""}`;
+  const placed = new Set((spec?.parts ?? []).map((x) => x.id));
+  // a copy made by an op exists in the scene but not in the graph: it is changed through the op that makes it
+  const made = asked.filter((id) => placed.has(id) && !g.parts.some((x) => x.id === id));
+  if (made.length) {
+    const ops = g.ops.map((o, k) => ({ k, o })).filter(({ o }) => made.some((id) => typeof o.of === "string" && id.startsWith(`${slug(o.of)}-`)));
+    return `${made.slice(0, 4).map((id) => `"${id}"`).join(", ")}${made.length > 4 ? ` and ${made.length - 4} more` : ""} ${made.length === 1 ? "is a copy" : "are copies"} made by ${ops.length ? ops.map(({ k, o }) => `op #${k} (${String(o.op)} of "${String(o.of)}")`).join(", ") : "an op"}: change the op ("op.update" its count or spacing, or "op.remove" it), or "update" the part it copies`;
+  }
+  const what = asked.length ? asked.map((id) => `"${id}"`).join(", ") : `group "${slug(p.group)}"`;
+  return `no node ${what} (ids: ${g.parts.slice(0, 30).map((x) => x.id).join(", ")}${g.parts.length > 30 ? ", ..." : ""})`;
+}
+
 const selectIds = (g: Graph, p: ScenePatch): string[] => {
   const ids = new Set<string>();
   const want = [p.id, ...(Array.isArray(p.ids) ? p.ids : [])].filter((x) => x !== undefined).map(slug);
@@ -158,12 +177,24 @@ export function applyScenePatch(input: unknown, patches: unknown): PatchResult {
   list.forEach((raw, i) => {
     if (!raw || typeof raw !== "object") return fail(i, "?", "a patch must be an object");
     const p = raw as ScenePatch;
-    const op = String(p.op ?? "");
+    if (typeof p.op !== "string") return fail(i, "?", `"op" must be the patch name as a string (${p.op && typeof p.op === "object" ? 'an op definition goes in "opdef": {"op":"op.add","opdef":{...}}' : "for example \"update\""})`);
+    const op = p.op;
     try {
       if (op === "scene") {
         const set = (p.set && typeof p.set === "object" ? p.set : {}) as Record<string, unknown>;
+        if (set.space !== undefined) {
+          // The author declares that the numbers written so far are scene positions: they are read that way once and stored
+          // parent-local, as a new scene with "space":"world" is. Nothing is guessed: without this patch a child's pos is an offset.
+          if (set.space !== "world") return fail(i, op, `a stored scene is always read parent-local (a child's "pos" is an offset in its parent's frame); "space":"world" declares that the numbers written so far are scene positions`);
+          if (!graph?.parts.some((x) => x.parent)) return fail(i, op, `no part has a parent, so every "pos" is a scene position already`);
+          const re = normalizeScene3D({ parts: graph.parts, ops: graph.ops, space: "world" });
+          if (!re?.graph) return fail(i, op, "the parts could not be read as scene positions");
+          graph = re.graph as Graph;
+          changed = true;
+        }
         const keys = Object.keys(set).filter((k) => (SCENE_KEYS as readonly string[]).includes(k));
-        if (!keys.length) return fail(i, op, `nothing to set (allowed: ${SCENE_KEYS.join(", ")})`);
+        if (set.space !== undefined && !keys.length) return ok(i, op, `scene: every part's "pos" and "rot" were read as scene positions and stored parent-local`);
+        if (!keys.length) return fail(i, op, `nothing to set (allowed: space, ${SCENE_KEYS.join(", ")})`);
         for (const k of keys) scene[k] = set[k];
         for (const k of Array.isArray(p.unset) ? p.unset : []) if ((SCENE_KEYS as readonly string[]).includes(String(k))) delete scene[String(k)];
         return ok(i, op, `scene: ${keys.join(", ")}`);
@@ -179,7 +210,7 @@ export function applyScenePatch(input: unknown, patches: unknown): PatchResult {
       const g = graph;
 
       if (op === "add" && typeof p.asset === "string") {
-        // Reuse a whole catalogue model inside this scene: its parts and ops, ids prefixed, every internal reference rewritten, moved to `at`.
+        // Reuse a whole catalogue model inside this scene: its parts and ops, ids prefixed, every internal reference rewritten, moved to `pos`.
         const id = predictAsset(p.asset);
         const recipe = id ? RECIPES[id] : undefined;
         if (!recipe) return fail(i, op, `"${p.asset}" cannot be added as parts (part-built assets: ${Object.keys(RECIPES).join(", ")})`);
@@ -192,7 +223,8 @@ export function applyScenePatch(input: unknown, patches: unknown): PatchResult {
           if (v && typeof v === "object" && !Array.isArray(v) && typeof (v as { at?: unknown }).at === "string") return { ...(v as object), at: refs((v as { at: string }).at) };
           return v;
         };
-        const off = Array.isArray(p.at) && p.at.length >= 3 ? (p.at as number[]).map((x) => (Number.isFinite(x) ? x : 0)) : [0, 0, 0];
+        if (p.at !== undefined) return fail(i, op, `an asset is placed with "pos":[x,y,z] (a point in the scene); "at" is only for anchors on parts`);
+        const off = Array.isArray(p.pos) && p.pos.length >= 3 ? (p.pos as number[]).map((x) => (Number.isFinite(x) ? x : 0)) : [0, 0, 0];
         const shift = (v: unknown) => (Array.isArray(v) && v.length >= 3 && v.every((x) => typeof x === "number") ? (v as number[]).map((x, k) => x + (off[k] ?? 0)) : v);
         const added = r.parts.map((raw) => {
           const q = { ...(raw as Record<string, unknown>) };
@@ -354,7 +386,7 @@ export function applyScenePatch(input: unknown, patches: unknown): PatchResult {
       }
       if (op === "update") {
         const ids = selectIds(g, p);
-        if (!ids.length) return fail(i, op, `no node "${slug(p.id ?? p.group)}" (ids: ${g.parts.slice(0, 30).map((x) => x.id).join(", ")})`, slug(p.id ?? p.group));
+        if (!ids.length) return fail(i, op, missingNode(g, p, base), slug(p.id ?? p.group));
         const set = (p.set && typeof p.set === "object" ? p.set : {}) as Record<string, unknown>;
         const unset = (Array.isArray(p.unset) ? p.unset : []).map(String);
         if ("parent" in set || unset.includes("parent")) {
@@ -365,17 +397,26 @@ export function applyScenePatch(input: unknown, patches: unknown): PatchResult {
             if (invalid) return fail(i, op, invalid);
           }
         }
+        if ("space" in set) return fail(i, op, `"space" belongs to the whole scene, not a part: a part's "pos" is in its parent's frame (each node shows "pos [..] in <parent>"). If the positions were written as scene positions, patch {"op":"scene","set":{"space":"world"}}; to shift a part in the scene, use "move" with "by"`);
+        // what the update gives a value for (null removes the field, as in a JSON merge patch)
+        const given = Object.entries(set).filter(([k, v]) => k !== "id" && v !== null && v !== undefined).map(([k]) => k);
+        const placing = given.filter((k) => PLACEMENT.has(k)), turning = given.filter((k) => ORIENTATION.has(k));
         for (const part of g.parts) {
           if (!ids.includes(part.id)) continue;
           const rec = part as unknown as Record<string, unknown>;
+          // one placement and one orientation per part: the field the update sets replaces the others of its kind
+          if (placing.length) for (const k of PLACEMENT) if (!placing.includes(k)) delete rec[k];
+          if (turning.length) for (const k of ORIENTATION) if (!turning.includes(k) && !(PLACEMENT.has(k) && rec[k] !== undefined && !placing.length)) delete rec[k];
+          if (turning.length && !placing.length && turning.some((k) => !PLACEMENT.has(k)) && (rec.span !== undefined || rec.mate !== undefined)) {
+            return fail(i, op, `${part.id} is placed and turned by "${rec.span !== undefined ? "span" : "mate"}": to turn it another way, give its placement too ("pos" or "at"), or update the ${rec.span !== undefined ? "span" : "mate"}`);
+          }
           for (const [k, v] of Object.entries(set)) {
             if (k === "id") continue;
+            if (v === null) { delete rec[k]; continue; }
             // a baked part (sdf or mesh) keeps its primitive in `base`: sizes edit the primitive
             if ((k === "size" || k === "bevel") && (part.type === "sdf" || part.type === "mesh") && part.base) (part.base as unknown as Record<string, unknown>)[k] = v;
             else rec[k] = v;
           }
-          if ("rot" in set && !("quat" in set)) delete rec.quat;
-          if ("quat" in set) delete rec.rot;
           for (const k of unset) if (k !== "id" && k !== "type") delete rec[k];
           // moving a node by a delta is the most common edit: `{"move":[0,0.2,0]}`
           if (Array.isArray(p.move)) { const m = p.move as number[]; const pos = (part.pos ?? [0, 0, 0]) as number[]; part.pos = [pos[0]! + (m[0] ?? 0), pos[1]! + (m[1] ?? 0), pos[2]! + (m[2] ?? 0)]; }
@@ -385,7 +426,7 @@ export function applyScenePatch(input: unknown, patches: unknown): PatchResult {
       }
       if (op === "delete") {
         const ids = selectIds(g, p);
-        if (!ids.length) return fail(i, op, `no node "${slug(p.id ?? p.group)}" to delete`, slug(p.id ?? p.group));
+        if (!ids.length) return fail(i, op, missingNode(g, p, base), slug(p.id ?? p.group));
         const gone = new Set([...ids, ...descendants(g.parts, ids).map((d) => d.id)]);
         g.parts = g.parts.filter((x) => !gone.has(x.id));
         g.ops = cleanOps(g.ops, gone, g.parts);
@@ -396,7 +437,7 @@ export function applyScenePatch(input: unknown, patches: unknown): PatchResult {
         const field = isEdit ? "edit" : "modifiers";
         const verb = op.split(".")[1];
         const part = g.parts.find((x) => x.id === slug(p.id));
-        if (!part) return fail(i, op, `no node "${slug(p.id)}"`, slug(p.id));
+        if (!part) return fail(i, op, missingNode(g, p, base), slug(p.id));
         const rec = part as unknown as Record<string, Array<Record<string, unknown>> | undefined>;
         const mods = Array.isArray(rec[field]) ? [...(rec[field] as Array<Record<string, unknown>>)] : [];
         const keyOf = (m: Record<string, unknown>) => (isEdit ? m.op : m.mod);
@@ -477,12 +518,18 @@ export function describeScene(input: unknown, max = 3200): string {
     if (!m) return "";
     const r2 = (v: number) => Math.round(v * 100) / 100;
     const elongated = m.length > 0 && m.length > 1.6 * Math.min(...m.size.filter((v) => v > 0.002));
-    return elongated ? `len ${r2(m.length)} axis [${m.axis.map(r2)}] ${"\u2192"} start [${m.start.map(r2)}] end [${m.end.map(r2)}]` : `centre [${m.center.map(r2)}]`;
+    return elongated ? `world len ${r2(m.length)} axis [${m.axis.map(r2)}] ${"\u2192"} start [${m.start.map(r2)}] end [${m.end.map(r2)}]` : `world centre [${m.center.map(r2)}]`;
   };
+  // where a node is, as written: "pos" is in the parent's frame (the scene's when it has no parent); anchors, spans and mates as given
+  const show = (v: unknown): string => (Array.isArray(v) && v.every((x) => typeof x === "number") ? `[${v.map(round)}]` : JSON.stringify(v));
+  const placement = (rec: Record<string, unknown>): string[] => [
+    rec.pos !== undefined ? `pos ${show(rec.pos)} in ${typeof rec.parent === "string" && rec.parent ? rec.parent : "scene"}` : typeof rec.parent === "string" && rec.parent ? `child of ${rec.parent}` : "",
+    ...["at", "span", "mate", "rot", "axis", "quat"].map((k) => (rec[k] !== undefined ? `${k} ${show(rec[k])}` : "")),
+  ];
   if (g) {
-    lines.push(`nodes (${g.parts.length}):`);
+    lines.push(`nodes (${g.parts.length}; "pos" is in the parent's frame, "centre" and "start/end" are world):`);
     for (const p of g.parts.slice(0, 60)) {
-      const bits = [`${p.id}`, p.entity ? `entity ${p.entity}` : "", p.role === "ground" ? "fixed ground" : "", p.group && p.group !== p.id ? `group ${p.group}` : "", p.generator?.kind ?? p.type, p.size?.length ? `size [${p.size.map(round)}]` : "", p.pos ? `at [${p.pos.map(round)}]` : "", p.material ?? "", p.color ?? "", p.label ? `"${p.label}"` : "", p.modifiers?.length ? `mods ${p.modifiers.map((m) => m.mod).join("+")}` : "", p.sdf ? "sdf" : "", p.anim ? `anim ${p.anim.type}` : "", geom(p.id)].filter(Boolean);
+      const bits = [`${p.id}`, p.entity ? `entity ${p.entity}` : "", p.role === "ground" ? "fixed ground" : "", p.group && p.group !== p.id ? `group ${p.group}` : "", p.generator?.kind ?? p.type, p.size?.length ? `size [${p.size.map(round)}]` : "", ...placement(p as unknown as Record<string, unknown>), p.material ?? "", p.color ?? "", p.label ? `"${p.label}"` : "", p.modifiers?.length ? `mods ${p.modifiers.map((m) => m.mod).join("+")}` : "", p.sdf ? "sdf" : "", p.anim ? `anim ${p.anim.type}` : "", geom(p.id)].filter(Boolean);
       lines.push(`- ${bits.join(" · ")}`);
     }
     if (g.ops.length) { lines.push(`ops (${g.ops.length}):`); g.ops.slice(0, 30).forEach((o, i) => lines.push(`- #${i} ${JSON.stringify(o)}`)); }
@@ -521,7 +568,7 @@ export const SCENE_TOOL_SCHEMAS = {
               op: { enum: ["add", "duplicate", "update", "delete", "move", "reparent", "import", "modifier.add", "modifier.update", "modifier.remove", "edit.add", "edit.update", "edit.remove", "op.add", "op.update", "op.remove", "scene", "params"] },
               id: { type: "string" }, ids: { type: "array", items: { type: "string" } }, group: { type: "string" },
               part: { type: "object" }, assembly: { type: "object" }, parent: { type: ["string", "null"] }, preserve: { enum: ["local", "world"] }, asset: { type: "string" }, as: { type: "string" }, params: { type: "object" }, set: { type: "object" }, unset: { type: "array", items: { type: "string" } }, move: { type: "array", items: { type: "number" } },
-              by: {type:"array",items:{type:"number"},minItems:3,maxItems:3}, to: {type:"string"}, mod: { type: "object" }, step: { type: "object" }, kind: { type: "string" }, opdef: { type: "object" }, index: { type: "number" }, at: { description: "op.add / modifier.add: insert position (number); add asset: where to place it [x,y,z]" },
+              by: {type:"array",items:{type:"number"},minItems:3,maxItems:3}, to: {type:"string"}, mod: { type: "object" }, step: { type: "object" }, kind: { type: "string" }, opdef: { type: "object" }, index: { type: "number" }, at: { description: "op.add / modifier.add: insert position (number)" }, pos: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3, description: "add asset: where to place it [x,y,z] in the scene" },
             },
           },
         },
@@ -534,11 +581,11 @@ export const SCENE_TOOL_SCHEMAS = {
 
 /**
  * Is a patch destructive? Compares the scene before and after: a part that lost more than half its size, a quarter of the parts gone,
- * or the parts' total size below 60% (moving a part is never counted: only sizes). Review loops must never do this on their own (it is how a heart becomes a pea);
- * it is allowed only when the user's request asks for it (smaller, remove, delete, simplify...). Returns the reasons, or [] when safe.
+ * or the parts' total size below 60% (moving a part is never counted: only sizes). Automatic review loops must never do this on their own
+ * (it is how a heart becomes a pea). A caller applying an edit the user asked for passes `allow` = true. Returns the reasons, or [] when safe.
  */
-export function destructiveChange(before: unknown, after: unknown, request = ""): string[] {
-  if (/\b(smaller|shrink|tiny|remove|delete|drop|fewer|simplif|scale down|reduce)\b/i.test(request)) return [];
+export function destructiveChange(before: unknown, after: unknown, allow = false): string[] {
+  if (allow) return [];
   const a = measureScene(before), b = measureScene(after);
   if (!a.length || !b.length) return [];
   const reasons: string[] = [];

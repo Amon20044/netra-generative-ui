@@ -617,7 +617,16 @@ RECIPES["bullet-train"] = (p) => {
   }
   // streamlined noses (and a tail nose on a multi-car set): a side profile extruded across the width, edges rounded
   parts.push({ id: "nose", group: "nose", label: "Aerodynamic nose", parent: "car-1", type: "extrude", points: nose(1), depth: bodyW, bevel: 0.12, pos: [L / 2, 0, 0], material: "white", color: "#f3f5f8" });
-  parts.push({ id: "windscreen", group: "cab", label: "Driver's cab", parent: "nose", type: "box", size: [0.62, 0.05, 0.62], rot: [0, 0, -27], pos: [L / 2 + 0.55, bottom + 0.9, 0], material: "glass", color: "#1d2a3a" });
+  // The cab glass lies ON the nose: the roof segment of the nose's own outline above x = 0.55 gives the slope, and the 0.12 bevel pushes the
+  // drawn surface out along that segment's normal, so the glass sits just outside it (half its thickness plus a hair).
+  {
+    const outline = nose(1) as Array<[number, number]>, gx = 0.55, bevel = 0.12, half = 0.025;
+    const k = outline.findIndex((q, i) => i > 0 && outline[i - 1]![0] >= gx && q[0] <= gx && q[1] > outline[i - 1]![1]);
+    const [ax, ay] = outline[k - 1] as [number, number], [bx, by] = outline[k] as [number, number];
+    const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy), t = (ax - gx) / (ax - bx);
+    const nx = dy / len, ny = -dx / len, y = ay + t * dy, off = bevel + half + 0.005;
+    parts.push({ id: "windscreen", group: "cab", label: "Driver's cab", parent: "nose", type: "box", size: [0.62, 2 * half, 0.62], rot: [0, 0, -Math.asin(nx) * 180 / Math.PI], pos: [L / 2 + gx + nx * off, y + ny * off, 0], material: "glass", color: "#1d2a3a" });
+  }
   if (cars > 1) parts.push({ id: "tail-nose", group: "nose", parent: `car-${cars}`, type: "extrude", points: nose(-1), depth: bodyW, bevel: 0.12, pos: [-(cars - 1) * step - L / 2, 0, 0], material: "white", color: "#f3f5f8" });
   // pantograph: a hinged two-arm frame that presses a carbon strip up against the overhead line
   const px = -1.4, roof = bodyY + bodyH / 2, wireY = roof + 0.62;

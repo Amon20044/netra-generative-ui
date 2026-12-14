@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-13T16:06:10.582Z",
+  "generatedAt": "2026-12-14T04:16:32.532Z",
   "recordKey": "format|model|promptId",
   "records": [
     {
@@ -26,7 +26,7 @@
       "outputChars": 11809,
       "validity": {
         "valid": null,
-        "reason": "no framework parser; HTML is checked by rendering only"
+        "reason": "no framework parser, so HTML is checked by rendering only"
       },
       "renderablePrefixFraction": 0.36193029490616624,
       "parse": null,
@@ -86,7 +86,7 @@
       "outputChars": 25238,
       "validity": {
         "valid": null,
-        "reason": "no framework parser; HTML is checked by rendering only"
+        "reason": "no framework parser, so HTML is checked by rendering only"
       },
       "renderablePrefixFraction": 0.6437659033078881,
       "parse": null,
@@ -146,7 +146,7 @@
       "outputChars": 9859,
       "validity": {
         "valid": null,
-        "reason": "no framework parser; HTML is checked by rendering only"
+        "reason": "no framework parser, so HTML is checked by rendering only"
       },
       "renderablePrefixFraction": 0.49523809523809526,
       "parse": null,
@@ -206,7 +206,7 @@
       "outputChars": 17768,
       "validity": {
         "valid": null,
-        "reason": "no framework parser; HTML is checked by rendering only"
+        "reason": "no framework parser, so HTML is checked by rendering only"
       },
       "renderablePrefixFraction": 0.42797927461139895,
       "parse": null,
@@ -266,7 +266,7 @@
       "outputChars": 10825,
       "validity": {
         "valid": null,
-        "reason": "no framework parser; HTML is checked by rendering only"
+        "reason": "no framework parser, so HTML is checked by rendering only"
       },
       "renderablePrefixFraction": 0.6485148514851485,
       "parse": null,
@@ -326,7 +326,7 @@
       "outputChars": 3890,
       "validity": {
         "valid": null,
-        "reason": "no framework parser; HTML is checked by rendering only"
+        "reason": "no framework parser, so HTML is checked by rendering only"
       },
       "renderablePrefixFraction": 0.41785714285714287,
       "parse": null,
@@ -386,7 +386,7 @@
       "outputChars": 11577,
       "validity": {
         "valid": null,
-        "reason": "no framework parser; HTML is checked by rendering only"
+        "reason": "no framework parser, so HTML is checked by rendering only"
       },
       "renderablePrefixFraction": 0.6300863131935882,
       "parse": null,
@@ -446,7 +446,7 @@
       "outputChars": 8815,
       "validity": {
         "valid": null,
-        "reason": "no framework parser; HTML is checked by rendering only"
+        "reason": "no framework parser, so HTML is checked by rendering only"
       },
       "renderablePrefixFraction": 0.5822050290135397,
       "parse": null,
@@ -510,8 +510,8 @@
       },
       "renderablePrefixFraction": 0.957089552238806,
       "parse": {
-        "p50Ms": 0.11075000000005275,
-        "p95Ms": 0.14411635000005846,
+        "p50Ms": 0.09818749999999454,
+        "p95Ms": 0.13796935000001442,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -575,8 +575,8 @@
       },
       "renderablePrefixFraction": 0.9737827715355806,
       "parse": {
-        "p50Ms": 0.08456199999994851,
-        "p95Ms": 0.1404402000000232,
+        "p50Ms": 0.06560450000000628,
+        "p95Ms": 0.07621249999999691,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -640,8 +640,8 @@
       },
       "renderablePrefixFraction": 0.9477806788511749,
       "parse": {
-        "p50Ms": 0.04562449999997398,
-        "p95Ms": 0.06020624999994766,
+        "p50Ms": 0.03962549999999965,
+        "p95Ms": 0.046212499999961666,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -705,8 +705,8 @@
       },
       "renderablePrefixFraction": 0.9330985915492958,
       "parse": {
-        "p50Ms": 0.04766699999998991,
-        "p95Ms": 0.059066649999971334,
+        "p50Ms": 0.04043800000005149,
+        "p95Ms": 0.04991489999997612,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -770,8 +770,8 @@
       },
       "renderablePrefixFraction": 0.9370629370629371,
       "parse": {
-        "p50Ms": 0.06558350000000246,
-        "p95Ms": 0.0813937499999554,
+        "p50Ms": 0.052749500000004446,
+        "p95Ms": 0.06973570000004088,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -835,8 +835,8 @@
       },
       "renderablePrefixFraction": 0.932806324110672,
       "parse": {
-        "p50Ms": 0.031812499999944066,
-        "p95Ms": 0.03657884999992689,
+        "p50Ms": 0.026458000000047832,
+        "p95Ms": 0.03173715000002063,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -900,8 +900,8 @@
       },
       "renderablePrefixFraction": 0.9618320610687023,
       "parse": {
-        "p50Ms": 0.09183300000000827,
-        "p95Ms": 0.21564935000003518,
+        "p50Ms": 0.06558300000000372,
+        "p95Ms": 0.08412079999999379,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -965,8 +965,8 @@
       },
       "renderablePrefixFraction": 0.9510869565217391,
       "parse": {
-        "p50Ms": 0.05985400000002983,
-        "p95Ms": 0.06735894999994799,
+        "p50Ms": 0.05804200000000037,
+        "p95Ms": 0.06398749999997905,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1025,13 +1025,14 @@
       "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
       "outputChars": 13221,
       "validity": {
-        "valid": true,
-        "reason": null
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true
       },
-      "renderablePrefixFraction": 0.50730282375852,
+      "renderablePrefixFraction": 0.7010710808179162,
       "parse": {
-        "p50Ms": 0.25562550000000783,
-        "p95Ms": 0.8706452000000199,
+        "p50Ms": 0.25556249999999636,
+        "p95Ms": 0.3428559500000634,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1090,13 +1091,14 @@
       "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
       "outputChars": 2914,
       "validity": {
-        "valid": true,
-        "reason": null
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true
       },
-      "renderablePrefixFraction": 0.011627906976744186,
+      "renderablePrefixFraction": 0.3798449612403101,
       "parse": {
-        "p50Ms": 0.05533300000001873,
-        "p95Ms": 0.07688925000003338,
+        "p50Ms": 0.06593750000001819,
+        "p95Ms": 0.14180624999999056,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1155,13 +1157,14 @@
       "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
       "outputChars": 7808,
       "validity": {
-        "valid": true,
-        "reason": null
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true
       },
-      "renderablePrefixFraction": 0.4317343173431734,
+      "renderablePrefixFraction": 0.6402214022140221,
       "parse": {
-        "p50Ms": 0.12025049999999737,
-        "p95Ms": 0.12942644999999403,
+        "p50Ms": 0.13700000000000045,
+        "p95Ms": 0.20957740000002967,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1206,7 +1209,7 @@
       "error": null,
       "attempts": 1,
       "ttftMs": 3051.946291,
-      "firstRenderableMs": 8807,
+      "firstRenderableMs": 5020,
       "totalMs": 11257.130458,
       "outputTokens": 794,
       "outputTokensSource": "provider",
@@ -1220,13 +1223,14 @@
       "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
       "outputChars": 2418,
       "validity": {
-        "valid": true,
-        "reason": null
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true
       },
-      "renderablePrefixFraction": 0.009569377990430622,
+      "renderablePrefixFraction": 0.7559808612440191,
       "parse": {
-        "p50Ms": 0.04989549999999099,
-        "p95Ms": 0.05415355000005208,
+        "p50Ms": 0.04268799999999828,
+        "p95Ms": 0.060727700000046535,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1240,7 +1244,7 @@
         "pageErrors": [],
         "consoleErrorCount": 0,
         "consoleErrors": [],
-        "visibleElements": 181,
+        "visibleElements": 179,
         "interactiveControls": 7,
         "overflow360": false,
         "scrollWidth": 360,
@@ -1285,13 +1289,14 @@
       "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
       "outputChars": 16643,
       "validity": {
-        "valid": true,
-        "reason": null
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true
       },
-      "renderablePrefixFraction": 0.5857011915673694,
+      "renderablePrefixFraction": 0.7415215398716773,
       "parse": {
-        "p50Ms": 0.21429200000000037,
-        "p95Ms": 0.23669344999999567,
+        "p50Ms": 0.20456199999995306,
+        "p95Ms": 0.2237910500000055,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1352,13 +1357,14 @@
       "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
       "outputChars": 3224,
       "validity": {
-        "valid": true,
-        "reason": null
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true
       },
-      "renderablePrefixFraction": 0.5752895752895753,
+      "renderablePrefixFraction": 0.888030888030888,
       "parse": {
-        "p50Ms": 0.05337499999995998,
-        "p95Ms": 0.06811940000004599,
+        "p50Ms": 0.05154149999998481,
+        "p95Ms": 0.06470180000006281,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1417,13 +1423,14 @@
       "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
       "outputChars": 11962,
       "validity": {
-        "valid": true,
-        "reason": null
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true
       },
-      "renderablePrefixFraction": 0.796440489432703,
+      "renderablePrefixFraction": 0.9276974416017798,
       "parse": {
-        "p50Ms": 0.14535399999999754,
-        "p95Ms": 0.20373955000000632,
+        "p50Ms": 0.140625,
+        "p95Ms": 0.15209134999998924,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1482,13 +1489,14 @@
       "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
       "outputChars": 2052,
       "validity": {
-        "valid": true,
-        "reason": null
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true
       },
-      "renderablePrefixFraction": 0.02040816326530612,
+      "renderablePrefixFraction": 0.17006802721088435,
       "parse": {
-        "p50Ms": 0.03329099999996288,
-        "p95Ms": 0.035060449999969025,
+        "p50Ms": 0.03827050000006693,
+        "p95Ms": 0.0489083000000619,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1526,6 +1534,534 @@
       }
     },
     {
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-01",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1167.922,
+      "firstRenderableMs": 1547,
+      "totalMs": 6834.1795,
+      "outputTokens": 480,
+      "outputTokensSource": "provider",
+      "inputTokens": 1730,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 84.71199905757902,
+        "source": "provider"
+      },
+      "costUsd": 0.001095,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 1440,
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "readable": true
+      },
+      "renderablePrefixFraction": 0.9261363636363636,
+      "parse": {
+        "p50Ms": 0.062020499999960066,
+        "p95Ms": 0.08417085000005502,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-ui|deepseek-v4.1-flash|2d-01",
+        "format": "netra-ui",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-01",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 118,
+        "interactiveControls": 3,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-ui__deepseek-v4.1-flash__2d-01.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          1.90283203125,
+          2.2041015625,
+          2.0791015625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 96387072,
+        "loadavgAfter": [
+          1.84326171875,
+          2.1806640625,
+          2.072265625
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-02",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1697.9429580000005,
+      "firstRenderableMs": 2062,
+      "totalMs": 4072.7817920000007,
+      "outputTokens": 261,
+      "outputTokensSource": "provider",
+      "inputTokens": 1730,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 109.9021947356281,
+        "source": "provider"
+      },
+      "costUsd": 0.0008322,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 749,
+      "validity": {
+        "valid": false,
+        "reason": "signature-mismatch Stack>Chart.series: expected array, got string",
+        "readable": true
+      },
+      "renderablePrefixFraction": 0.8333333333333334,
+      "parse": {
+        "p50Ms": 0.03089599999998427,
+        "p95Ms": 0.05320205000001011,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-ui|deepseek-v4.1-flash|2d-02",
+        "format": "netra-ui",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-02",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 40,
+        "interactiveControls": 3,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-ui__deepseek-v4.1-flash__2d-02.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          1.84326171875,
+          2.1806640625,
+          2.072265625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 67256320,
+        "loadavgAfter": [
+          1.85546875,
+          2.17724609375,
+          2.07177734375
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-04",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1302.510624999999,
+      "firstRenderableMs": 1598,
+      "totalMs": 7487.366541000001,
+      "outputTokens": 548,
+      "outputTokensSource": "provider",
+      "inputTokens": 1728,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 88.60351921575788,
+        "source": "provider"
+      },
+      "costUsd": 0.001176,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 1662,
+      "validity": {
+        "valid": false,
+        "reason": "signature-mismatch Stack>Grid>Stat.trend: expected array, got string",
+        "readable": true
+      },
+      "renderablePrefixFraction": 0.9526627218934911,
+      "parse": {
+        "p50Ms": 0.05349999999998545,
+        "p95Ms": 0.06468779999996173,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-ui|deepseek-v4.1-flash|2d-04",
+        "format": "netra-ui",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-04",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 176,
+        "interactiveControls": 9,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-ui__deepseek-v4.1-flash__2d-04.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          1.85546875,
+          2.17724609375,
+          2.07177734375
+        ],
+        "cpus": 10,
+        "freeMemBefore": 215498752,
+        "loadavgAfter": [
+          1.78662109375,
+          2.1572265625,
+          2.0654296875
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-05",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 2260.3155000000006,
+      "firstRenderableMs": 2827,
+      "totalMs": 5702.356707999999,
+      "outputTokens": 292,
+      "outputTokensSource": "provider",
+      "inputTokens": 1724,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 84.83338297093395,
+        "source": "provider"
+      },
+      "costUsd": 0.0008676,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 677,
+      "validity": {
+        "valid": false,
+        "reason": "signature-mismatch Stack>Heading.level: expected number, got string",
+        "readable": true
+      },
+      "renderablePrefixFraction": 0.8586956521739131,
+      "parse": {
+        "p50Ms": 0.02431250000000773,
+        "p95Ms": 0.038606250000032115,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-ui|deepseek-v4.1-flash|2d-05",
+        "format": "netra-ui",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-05",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 100,
+        "interactiveControls": 0,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-ui__deepseek-v4.1-flash__2d-05.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          1.78662109375,
+          2.1572265625,
+          2.0654296875
+        ],
+        "cpus": 10,
+        "freeMemBefore": 123830272,
+        "loadavgAfter": [
+          1.64306640625,
+          2.12109375,
+          2.05322265625
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-07",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1867.1892079999998,
+      "firstRenderableMs": 2187,
+      "totalMs": 4234.896582999998,
+      "outputTokens": 211,
+      "outputTokensSource": "provider",
+      "inputTokens": 1724,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 89.11574218499031,
+        "source": "provider"
+      },
+      "costUsd": 0.0007704,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 769,
+      "validity": {
+        "valid": false,
+        "reason": "enum-mismatch Stack>Text.size: muted",
+        "readable": true
+      },
+      "renderablePrefixFraction": 0.8888888888888888,
+      "parse": {
+        "p50Ms": 0.021395499999982803,
+        "p95Ms": 0.024743749999964853,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-ui|deepseek-v4.1-flash|2d-07",
+        "format": "netra-ui",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-07",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 38,
+        "interactiveControls": 6,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-ui__deepseek-v4.1-flash__2d-07.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          1.64306640625,
+          2.12109375,
+          2.05322265625
+        ],
+        "cpus": 10,
+        "freeMemBefore": 231505920,
+        "loadavgAfter": [
+          1.91162109375,
+          2.16845703125,
+          2.0703125
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-09",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1381.7256670000024,
+      "firstRenderableMs": 1786,
+      "totalMs": 5916.8191670000015,
+      "outputTokens": 378,
+      "outputTokensSource": "provider",
+      "inputTokens": 1726,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 83.34999046877425,
+        "source": "provider"
+      },
+      "costUsd": 0.0009714,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 1127,
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "readable": true
+      },
+      "renderablePrefixFraction": 0.9098360655737705,
+      "parse": {
+        "p50Ms": 0.030895999999927426,
+        "p95Ms": 0.05463540000003492,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-ui|deepseek-v4.1-flash|2d-09",
+        "format": "netra-ui",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-09",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 107,
+        "interactiveControls": 6,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-ui__deepseek-v4.1-flash__2d-09.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          1.91162109375,
+          2.16845703125,
+          2.0703125
+        ],
+        "cpus": 10,
+        "freeMemBefore": 126386176,
+        "loadavgAfter": [
+          1.91845703125,
+          2.16552734375,
+          2.06982421875
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-12",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1619.6471670000028,
+      "firstRenderableMs": 2017,
+      "totalMs": 9323.160375,
+      "outputTokens": 539,
+      "outputTokensSource": "provider",
+      "inputTokens": 1723,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 69.9680763109818,
+        "source": "provider"
+      },
+      "costUsd": 0.0011637,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 1945,
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "readable": true
+      },
+      "renderablePrefixFraction": 0.9342723004694836,
+      "parse": {
+        "p50Ms": 0.035020499999973254,
+        "p95Ms": 0.04233095000002436,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-ui|deepseek-v4.1-flash|2d-12",
+        "format": "netra-ui",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-12",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 78,
+        "interactiveControls": 0,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-ui__deepseek-v4.1-flash__2d-12.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          1.91845703125,
+          2.16552734375,
+          2.06982421875
+        ],
+        "cpus": 10,
+        "freeMemBefore": 190267392,
+        "loadavgAfter": [
+          1.86328125,
+          2.1435546875,
+          2.06298828125
+        ],
+        "underLoad": false
+      }
+    },
+    {
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-14",
+      "status": "ok",
+      "error": null,
+      "attempts": 1,
+      "ttftMs": 1685.0824999999968,
+      "firstRenderableMs": 2028,
+      "totalMs": 5185.274916999995,
+      "outputTokens": 327,
+      "outputTokensSource": "provider",
+      "inputTokens": 1726,
+      "reasoningTokens": 0,
+      "tokensPerSec": {
+        "value": 93.42343535509698,
+        "source": "provider"
+      },
+      "costUsd": 0.0009102,
+      "costSource": "provider usage.opencode.list_cost (OpenCode Go list price)",
+      "outputChars": 1125,
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "readable": true
+      },
+      "renderablePrefixFraction": 0.8725490196078431,
+      "parse": {
+        "p50Ms": 0.04081249999995862,
+        "p95Ms": 0.060439900000062614,
+        "runs": 20,
+        "takenUnderLoad": false
+      },
+      "render": {
+        "key": "netra-ui|deepseek-v4.1-flash|2d-14",
+        "format": "netra-ui",
+        "model": "deepseek-v4.1-flash",
+        "promptId": "2d-14",
+        "note": "",
+        "rendered": true,
+        "pageErrors": [],
+        "consoleErrorCount": 0,
+        "consoleErrors": [],
+        "visibleElements": 123,
+        "interactiveControls": 25,
+        "overflow360": false,
+        "scrollWidth": 360,
+        "clientWidth": 360,
+        "screenshot": "results/screenshots/netra-ui__deepseek-v4.1-flash__2d-14.png"
+      },
+      "machine": {
+        "loadavgBefore": [
+          1.86328125,
+          2.1435546875,
+          2.06298828125
+        ],
+        "cpus": 10,
+        "freeMemBefore": 225296384,
+        "loadavgAfter": [
+          1.9541015625,
+          2.15771484375,
+          2.068359375
+        ],
+        "underLoad": false
+      }
+    },
+    {
       "format": "openui-lang",
       "model": "deepseek-v4.1-flash",
       "promptId": "2d-01",
@@ -1552,8 +2088,8 @@
       },
       "renderablePrefixFraction": 0.99375,
       "parse": {
-        "p50Ms": 0.24012449999997898,
-        "p95Ms": 0.3702773999999977,
+        "p50Ms": 0.20466649999997344,
+        "p95Ms": 0.2789100999999505,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1619,8 +2155,8 @@
       },
       "renderablePrefixFraction": 0.9830508474576272,
       "parse": {
-        "p50Ms": 0.18716649999998936,
-        "p95Ms": 0.2439562499999795,
+        "p50Ms": 0.16743750000000546,
+        "p95Ms": 0.233214600000008,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1686,8 +2222,8 @@
       },
       "renderablePrefixFraction": 0.9931506849315068,
       "parse": {
-        "p50Ms": 0.17064550000003464,
-        "p95Ms": 0.1993148999999619,
+        "p50Ms": 0.15262450000005856,
+        "p95Ms": 0.19790625000006234,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1751,8 +2287,8 @@
       },
       "renderablePrefixFraction": 0.993103448275862,
       "parse": {
-        "p50Ms": 0.19754199999999855,
-        "p95Ms": 0.26377740000005484,
+        "p50Ms": 0.166561999999999,
+        "p95Ms": 0.23197884999996746,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1816,8 +2352,8 @@
       },
       "renderablePrefixFraction": 0.9911504424778761,
       "parse": {
-        "p50Ms": 0.15839600000003884,
-        "p95Ms": 0.2172023999999173,
+        "p50Ms": 0.15181300000006104,
+        "p95Ms": 0.18572980000003556,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1881,8 +2417,8 @@
       },
       "renderablePrefixFraction": 0.9952380952380953,
       "parse": {
-        "p50Ms": 0.17908350000004702,
-        "p95Ms": 0.2174360499999409,
+        "p50Ms": 0.18029150000000982,
+        "p95Ms": 0.2620923000000062,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -1946,8 +2482,8 @@
       },
       "renderablePrefixFraction": 0.9972375690607734,
       "parse": {
-        "p50Ms": 0.2228334999999788,
-        "p95Ms": 0.2563291500000276,
+        "p50Ms": 0.18968799999998964,
+        "p95Ms": 0.2624961500000268,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -2011,8 +2547,8 @@
       },
       "renderablePrefixFraction": 0.9895833333333334,
       "parse": {
-        "p50Ms": 0.180791499999998,
-        "p95Ms": 0.19796874999992728,
+        "p50Ms": 0.1728750000000332,
+        "p95Ms": 0.18340419999998972,
         "runs": 20,
         "takenUnderLoad": false
       },
@@ -2087,7 +2623,8 @@
         "n": 8
       },
       "validCount": 0,
-      "validDenom": 0
+      "validDenom": 0,
+      "validNote": "no framework parser, so HTML is checked by rendering only"
     },
     {
       "format": "jsonrender-shadcn",
@@ -2125,7 +2662,8 @@
         "n": 8
       },
       "validCount": 7,
-      "validDenom": 8
+      "validDenom": 8,
+      "validNote": null
     },
     {
       "format": "netra-flow",
@@ -2141,7 +2679,7 @@
       "firstRenderableMs": {
         "min": 3151,
         "max": 14751,
-        "median": 8739,
+        "median": 7586,
         "n": 8
       },
       "totalMs": {
@@ -2162,8 +2700,48 @@
         "median": 98.23112426496495,
         "n": 8
       },
-      "validCount": 8,
-      "validDenom": 8
+      "validCount": 0,
+      "validDenom": 0,
+      "validNote": "HTML or named-layout bodies: no schema to check them against"
+    },
+    {
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "n": 8,
+      "ok": 8,
+      "ttftMs": {
+        "min": 1167.922,
+        "max": 2260.3155000000006,
+        "median": 1652.3648334999998,
+        "n": 8
+      },
+      "firstRenderableMs": {
+        "min": 1547,
+        "max": 2827,
+        "median": 2022.5,
+        "n": 8
+      },
+      "totalMs": {
+        "min": 4072.7817920000007,
+        "max": 9323.160375,
+        "median": 5809.5879375,
+        "n": 8
+      },
+      "outputTokens": {
+        "min": 211,
+        "max": 548,
+        "median": 352.5,
+        "n": 8
+      },
+      "tokensPerSec": {
+        "min": 69.9680763109818,
+        "max": 109.9021947356281,
+        "median": 86.71845109334592,
+        "n": 8
+      },
+      "validCount": 4,
+      "validDenom": 8,
+      "validNote": null
     },
     {
       "format": "openui-lang",
@@ -2201,7 +2779,8 @@
         "n": 8
       },
       "validCount": 6,
-      "validDenom": 8
+      "validDenom": 8,
+      "validNote": null
     }
   ],
   "offline": {

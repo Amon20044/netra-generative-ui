@@ -39,7 +39,7 @@ At OpenUI's assumed 60 tokens per second, all seven take 50.7 s in Netra, 80.0 s
 | e-commerce-product | yes | yes | 37 | 62/62 | 24/24 |
 | **All 7** | **7/7** | **7/7** | 119 | **396/396 (100%)** | **69/69 (100%)** |
 
-- **Valid** means `checkUiTuples` finds no unknown component, no wrong argument and no missing required field, including inside Tabs.
+- **Valid** means `checkUiTuples` finds no unknown component, no wrong argument and no missing required field, including inside each tab.
 - **Rendered** means `renderUi` returns markup.
 - **Visible content** lists every string and number a person would see in OpenUI's version: titles, labels, cells, chart labels and values, placeholders, alt text and button labels. Each one must appear in Netra's rendered page.
 - **Behaviour** covers what the UI does: field names, validation rules (required, email, minLength), input types, textarea rows, select and radio values, default and checked states, button actions and image sources. Each one must appear in Netra's markup.
@@ -84,8 +84,10 @@ Each answer is read by its own parser. OpenUI goes through `createParser` from `
 
 1. `parseFlow` splits the blocks.
 2. `parseBlockJson` recovers each body.
-3. `checkUiTuples` validates the result, including inside Tabs.
+3. `checkUiTuples` validates the result, including the components inside each tab. It reads a tab's contents from the Tabs signature, not from a rule written for Tabs.
 4. `renderUi` draws it.
+
+A block that is HTML, or an object for a named layout (follow-up chips, a quiz), has no schema to check it against. An answer holding one is marked not checked instead of valid, and an HTML block is not counted as rendered because it is not drawn here.
 
 "Asked-for items" is a checklist of what each prompt names, 44 items in all. It lives in `live-eval.mjs`. For the contact form it is Name, Email, Phone, a select, Subject, a textarea, Message, Submit and Cancel.
 
@@ -93,7 +95,7 @@ Each answer is read by its own parser. OpenUI goes through `createParser` from `
 |---|---|---|---|---:|---:|---:|
 | OpenUI Lang (official prompt) | 7/7 | not rendered here | 44/44 (100%) | 3,546 | 1.7 s | 7.4 s |
 | **Netra (component prompt)** | **7/7** | **7/7** | **44/44 (100%)** | **2,436** | **1.3 s** | **4.3 s** |
-| Netra (chat prompt) | 7/7 | 7/7 | 44/44 (100%) | 13,010 | 2.3 s | 21.0 s |
+| Netra (chat prompt) | not checked (HTML or layout blocks) | 1/1 drawn, 6 not drawn here (HTML or layout blocks) | 44/44 (100%) | 13,010 | 2.3 s | 21.0 s |
 
 | Prompt | OpenUI Lang | Netra component prompt | Netra chat prompt |
 |---|---|---|---|
@@ -124,6 +126,7 @@ We fixed the hints and made the checker read tuples the way the renderer does. O
 - One model, one run per cell, seven prompts. Timings depend on the provider and the hour.
 - The asked-for checklist is ours. It checks presence, not quality. Screenshots were reviewed by eye.
 - OpenUI's live answers were validated with OpenUI's parser but not rendered here.
+- An earlier version of this table showed the chat prompt as 7/7 valid and 7/7 rendered. That counted readable HTML and layout blocks as valid and HTML as rendered without drawing it. The chat prompt's answers are now marked not checked.
 - The offline track measures notation size. The converter decides the Netra layout, not a model.
 
 ## Reproduce
@@ -138,4 +141,4 @@ node live.mjs --live          # needs OPENCODE_API_KEY in the environment or in 
 node live-eval.mjs            # writes results/live.md and results/live.json
 ```
 
-Raw model outputs (`live/raw`) and screenshots (`shots/`) stay out of the public repository.
+Raw model outputs (`live/raw`) and screenshots (`shots/`) stay out of the public repository. To score raw answers kept elsewhere, set `OPENUI_LIVE_RAW=/path/to/raw` for `live-eval.mjs`. Without raw answers it stops and leaves the committed results as they are.

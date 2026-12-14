@@ -2,3 +2,7 @@ bundles/*.js
 bundles/*.css
 sandbox/node_modules/
 results/*.log
+results/screenshots/
+runs/*/results/screenshots/
+runs/*/raw/
+raw/

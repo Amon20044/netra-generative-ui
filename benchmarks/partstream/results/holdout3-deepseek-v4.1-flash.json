@@ -1,0 +1,403 @@
+{
+ "measuredWith": {
+  "version": "0.3.1",
+  "commit": "873b3e7+dirty",
+  "build": "b8fa40dc81fc"
+ },
+ "runs": {
+  "deepseek-v4.1-flash-holdout3-threejs": {
+   "records": 20,
+   "format": "threejs",
+   "model": "deepseek-v4.1-flash",
+   "set": "holdout3",
+   "temperature": 0,
+   "reasoning": "none",
+   "engineThatRan": null,
+   "times": {
+    "firstTextMs": {
+     "median": null,
+     "p90": null,
+     "n": 0
+    },
+    "sceneStartMs": {
+     "median": null,
+     "p90": null,
+     "n": 0
+    },
+    "firstPartMs": {
+     "median": 21420,
+     "p90": 24912,
+     "n": 20
+    },
+    "firstSceneMs": {
+     "median": 21420,
+     "p90": 24912,
+     "n": 20
+    },
+    "totalMs": {
+     "median": 21420,
+     "p90": 24912,
+     "n": 20
+    }
+   },
+   "counts": {
+    "modelCalls": {
+     "median": 1,
+     "p90": 1,
+     "n": 20
+    },
+    "promptTokens": {
+     "median": 172,
+     "p90": 175,
+     "n": 20
+    },
+    "completionTokens": {
+     "median": 3409,
+     "p90": 3825,
+     "n": 20
+    },
+    "livePartCount": {
+     "median": null,
+     "p90": null,
+     "n": 0
+    }
+   },
+   "render": {
+    "drawn": 20,
+    "of": 20,
+    "movesWhenAsked": [
+     7,
+     8
+    ],
+    "movesUnasked": [
+     9,
+     12
+    ],
+    "coverage": {
+     "median": 0.4141,
+     "p90": 0.5867,
+     "n": 20
+    }
+   },
+   "grades": {
+    "from": "checklist points per prompt (1 there and right, 0.5 there but wrong or hard to see, 0 missing)",
+    "grader": "Claude Opus 5.5 (claude-opus-5-5)",
+    "blind": false,
+    "n": 20,
+    "drawn": 20,
+    "items": 0.836,
+    "recognisable": null,
+    "coherent": null,
+    "movesWhenAsked": "7/8",
+    "rows": [
+     {
+      "id": "anvil",
+      "items": 1,
+      "drawn": true
+     },
+     {
+      "id": "carousel",
+      "items": 0.8,
+      "drawn": true
+     },
+     {
+      "id": "dome-tent",
+      "items": 1,
+      "drawn": true
+     },
+     {
+      "id": "fire-hydrant",
+      "items": 0.875,
+      "drawn": true
+     },
+     {
+      "id": "grand-piano",
+      "items": 0.8,
+      "drawn": true
+     },
+     {
+      "id": "hot-air-balloon",
+      "items": 0.75,
+      "drawn": true
+     },
+     {
+      "id": "potters-wheel",
+      "items": 1,
+      "drawn": true
+     },
+     {
+      "id": "rocking-chair",
+      "items": 1,
+      "drawn": true
+     },
+     {
+      "id": "rotary-phone",
+      "items": 0.7,
+      "drawn": true
+     },
+     {
+      "id": "sailboat",
+      "items": 1,
+      "drawn": true
+     },
+     {
+      "id": "scissors",
+      "items": 0.375,
+      "drawn": true
+     },
+     {
+      "id": "stand-mixer",
+      "items": 0.75,
+      "drawn": true
+     },
+     {
+      "id": "stapler",
+      "items": 0.8,
+      "drawn": true
+     },
+     {
+      "id": "submarine",
+      "items": 0.75,
+      "drawn": true
+     },
+     {
+      "id": "turtle",
+      "items": 0.625,
+      "drawn": true
+     },
+     {
+      "id": "typewriter",
+      "items": 1,
+      "drawn": true
+     },
+     {
+      "id": "umbrella",
+      "items": 0.5,
+      "drawn": true
+     },
+     {
+      "id": "water-tower",
+      "items": 1,
+      "drawn": true
+     },
+     {
+      "id": "watering-can",
+      "items": 1,
+      "drawn": true
+     },
+     {
+      "id": "wind-chime",
+      "items": 1,
+      "drawn": true
+     }
+    ]
+   }
+  },
+  "deepseek-v4.1-flash-holdout3-netra": {
+   "records": 20,
+   "format": "netra",
+   "model": "deepseek-v4.1-flash",
+   "set": "holdout3",
+   "temperature": 0,
+   "reasoning": "none",
+   "engineThatRan": "0.3.1",
+   "times": {
+    "firstTextMs": {
+     "median": 1268,
+     "p90": 1929,
+     "n": 20
+    },
+    "sceneStartMs": {
+     "median": 2314,
+     "p90": 3136,
+     "n": 20
+    },
+    "firstPartMs": {
+     "median": 4165,
+     "p90": 6098,
+     "n": 20
+    },
+    "firstSceneMs": {
+     "median": 12340,
+     "p90": 15018,
+     "n": 20
+    },
+    "totalMs": {
+     "median": 15437,
+     "p90": 24122,
+     "n": 20
+    }
+   },
+   "counts": {
+    "modelCalls": {
+     "median": 3,
+     "p90": 4,
+     "n": 20
+    },
+    "promptTokens": {
+     "median": 25604,
+     "p90": 32429,
+     "n": 20
+    },
+    "completionTokens": {
+     "median": 2691,
+     "p90": 3674,
+     "n": 20
+    },
+    "livePartCount": {
+     "median": 21,
+     "p90": 63,
+     "n": 20
+    }
+   },
+   "problems": {
+    "beforeReview": 25,
+    "afterReview": 23,
+    "scenesWithNone": 10,
+    "scenesChangedByReview": 3,
+    "unreadable": 0
+   },
+   "errors": 0,
+   "declaresMotion": {
+    "whenAsked": [
+     7,
+     8
+    ],
+    "unasked": [
+     9,
+     12
+    ]
+   },
+   "render": {
+    "drawn": 20,
+    "of": 20,
+    "movesWhenAsked": [
+     4,
+     8
+    ],
+    "movesUnasked": [
+     6,
+     12
+    ],
+    "coverage": {
+     "median": 0.1844,
+     "p90": 0.22,
+     "n": 20
+    }
+   },
+   "grades": {
+    "from": "checklist points per prompt (1 there and right, 0.5 there but wrong or hard to see, 0 missing)",
+    "grader": "Claude Opus 5.5 (claude-opus-5-5)",
+    "blind": false,
+    "n": 20,
+    "drawn": 20,
+    "items": 0.777,
+    "recognisable": null,
+    "coherent": null,
+    "movesWhenAsked": "4/8",
+    "rows": [
+     {
+      "id": "anvil",
+      "items": 0.875,
+      "drawn": true
+     },
+     {
+      "id": "carousel",
+      "items": 0.9,
+      "drawn": true
+     },
+     {
+      "id": "dome-tent",
+      "items": 0.7,
+      "drawn": true
+     },
+     {
+      "id": "fire-hydrant",
+      "items": 0.875,
+      "drawn": true
+     },
+     {
+      "id": "grand-piano",
+      "items": 0.8,
+      "drawn": true
+     },
+     {
+      "id": "hot-air-balloon",
+      "items": 0.625,
+      "drawn": true
+     },
+     {
+      "id": "potters-wheel",
+      "items": 0.75,
+      "drawn": true
+     },
+     {
+      "id": "rocking-chair",
+      "items": 0.75,
+      "drawn": true
+     },
+     {
+      "id": "rotary-phone",
+      "items": 0.4,
+      "drawn": true
+     },
+     {
+      "id": "sailboat",
+      "items": 0.9,
+      "drawn": true
+     },
+     {
+      "id": "scissors",
+      "items": 0.875,
+      "drawn": true
+     },
+     {
+      "id": "stand-mixer",
+      "items": 0.875,
+      "drawn": true
+     },
+     {
+      "id": "stapler",
+      "items": 0.7,
+      "drawn": true
+     },
+     {
+      "id": "submarine",
+      "items": 0.875,
+      "drawn": true
+     },
+     {
+      "id": "turtle",
+      "items": 0.75,
+      "drawn": true
+     },
+     {
+      "id": "typewriter",
+      "items": 0.9,
+      "drawn": true
+     },
+     {
+      "id": "umbrella",
+      "items": 0.875,
+      "drawn": true
+     },
+     {
+      "id": "water-tower",
+      "items": 0.75,
+      "drawn": true
+     },
+     {
+      "id": "watering-can",
+      "items": 0.75,
+      "drawn": true
+     },
+     {
+      "id": "wind-chime",
+      "items": 0.625,
+      "drawn": true
+     }
+    ]
+   }
+  }
+ }
+}

@@ -28,8 +28,8 @@ function spacingRules(): string {
 /** Token layer + primitives. Kept compact: it is sent to the iframe verbatim. */
 export const PRIMITIVES_CSS = `
 :where(:root){
---nx-bg:var(--background,var(--bg,#212121));
---nx-fg:var(--foreground,var(--fg,#ececec));
+--nx-bg:var(--background,var(--bg,light-dark(#ffffff,#212121)));
+--nx-fg:var(--foreground,var(--fg,light-dark(#171717,#ececec)));
 --nx-primary:var(--primary,var(--accent,#d97757));
 --nx-accent:var(--accent,var(--primary,#6a9bcc));
 --nx-muted:var(--muted,color-mix(in srgb,var(--nx-fg) 68%,transparent));

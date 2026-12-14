@@ -369,23 +369,31 @@ export function symmetry(m, tol) {
     return { plane: name, through: c.map((v) => round(v)), symmetric: ok === total, match: round(ok / Math.max(1, total), 4), worst: round(worst) };
   });
 }
+/**
+ * Nearest hit of the ray o + t*dir (t > 1e-7, t < maxT) on a mesh's bounding-volume tree (buildBVH), by Moller-Trumbore on each candidate
+ * triangle. Returns t, or Infinity when the ray leaves without touching the mesh.
+ */
+export function raycast(B, o, dir, maxT = Infinity) {
+  if (!B.root) return Infinity;
+  const m = B.m;
+  let best = maxT; const st = [B.root];
+  while (st.length) {
+    const nd = st.pop();
+    let tmin = 0, tmax = best;
+    for (let d = 0; d < 3; d++) { const inv = 1 / (dir[d] || 1e-300); let t0 = (nd.lo[d] - o[d]) * inv, t1 = (nd.hi[d] - o[d]) * inv; if (t0 > t1) [t0, t1] = [t1, t0]; tmin = Math.max(tmin, t0); tmax = Math.min(tmax, t1); }
+    if (tmin > tmax) continue;
+    if (nd.tris) for (const t of nd.tris) { const [a, b, c] = triOf(m, t), e1 = sub(b, a), e2 = sub(c, a), h = cross(dir, e2), det = dot(e1, h); if (Math.abs(det) < 1e-20) continue; const f = 1 / det, s = sub(o, a), u = f * dot(s, h); if (u < 0 || u > 1) continue; const q = cross(s, e1), v = f * dot(dir, q); if (v < 0 || u + v > 1) continue; const tt = f * dot(e2, q); if (tt > 1e-7 && tt < best) best = tt; }
+    else st.push(nd.left, nd.right);
+  }
+  return best < maxT ? best : Infinity;
+}
+
 /** Wall thickness: from sample points on the surface, the distance to the far wall along the inward normal. */
 export function wallThickness(m, samples = 400) {
   const B = buildBVH(m), nT = m.i.length / 3, out = [];
   if (!B.root) return { min: null, median: null, samples: 0 };
   const step = Math.max(1, Math.floor(nT / samples));
-  const rayHit = (o, dir) => {
-    let best = Infinity; const st = [B.root];
-    while (st.length) {
-      const nd = st.pop();
-      let tmin = 0, tmax = best;
-      for (let d = 0; d < 3; d++) { const inv = 1 / (dir[d] || 1e-300); let t0 = (nd.lo[d] - o[d]) * inv, t1 = (nd.hi[d] - o[d]) * inv; if (t0 > t1) [t0, t1] = [t1, t0]; tmin = Math.max(tmin, t0); tmax = Math.min(tmax, t1); }
-      if (tmin > tmax) continue;
-      if (nd.tris) for (const t of nd.tris) { const [a, b, c] = triOf(m, t), e1 = sub(b, a), e2 = sub(c, a), h = cross(dir, e2), det = dot(e1, h); if (Math.abs(det) < 1e-20) continue; const f = 1 / det, s = sub(o, a), u = f * dot(s, h); if (u < 0 || u > 1) continue; const q = cross(s, e1), v = f * dot(dir, q); if (v < 0 || u + v > 1) continue; const tt = f * dot(e2, q); if (tt > 1e-7 && tt < best) best = tt; }
-      else st.push(nd.left, nd.right);
-    }
-    return best;
-  };
+  const rayHit = (o, dir) => raycast(B, o, dir);
   for (let t = 0; t < nT; t += step) {
     const [a, b, c] = triOf(m, t), n = cross(sub(b, a), sub(c, a)), l = len(n);
     if (l < 1e-18) continue;

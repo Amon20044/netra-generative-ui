@@ -69,7 +69,8 @@ test("recipes: propeller, train and falcon-9 are built from parts + ops, determi
   for (const id of ["propeller", "train", "falcon-9"]) assert.ok(SCENE3D_ASSETS[id].recipe, id);
   assert.equal(predictAsset("SpaceX"), "falcon-9");
   assert.equal(predictAsset("wind turbine"), "propeller");
-  assert.equal(predictAsset("steam locomotive"), "train");
+  assert.equal(predictAsset("locomotive"), "train");
+  assert.equal(predictAsset("steam locomotive"), undefined, "not a listed alias: reported, not guessed");
 
   const prop = normalizeScene3D({ asset: "propeller", params: { blades: 5 } });
   assert.equal(prop.asset, undefined, "a recipe needs no engine asset");

@@ -1,0 +1,1121 @@
+{
+ "checklist": "../../../checklists.json",
+ "grader": "Claude Opus 5.5 (claude-opus-5-5)",
+ "blind": false,
+ "method": "Each answer's settled page (Chrome, 360 px wide, network blocked) was graded item by item against checklists.json. The four formats of the first pass were seen side by side, and the Netra component prompt pages were graded afterwards against the same lists, so the grading is not blind. json-render pages use a partial Tailwind build (see the README), so some of its controls and bars do not show; they were graded as seen.",
+ "renderedWith": "the render step of this run, after the settle wait and the engine's colour-scheme fix of 2026-12-14",
+ "summary": {
+  "netra-ui": {
+   "prompts": 8,
+   "points": 34.5,
+   "of": 38,
+   "meanShare": 0.897
+  },
+  "netra-flow": {
+   "prompts": 8,
+   "points": 34,
+   "of": 38,
+   "meanShare": 0.887
+  },
+  "openui-lang": {
+   "prompts": 8,
+   "points": 34,
+   "of": 38,
+   "meanShare": 0.903
+  },
+  "jsonrender-shadcn": {
+   "prompts": 8,
+   "points": 31.5,
+   "of": 38,
+   "meanShare": 0.818
+  },
+  "html-control": {
+   "prompts": 8,
+   "points": 37.5,
+   "of": 38,
+   "meanShare": 0.984
+  }
+ },
+ "rows": [
+  {
+   "format": "netra-ui",
+   "promptId": "2d-01",
+   "items": [
+    {
+     "item": "flight number BA 117",
+     "score": 1
+    },
+    {
+     "item": "flight status",
+     "score": 1
+    },
+    {
+     "item": "gate",
+     "score": 1
+    },
+    {
+     "item": "scheduled departure time",
+     "score": 1
+    },
+    {
+     "item": "estimated departure time",
+     "score": 1
+    },
+    {
+     "item": "progress bar towards arrival",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "netra-flow",
+   "promptId": "2d-01",
+   "items": [
+    {
+     "item": "flight number BA 117",
+     "score": 1
+    },
+    {
+     "item": "flight status",
+     "score": 1
+    },
+    {
+     "item": "gate",
+     "score": 1
+    },
+    {
+     "item": "scheduled departure time",
+     "score": 1
+    },
+    {
+     "item": "estimated departure time",
+     "score": 1
+    },
+    {
+     "item": "progress bar towards arrival",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "openui-lang",
+   "promptId": "2d-01",
+   "items": [
+    {
+     "item": "flight number BA 117",
+     "score": 1
+    },
+    {
+     "item": "flight status",
+     "score": 0.5
+    },
+    {
+     "item": "gate",
+     "score": 1
+    },
+    {
+     "item": "scheduled departure time",
+     "score": 1
+    },
+    {
+     "item": "estimated departure time",
+     "score": 1
+    },
+    {
+     "item": "progress bar towards arrival",
+     "score": 1
+    }
+   ],
+   "share": 0.917,
+   "notes": "the status reads Boarding Soon while the page shows the flight 4 h 12 m into the trip"
+  },
+  {
+   "format": "jsonrender-shadcn",
+   "promptId": "2d-01",
+   "items": [
+    {
+     "item": "flight number BA 117",
+     "score": 1
+    },
+    {
+     "item": "flight status",
+     "score": 1
+    },
+    {
+     "item": "gate",
+     "score": 1
+    },
+    {
+     "item": "scheduled departure time",
+     "score": 1
+    },
+    {
+     "item": "estimated departure time",
+     "score": 1
+    },
+    {
+     "item": "progress bar towards arrival",
+     "score": 0.5
+    }
+   ],
+   "share": 0.917,
+   "notes": "progress is text (42% complete); no bar shows"
+  },
+  {
+   "format": "html-control",
+   "promptId": "2d-01",
+   "items": [
+    {
+     "item": "flight number BA 117",
+     "score": 1
+    },
+    {
+     "item": "flight status",
+     "score": 1
+    },
+    {
+     "item": "gate",
+     "score": 1
+    },
+    {
+     "item": "scheduled departure time",
+     "score": 1
+    },
+    {
+     "item": "estimated departure time",
+     "score": 1
+    },
+    {
+     "item": "progress bar towards arrival",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "netra-ui",
+   "promptId": "2d-02",
+   "items": [
+    {
+     "item": "slider for loan amount",
+     "score": 1
+    },
+    {
+     "item": "slider for interest rate",
+     "score": 1
+    },
+    {
+     "item": "slider for term",
+     "score": 1
+    },
+    {
+     "item": "monthly payment",
+     "score": 1
+    },
+    {
+     "item": "chart of the balance by year",
+     "score": 0
+    }
+   ],
+   "share": 0.8,
+   "notes": "no balance chart: its series was written as a label with no numbers"
+  },
+  {
+   "format": "netra-flow",
+   "promptId": "2d-02",
+   "items": [
+    {
+     "item": "slider for loan amount",
+     "score": 0.5
+    },
+    {
+     "item": "slider for interest rate",
+     "score": 0.5
+    },
+    {
+     "item": "slider for term",
+     "score": 0.5
+    },
+    {
+     "item": "monthly payment",
+     "score": 1
+    },
+    {
+     "item": "chart of the balance by year",
+     "score": 0.5
+    }
+   ],
+   "share": 0.6,
+   "notes": "number boxes instead of sliders; the balance curve has no year axis"
+  },
+  {
+   "format": "openui-lang",
+   "promptId": "2d-02",
+   "items": [
+    {
+     "item": "slider for loan amount",
+     "score": 1
+    },
+    {
+     "item": "slider for interest rate",
+     "score": 1
+    },
+    {
+     "item": "slider for term",
+     "score": 1
+    },
+    {
+     "item": "monthly payment",
+     "score": 0.5
+    },
+    {
+     "item": "chart of the balance by year",
+     "score": 0
+    }
+   ],
+   "share": 0.7,
+   "notes": "the monthly payment reads 0; the balance chart heading has no chart under it"
+  },
+  {
+   "format": "jsonrender-shadcn",
+   "promptId": "2d-02",
+   "items": [
+    {
+     "item": "slider for loan amount",
+     "score": 0.5
+    },
+    {
+     "item": "slider for interest rate",
+     "score": 0.5
+    },
+    {
+     "item": "slider for term",
+     "score": 0.5
+    },
+    {
+     "item": "monthly payment",
+     "score": 1
+    },
+    {
+     "item": "chart of the balance by year",
+     "score": 0
+    }
+   ],
+   "share": 0.5,
+   "notes": "the sliders do not show; no balance chart is drawn"
+  },
+  {
+   "format": "html-control",
+   "promptId": "2d-02",
+   "items": [
+    {
+     "item": "slider for loan amount",
+     "score": 1
+    },
+    {
+     "item": "slider for interest rate",
+     "score": 1
+    },
+    {
+     "item": "slider for term",
+     "score": 1
+    },
+    {
+     "item": "monthly payment",
+     "score": 1
+    },
+    {
+     "item": "chart of the balance by year",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "netra-ui",
+   "promptId": "2d-04",
+   "items": [
+    {
+     "item": "a grid with one cell per day",
+     "score": 0.5
+    },
+    {
+     "item": "four weeks of days",
+     "score": 1
+    },
+    {
+     "item": "cells marked done and not done",
+     "score": 1
+    },
+    {
+     "item": "current streak",
+     "score": 1
+    }
+   ],
+   "share": 0.875,
+   "notes": "the week cells hold day emoji and are clipped at 360 px"
+  },
+  {
+   "format": "netra-flow",
+   "promptId": "2d-04",
+   "items": [
+    {
+     "item": "a grid with one cell per day",
+     "score": 1
+    },
+    {
+     "item": "four weeks of days",
+     "score": 1
+    },
+    {
+     "item": "cells marked done and not done",
+     "score": 1
+    },
+    {
+     "item": "current streak",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": "one habit at a time, picked with tabs"
+  },
+  {
+   "format": "openui-lang",
+   "promptId": "2d-04",
+   "items": [
+    {
+     "item": "a grid with one cell per day",
+     "score": 0.5
+    },
+    {
+     "item": "four weeks of days",
+     "score": 1
+    },
+    {
+     "item": "cells marked done and not done",
+     "score": 1
+    },
+    {
+     "item": "current streak",
+     "score": 1
+    }
+   ],
+   "share": 0.875,
+   "notes": "cells are weeks, not days"
+  },
+  {
+   "format": "jsonrender-shadcn",
+   "promptId": "2d-04",
+   "items": [
+    {
+     "item": "a grid with one cell per day",
+     "score": 0.5
+    },
+    {
+     "item": "four weeks of days",
+     "score": 0
+    },
+    {
+     "item": "cells marked done and not done",
+     "score": 0
+    },
+    {
+     "item": "current streak",
+     "score": 1
+    }
+   ],
+   "share": 0.375,
+   "notes": "the grid cells are empty boxes; days and done marks do not show"
+  },
+  {
+   "format": "html-control",
+   "promptId": "2d-04",
+   "items": [
+    {
+     "item": "a grid with one cell per day",
+     "score": 1
+    },
+    {
+     "item": "four weeks of days",
+     "score": 1
+    },
+    {
+     "item": "cells marked done and not done",
+     "score": 1
+    },
+    {
+     "item": "current streak",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "netra-ui",
+   "promptId": "2d-05",
+   "items": [
+    {
+     "item": "four regions",
+     "score": 1
+    },
+    {
+     "item": "figures by quarter",
+     "score": 0.5
+    },
+    {
+     "item": "KPI tiles at the top",
+     "score": 0.5
+    },
+    {
+     "item": "bar chart below the tiles",
+     "score": 0.5
+    }
+   ],
+   "share": 0.625,
+   "notes": "KPI values are clipped at 360 px, the chart came out as a text list, and a literal EYEBROW label shows"
+  },
+  {
+   "format": "netra-flow",
+   "promptId": "2d-05",
+   "items": [
+    {
+     "item": "four regions",
+     "score": 1
+    },
+    {
+     "item": "figures by quarter",
+     "score": 1
+    },
+    {
+     "item": "KPI tiles at the top",
+     "score": 1
+    },
+    {
+     "item": "bar chart below the tiles",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "openui-lang",
+   "promptId": "2d-05",
+   "items": [
+    {
+     "item": "four regions",
+     "score": 1
+    },
+    {
+     "item": "figures by quarter",
+     "score": 1
+    },
+    {
+     "item": "KPI tiles at the top",
+     "score": 1
+    },
+    {
+     "item": "bar chart below the tiles",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": "the fourth region sits behind 1 more in the legend"
+  },
+  {
+   "format": "jsonrender-shadcn",
+   "promptId": "2d-05",
+   "items": [
+    {
+     "item": "four regions",
+     "score": 1
+    },
+    {
+     "item": "figures by quarter",
+     "score": 0.5
+    },
+    {
+     "item": "KPI tiles at the top",
+     "score": 1
+    },
+    {
+     "item": "bar chart below the tiles",
+     "score": 0.5
+    }
+   ],
+   "share": 0.75,
+   "notes": "figures for one quarter only; the bars do not show"
+  },
+  {
+   "format": "html-control",
+   "promptId": "2d-05",
+   "items": [
+    {
+     "item": "four regions",
+     "score": 1
+    },
+    {
+     "item": "figures by quarter",
+     "score": 1
+    },
+    {
+     "item": "KPI tiles at the top",
+     "score": 1
+    },
+    {
+     "item": "bar chart below the tiles",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "netra-ui",
+   "promptId": "2d-07",
+   "items": [
+    {
+     "item": "name field",
+     "score": 1
+    },
+    {
+     "item": "email field",
+     "score": 1
+    },
+    {
+     "item": "password field",
+     "score": 1
+    },
+    {
+     "item": "password strength meter",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "netra-flow",
+   "promptId": "2d-07",
+   "items": [
+    {
+     "item": "name field",
+     "score": 1
+    },
+    {
+     "item": "email field",
+     "score": 1
+    },
+    {
+     "item": "password field",
+     "score": 1
+    },
+    {
+     "item": "password strength meter",
+     "score": 0.5
+    }
+   ],
+   "share": 0.875,
+   "notes": "the meter is a separate block below the form, and its script stopped on a syntax error"
+  },
+  {
+   "format": "openui-lang",
+   "promptId": "2d-07",
+   "items": [
+    {
+     "item": "name field",
+     "score": 1
+    },
+    {
+     "item": "email field",
+     "score": 1
+    },
+    {
+     "item": "password field",
+     "score": 1
+    },
+    {
+     "item": "password strength meter",
+     "score": 0.5
+    }
+   ],
+   "share": 0.875,
+   "notes": "strength is a chart reading Strong above an empty form"
+  },
+  {
+   "format": "jsonrender-shadcn",
+   "promptId": "2d-07",
+   "items": [
+    {
+     "item": "name field",
+     "score": 1
+    },
+    {
+     "item": "email field",
+     "score": 1
+    },
+    {
+     "item": "password field",
+     "score": 1
+    },
+    {
+     "item": "password strength meter",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": "strength as text and rule chips under the field"
+  },
+  {
+   "format": "html-control",
+   "promptId": "2d-07",
+   "items": [
+    {
+     "item": "name field",
+     "score": 1
+    },
+    {
+     "item": "email field",
+     "score": 1
+    },
+    {
+     "item": "password field",
+     "score": 1
+    },
+    {
+     "item": "password strength meter",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "netra-ui",
+   "promptId": "2d-09",
+   "items": [
+    {
+     "item": "three laptops",
+     "score": 1
+    },
+    {
+     "item": "price",
+     "score": 1
+    },
+    {
+     "item": "weight",
+     "score": 1
+    },
+    {
+     "item": "battery life",
+     "score": 1
+    },
+    {
+     "item": "screen size",
+     "score": 1
+    },
+    {
+     "item": "in a table",
+     "score": 1
+    },
+    {
+     "item": "best value highlighted",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "netra-flow",
+   "promptId": "2d-09",
+   "items": [
+    {
+     "item": "three laptops",
+     "score": 1
+    },
+    {
+     "item": "price",
+     "score": 1
+    },
+    {
+     "item": "weight",
+     "score": 1
+    },
+    {
+     "item": "battery life",
+     "score": 1
+    },
+    {
+     "item": "screen size",
+     "score": 1
+    },
+    {
+     "item": "in a table",
+     "score": 1
+    },
+    {
+     "item": "best value highlighted",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "openui-lang",
+   "promptId": "2d-09",
+   "items": [
+    {
+     "item": "three laptops",
+     "score": 1
+    },
+    {
+     "item": "price",
+     "score": 1
+    },
+    {
+     "item": "weight",
+     "score": 0.5
+    },
+    {
+     "item": "battery life",
+     "score": 1
+    },
+    {
+     "item": "screen size",
+     "score": 0.5
+    },
+    {
+     "item": "in a table",
+     "score": 1
+    },
+    {
+     "item": "best value highlighted",
+     "score": 1
+    }
+   ],
+   "share": 0.857,
+   "notes": "the table shows model and price; weight and screen size are off to the side of a scrolled table and in the prose"
+  },
+  {
+   "format": "jsonrender-shadcn",
+   "promptId": "2d-09",
+   "items": [
+    {
+     "item": "three laptops",
+     "score": 1
+    },
+    {
+     "item": "price",
+     "score": 1
+    },
+    {
+     "item": "weight",
+     "score": 1
+    },
+    {
+     "item": "battery life",
+     "score": 1
+    },
+    {
+     "item": "screen size",
+     "score": 1
+    },
+    {
+     "item": "in a table",
+     "score": 1
+    },
+    {
+     "item": "best value highlighted",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "html-control",
+   "promptId": "2d-09",
+   "items": [
+    {
+     "item": "three laptops",
+     "score": 1
+    },
+    {
+     "item": "price",
+     "score": 1
+    },
+    {
+     "item": "weight",
+     "score": 1
+    },
+    {
+     "item": "battery life",
+     "score": 1
+    },
+    {
+     "item": "screen size",
+     "score": 1
+    },
+    {
+     "item": "in a table",
+     "score": 1
+    },
+    {
+     "item": "best value highlighted",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": "the table is wider than the 360 px screen"
+  },
+  {
+   "format": "netra-ui",
+   "promptId": "2d-12",
+   "items": [
+    {
+     "item": "laid out as a timeline",
+     "score": 1
+    },
+    {
+     "item": "starts in 1961",
+     "score": 1
+    },
+    {
+     "item": "ends in 1972",
+     "score": 1
+    },
+    {
+     "item": "at least five main events",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "netra-flow",
+   "promptId": "2d-12",
+   "items": [
+    {
+     "item": "laid out as a timeline",
+     "score": 0.5
+    },
+    {
+     "item": "starts in 1961",
+     "score": 1
+    },
+    {
+     "item": "ends in 1972",
+     "score": 1
+    },
+    {
+     "item": "at least five main events",
+     "score": 0.5
+    }
+   ],
+   "share": 0.75,
+   "notes": "the timeline labels are too small to read at 360 px; one event is shown in full"
+  },
+  {
+   "format": "openui-lang",
+   "promptId": "2d-12",
+   "items": [
+    {
+     "item": "laid out as a timeline",
+     "score": 1
+    },
+    {
+     "item": "starts in 1961",
+     "score": 1
+    },
+    {
+     "item": "ends in 1972",
+     "score": 1
+    },
+    {
+     "item": "at least five main events",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "jsonrender-shadcn",
+   "promptId": "2d-12",
+   "items": [
+    {
+     "item": "laid out as a timeline",
+     "score": 1
+    },
+    {
+     "item": "starts in 1961",
+     "score": 1
+    },
+    {
+     "item": "ends in 1972",
+     "score": 1
+    },
+    {
+     "item": "at least five main events",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  },
+  {
+   "format": "html-control",
+   "promptId": "2d-12",
+   "items": [
+    {
+     "item": "laid out as a timeline",
+     "score": 1
+    },
+    {
+     "item": "starts in 1961",
+     "score": 1
+    },
+    {
+     "item": "ends in 1972",
+     "score": 1
+    },
+    {
+     "item": "at least five main events",
+     "score": 0.5
+    }
+   ],
+   "share": 0.875,
+   "notes": "14 of 16 events stay hidden until scrolled into view"
+  },
+  {
+   "format": "netra-ui",
+   "promptId": "2d-14",
+   "items": [
+    {
+     "item": "five questions",
+     "score": 1
+    },
+    {
+     "item": "multiple-choice answers",
+     "score": 0.5
+    },
+    {
+     "item": "about the solar system",
+     "score": 1
+    },
+    {
+     "item": "a way to finish and see the score",
+     "score": 1
+    }
+   ],
+   "share": 0.875,
+   "notes": "the first option of every question shows as chosen before any answer"
+  },
+  {
+   "format": "netra-flow",
+   "promptId": "2d-14",
+   "items": [
+    {
+     "item": "five questions",
+     "score": 1
+    },
+    {
+     "item": "multiple-choice answers",
+     "score": 1
+    },
+    {
+     "item": "about the solar system",
+     "score": 1
+    },
+    {
+     "item": "a way to finish and see the score",
+     "score": 0.5
+    }
+   ],
+   "share": 0.875,
+   "notes": "one question at a time; the score shows only after answering"
+  },
+  {
+   "format": "openui-lang",
+   "promptId": "2d-14",
+   "items": [
+    {
+     "item": "five questions",
+     "score": 1
+    },
+    {
+     "item": "multiple-choice answers",
+     "score": 1
+    },
+    {
+     "item": "about the solar system",
+     "score": 1
+    },
+    {
+     "item": "a way to finish and see the score",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": "hints under each option and a printed answer key give the answers away"
+  },
+  {
+   "format": "jsonrender-shadcn",
+   "promptId": "2d-14",
+   "items": [
+    {
+     "item": "five questions",
+     "score": 1
+    },
+    {
+     "item": "multiple-choice answers",
+     "score": 1
+    },
+    {
+     "item": "about the solar system",
+     "score": 1
+    },
+    {
+     "item": "a way to finish and see the score",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": "every question is labelled Question 1"
+  },
+  {
+   "format": "html-control",
+   "promptId": "2d-14",
+   "items": [
+    {
+     "item": "five questions",
+     "score": 1
+    },
+    {
+     "item": "multiple-choice answers",
+     "score": 1
+    },
+    {
+     "item": "about the solar system",
+     "score": 1
+    },
+    {
+     "item": "a way to finish and see the score",
+     "score": 1
+    }
+   ],
+   "share": 1,
+   "notes": ""
+  }
+ ]
+}

@@ -16,9 +16,13 @@ test("rig turn: a hub and its blades turn as one rigid rotor about the named axl
   assert.deepEqual(spec.rig, [{ verb: "turn", target: "fan", axis: "x", at: "@hub.center", speed: 3 }]);
 });
 
-test("rig turn defaults: loose copies on a circle turn about the circle's centre and normal", () => {
-  const spec = normalizeScene3D({ parts: blades(), rig: [{ turn: "blade-*" }] });
-  for (const p of spec.parts) { assert.ok(near(p.anim.axisVec, [1, 0, 0]), JSON.stringify(p.anim)); assert.ok(near(p.anim.pivot, [0, 0, 0])); }
+test("rig turn defaults are fixed, not guessed: no \"at\" turns each target about its own centre and main axis; \"at\" gives one shared pivot", () => {
+  const own = normalizeScene3D({ parts: blades(), rig: [{ turn: "blade-*" }] });
+  for (const p of own.parts) assert.ok(near(p.anim.pivot ?? p.pos, p.pos), `${p.id} turns in place: ${JSON.stringify(p.anim)}`);
+  const shared = normalizeScene3D({ parts: blades(), rig: [{ turn: "blade-*", axis: "x", at: [0, 0, 0] }] });
+  for (const p of shared.parts) { assert.ok(near(p.anim.axisVec, [1, 0, 0]), JSON.stringify(p.anim)); assert.ok(near(p.anim.pivot, [0, 0, 0])); }
+  const bad = normalizeScene3DReport({ parts: blades(), rig: [{ turn: "blade-*", axis: "sideways" }] });
+  assert.ok(bad.repairs.some((r) => r.kind === "lost"), "an axis that does not parse is reported, not replaced");
 });
 
 test("rig swing: a door swings on its left edge between closed and open; a lid named by an edge swings about that edge", () => {
@@ -77,9 +81,11 @@ test("rotor repair leaves a car's wheels alone: four wheels spinning on their ow
   for (const p of spec.parts) { assert.equal(p.anim.pivot, undefined); assert.ok(near(p.anim.axisVec.map(Math.abs), [0, 0, 1])); }
 });
 
-test("rotor repair: blades left still beside a spinning hub they touch turn with it", () => {
-  const spec = normalizeScene3D({ parts: [{ id: "hub", type: "cylinder", size: [0.3, 0.3, 0.4], axis: "x", anim: { type: "spin", axis: "x", speed: 2 } }, ...blades()] });
-  for (const p of spec.parts.filter((q) => q.id.startsWith("blade"))) { assert.equal(p.anim?.type, "spin"); assert.ok(near(p.anim.pivot, [0, 0, 0])); assert.ok(near(p.anim.axisVec, [1, 0, 0])); }
+test("rotors are built, not repaired: blades beside a spinning hub stay still until they are its children; then they turn with it", () => {
+  const loose = normalizeScene3D({ parts: [{ id: "hub", type: "cylinder", size: [0.3, 0.3, 0.4], axis: "x", anim: { type: "spin", axis: "x", speed: 2 } }, ...blades()] });
+  assert.ok(loose.parts.filter((q) => q.id.startsWith("blade")).every((p) => !p.anim), "touching a hub is not ownership");
+  const owned = normalizeScene3D({ space: "world", parts: [{ id: "hub", type: "cylinder", size: [0.3, 0.3, 0.4], axis: "x", anim: { type: "spin", axis: "x", speed: 2 } }, ...blades({ parent: "hub" })] });
+  for (const p of owned.parts.filter((q) => q.id.startsWith("blade"))) { assert.equal(p.anim?.type, "spin"); assert.ok(near(p.anim.pivot, [0, 0, 0])); assert.ok(near(p.anim.axisVec, [1, 0, 0])); assert.equal(p.anim.inherited, true); }
 });
 
 test("a rigged scene normalises to itself", () => {
@@ -88,20 +94,13 @@ test("a rigged scene normalises to itself", () => {
   assert.deepEqual(twice.parts.map((p) => [p.id, p.anim]), once.parts.map((p) => [p.id, p.anim]));
 });
 
-test("rotor repair is naming-blind and finds every ring: a jet's fan and two compressor stages of identical blades, oddly named", () => {
+test("motion never depends on names or on which parts happen to share a shape: identical rings stay as written", () => {
   let k = 0;
   const ring = (x, n, extra) => Array.from({ length: n }, (_, i) => { const a = (i / n) * 2 * Math.PI; return { id: `q${++k}x`, type: "box", size: [0.06, 0.5, 0.18], pos: [x, 0.55 * Math.cos(a), 0.55 * Math.sin(a)], rot: [(a * 180) / Math.PI, 0, 0], ...extra }; });
-  const parts = [...ring(0, 10, { anim: { type: "spin", axis: "self", speed: 3 } }), ...ring(0.6, 12, { anim: { type: "spin", axis: "x", speed: 3 } }), ...ring(1.0, 12, { anim: { type: "spin", axis: "x", speed: 3 } })];
+  const parts = [...ring(0, 10, { anim: { type: "spin", axis: "x", speed: 3, pivot: [0, 0, 0] } }), ...ring(0.6, 12, { anim: { type: "spin", axis: "x", speed: 3, pivot: [0.6, 0, 0] } })];
   const spec = normalizeScene3D({ parts });
-  for (const p of spec.parts) {
-    assert.ok(near(p.anim.axisVec.map(Math.abs), [1, 0, 0]), `${p.id} ${JSON.stringify(p.anim)}`);
-    assert.ok(p.anim.pivot && Math.hypot(p.anim.pivot[1], p.anim.pivot[2]) < 1e-3, `${p.id} turns about the engine axis`);
-    assert.ok(Math.abs(p.anim.pivot[0] - p.pos[0]) < 1e-3, `${p.id} turns about its own stage's centre`);
-  }
+  for (const p of spec.parts) assert.ok(Math.abs(p.anim.pivot[0] - p.pos[0]) < 1e-3 && Math.hypot(p.anim.pivot[1], p.anim.pivot[2]) < 1e-3, `${p.id} turns about the pivot it was given`);
+  const renamed = normalizeScene3D({ parts: parts.map((p, i) => ({ ...p, id: `blade-${i}` })) });
+  assert.deepEqual(renamed.parts.map((p) => p.anim), spec.parts.map((p) => p.anim), "the same scene under other names moves the same way");
 });
 
-test("rotor repair separates twin propellers that share one blade shape", () => {
-  const prop = (z) => Array.from({ length: 3 }, (_, i) => { const a = (i / 3) * 2 * Math.PI; return { id: `b${z}${i}`, type: "box", size: [0.06, 0.6, 0.15], pos: [2, 0.4 * Math.cos(a), z + 0.4 * Math.sin(a)], rot: [(a * 180) / Math.PI, 0, 0], anim: { type: "spin", axis: "x", speed: 4 } }; });
-  const spec = normalizeScene3D({ parts: [...prop(-3), ...prop(3)] });
-  for (const p of spec.parts) assert.ok(near(p.anim.pivot, [2, 0, p.id.startsWith("b-3") ? -3 : 3]), `${p.id} ${JSON.stringify(p.anim.pivot)}`);
-});

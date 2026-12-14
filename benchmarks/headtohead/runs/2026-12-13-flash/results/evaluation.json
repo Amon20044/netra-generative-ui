@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T16:04:52.432Z",
+  "generatedAt": "2026-12-14T04:16:32.500Z",
   "rows": [
     {
       "file": "html-control__deepseek-v4.1-flash__2d-01.json",
@@ -12,7 +12,7 @@
         "preamble": true,
         "hasHtmlTag": true,
         "validator": null,
-        "reason": "no framework parser; HTML is checked by rendering only",
+        "reason": "no framework parser, so HTML is checked by rendering only",
         "valid": null
       },
       "streaming": {
@@ -38,7 +38,7 @@
         "preamble": false,
         "hasHtmlTag": true,
         "validator": null,
-        "reason": "no framework parser; HTML is checked by rendering only",
+        "reason": "no framework parser, so HTML is checked by rendering only",
         "valid": null
       },
       "streaming": {
@@ -64,7 +64,7 @@
         "preamble": false,
         "hasHtmlTag": true,
         "validator": null,
-        "reason": "no framework parser; HTML is checked by rendering only",
+        "reason": "no framework parser, so HTML is checked by rendering only",
         "valid": null
       },
       "streaming": {
@@ -90,7 +90,7 @@
         "preamble": true,
         "hasHtmlTag": true,
         "validator": null,
-        "reason": "no framework parser; HTML is checked by rendering only",
+        "reason": "no framework parser, so HTML is checked by rendering only",
         "valid": null
       },
       "streaming": {
@@ -116,7 +116,7 @@
         "preamble": false,
         "hasHtmlTag": true,
         "validator": null,
-        "reason": "no framework parser; HTML is checked by rendering only",
+        "reason": "no framework parser, so HTML is checked by rendering only",
         "valid": null
       },
       "streaming": {
@@ -142,7 +142,7 @@
         "preamble": false,
         "hasHtmlTag": true,
         "validator": null,
-        "reason": "no framework parser; HTML is checked by rendering only",
+        "reason": "no framework parser, so HTML is checked by rendering only",
         "valid": null
       },
       "streaming": {
@@ -168,7 +168,7 @@
         "preamble": false,
         "hasHtmlTag": true,
         "validator": null,
-        "reason": "no framework parser; HTML is checked by rendering only",
+        "reason": "no framework parser, so HTML is checked by rendering only",
         "valid": null
       },
       "streaming": {
@@ -194,7 +194,7 @@
         "preamble": false,
         "hasHtmlTag": true,
         "validator": null,
-        "reason": "no framework parser; HTML is checked by rendering only",
+        "reason": "no framework parser, so HTML is checked by rendering only",
         "valid": null
       },
       "streaming": {
@@ -229,32 +229,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.11075000000005275,
-        "p95Ms": 0.14411635000005846,
-        "meanMs": 0.10799369999999726,
+        "p50Ms": 0.09818749999999454,
+        "p95Ms": 0.13796935000001442,
+        "meanMs": 0.09969785000000116,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 72269824,
+            "freeMemBytes": 184844288,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.285Z"
+            "at": "2026-12-14T04:16:32.362Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 184942592,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.288Z"
+            "at": "2026-12-14T04:16:32.365Z"
           }
         }
       }
@@ -279,32 +279,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.08456199999994851,
-        "p95Ms": 0.1404402000000232,
-        "meanMs": 0.09163964999999621,
+        "p50Ms": 0.06560450000000628,
+        "p95Ms": 0.07621249999999691,
+        "meanMs": 0.06836450000000127,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 184975360,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.289Z"
+            "at": "2026-12-14T04:16:32.365Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185008128,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.291Z"
+            "at": "2026-12-14T04:16:32.367Z"
           }
         }
       }
@@ -329,32 +329,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.04562449999997398,
-        "p95Ms": 0.06020624999994766,
-        "meanMs": 0.04766870000000267,
+        "p50Ms": 0.03962549999999965,
+        "p95Ms": 0.046212499999961666,
+        "meanMs": 0.040983450000004494,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185040896,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.292Z"
+            "at": "2026-12-14T04:16:32.367Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185073664,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.293Z"
+            "at": "2026-12-14T04:16:32.368Z"
           }
         }
       }
@@ -379,32 +379,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.04766699999998991,
-        "p95Ms": 0.059066649999971334,
-        "meanMs": 0.049035499999990864,
+        "p50Ms": 0.04043800000005149,
+        "p95Ms": 0.04991489999997612,
+        "meanMs": 0.04150420000000281,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.293Z"
+            "at": "2026-12-14T04:16:32.369Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.294Z"
+            "at": "2026-12-14T04:16:32.370Z"
           }
         }
       }
@@ -429,32 +429,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.06558350000000246,
-        "p95Ms": 0.0813937499999554,
-        "meanMs": 0.06596874999999044,
+        "p50Ms": 0.052749500000004446,
+        "p95Ms": 0.06973570000004088,
+        "meanMs": 0.056172799999990274,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.295Z"
+            "at": "2026-12-14T04:16:32.370Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.296Z"
+            "at": "2026-12-14T04:16:32.371Z"
           }
         }
       }
@@ -479,32 +479,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.031812499999944066,
-        "p95Ms": 0.03657884999992689,
-        "meanMs": 0.03251049999998941,
+        "p50Ms": 0.026458000000047832,
+        "p95Ms": 0.03173715000002063,
+        "meanMs": 0.02751865000001885,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.296Z"
+            "at": "2026-12-14T04:16:32.372Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.297Z"
+            "at": "2026-12-14T04:16:32.373Z"
           }
         }
       }
@@ -529,32 +529,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.09183300000000827,
-        "p95Ms": 0.21564935000003518,
-        "meanMs": 0.10918739999999616,
+        "p50Ms": 0.06558300000000372,
+        "p95Ms": 0.08412079999999379,
+        "meanMs": 0.06962485000000243,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.297Z"
+            "at": "2026-12-14T04:16:32.373Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.300Z"
+            "at": "2026-12-14T04:16:32.375Z"
           }
         }
       }
@@ -579,32 +579,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.05985400000002983,
-        "p95Ms": 0.06735894999994799,
-        "meanMs": 0.061408299999999374,
+        "p50Ms": 0.05804200000000037,
+        "p95Ms": 0.06398749999997905,
+        "meanMs": 0.05878754999999956,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.300Z"
+            "at": "2026-12-14T04:16:32.375Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.301Z"
+            "at": "2026-12-14T04:16:32.376Z"
           }
         }
       }
@@ -616,46 +616,49 @@
       "promptId": "2d-01",
       "status": "ok",
       "validity": {
-        "valid": true,
-        "reason": null,
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true,
+        "issues": [],
         "uiBlocks": 3,
+        "schemaBlocks": 0,
         "segments": 6
       },
       "streaming": {
         "prefixes": 1027,
-        "renderablePrefixes": 521,
+        "renderablePrefixes": 720,
         "firstRenderableMs": 14751,
         "firstRenderableChars": 3650,
         "method": "framework streaming parser"
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.25562550000000783,
-        "p95Ms": 0.8706452000000199,
-        "meanMs": 0.39296865000001163,
+        "p50Ms": 0.25556249999999636,
+        "p95Ms": 0.3428559500000634,
+        "meanMs": 0.2790062999999975,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.307Z"
+            "at": "2026-12-14T04:16:32.381Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.315Z"
+            "at": "2026-12-14T04:16:32.387Z"
           }
         }
       }
@@ -667,46 +670,49 @@
       "promptId": "2d-02",
       "status": "ok",
       "validity": {
-        "valid": true,
-        "reason": null,
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true,
+        "issues": [],
         "uiBlocks": 2,
+        "schemaBlocks": 0,
         "segments": 4
       },
       "streaming": {
         "prefixes": 258,
-        "renderablePrefixes": 3,
+        "renderablePrefixes": 98,
         "firstRenderableMs": 8671,
         "firstRenderableChars": 1661,
         "method": "framework streaming parser"
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.05533300000001873,
-        "p95Ms": 0.07688925000003338,
-        "meanMs": 0.0611064499999884,
+        "p50Ms": 0.06593750000001819,
+        "p95Ms": 0.14180624999999056,
+        "meanMs": 0.07763970000000313,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.316Z"
+            "at": "2026-12-14T04:16:32.389Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.318Z"
+            "at": "2026-12-14T04:16:32.390Z"
           }
         }
       }
@@ -718,46 +724,49 @@
       "promptId": "2d-04",
       "status": "ok",
       "validity": {
-        "valid": true,
-        "reason": null,
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true,
+        "issues": [],
         "uiBlocks": 2,
+        "schemaBlocks": 0,
         "segments": 4
       },
       "streaming": {
         "prefixes": 542,
-        "renderablePrefixes": 234,
+        "renderablePrefixes": 347,
         "firstRenderableMs": 10442,
         "firstRenderableChars": 2722,
         "method": "framework streaming parser"
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.12025049999999737,
-        "p95Ms": 0.12942644999999403,
-        "meanMs": 0.12246249999999463,
+        "p50Ms": 0.13700000000000045,
+        "p95Ms": 0.20957740000002967,
+        "meanMs": 0.18496260000001144,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.319Z"
+            "at": "2026-12-14T04:16:32.392Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.321Z"
+            "at": "2026-12-14T04:16:32.395Z"
           }
         }
       }
@@ -769,46 +778,49 @@
       "promptId": "2d-05",
       "status": "ok",
       "validity": {
-        "valid": true,
-        "reason": null,
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true,
+        "issues": [],
         "uiBlocks": 2,
+        "schemaBlocks": 0,
         "segments": 4
       },
       "streaming": {
         "prefixes": 209,
-        "renderablePrefixes": 2,
-        "firstRenderableMs": 8807,
-        "firstRenderableChars": 1607,
+        "renderablePrefixes": 158,
+        "firstRenderableMs": 5020,
+        "firstRenderableChars": 585,
         "method": "framework streaming parser"
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.04989549999999099,
-        "p95Ms": 0.05415355000005208,
-        "meanMs": 0.0503770999999972,
+        "p50Ms": 0.04268799999999828,
+        "p95Ms": 0.060727700000046535,
+        "meanMs": 0.04746264999999426,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.322Z"
+            "at": "2026-12-14T04:16:32.397Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.323Z"
+            "at": "2026-12-14T04:16:32.397Z"
           }
         }
       }
@@ -820,46 +832,49 @@
       "promptId": "2d-07",
       "status": "ok",
       "validity": {
-        "valid": true,
-        "reason": null,
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true,
+        "issues": [],
         "uiBlocks": 3,
+        "schemaBlocks": 0,
         "segments": 6
       },
       "streaming": {
         "prefixes": 1091,
-        "renderablePrefixes": 639,
+        "renderablePrefixes": 809,
         "firstRenderableMs": 13810,
         "firstRenderableChars": 3766,
         "method": "framework streaming parser"
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.21429200000000037,
-        "p95Ms": 0.23669344999999567,
-        "meanMs": 0.21319384999999896,
+        "p50Ms": 0.20456199999995306,
+        "p95Ms": 0.2237910500000055,
+        "meanMs": 0.20741235000000416,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.325Z"
+            "at": "2026-12-14T04:16:32.400Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.329Z"
+            "at": "2026-12-14T04:16:32.404Z"
           }
         }
       }
@@ -871,46 +886,49 @@
       "promptId": "2d-09",
       "status": "ok",
       "validity": {
-        "valid": true,
-        "reason": null,
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true,
+        "issues": [],
         "uiBlocks": 2,
+        "schemaBlocks": 0,
         "segments": 5
       },
       "streaming": {
         "prefixes": 259,
-        "renderablePrefixes": 149,
+        "renderablePrefixes": 230,
         "firstRenderableMs": 3151,
         "firstRenderableChars": 322,
         "method": "framework streaming parser"
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.05337499999995998,
-        "p95Ms": 0.06811940000004599,
-        "meanMs": 0.05667085000001748,
+        "p50Ms": 0.05154149999998481,
+        "p95Ms": 0.06470180000006281,
+        "meanMs": 0.05492274999998585,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.330Z"
+            "at": "2026-12-14T04:16:32.404Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.331Z"
+            "at": "2026-12-14T04:16:32.405Z"
           }
         }
       }
@@ -922,46 +940,49 @@
       "promptId": "2d-12",
       "status": "ok",
       "validity": {
-        "valid": true,
-        "reason": null,
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true,
+        "issues": [],
         "uiBlocks": 2,
+        "schemaBlocks": 0,
         "segments": 4
       },
       "streaming": {
         "prefixes": 899,
-        "renderablePrefixes": 716,
+        "renderablePrefixes": 834,
         "firstRenderableMs": 5029,
         "firstRenderableChars": 665,
         "method": "framework streaming parser"
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.14535399999999754,
-        "p95Ms": 0.20373955000000632,
-        "meanMs": 0.17199179999998931,
+        "p50Ms": 0.140625,
+        "p95Ms": 0.15209134999998924,
+        "meanMs": 0.14272505000000138,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.333Z"
+            "at": "2026-12-14T04:16:32.407Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.336Z"
+            "at": "2026-12-14T04:16:32.410Z"
           }
         }
       }
@@ -973,46 +994,494 @@
       "promptId": "2d-14",
       "status": "ok",
       "validity": {
-        "valid": true,
-        "reason": null,
+        "valid": null,
+        "reason": "HTML or named-layout bodies: no schema to check them against",
+        "readable": true,
+        "issues": [],
         "uiBlocks": 1,
+        "schemaBlocks": 0,
         "segments": 3
       },
       "streaming": {
         "prefixes": 147,
-        "renderablePrefixes": 3,
+        "renderablePrefixes": 25,
         "firstRenderableMs": 6501,
         "firstRenderableChars": 1760,
         "method": "framework streaming parser"
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.03329099999996288,
-        "p95Ms": 0.035060449999969025,
-        "meanMs": 0.033539600000000294,
+        "p50Ms": 0.03827050000006693,
+        "p95Ms": 0.0489083000000619,
+        "meanMs": 0.04005404999999769,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.337Z"
+            "at": "2026-12-14T04:16:32.411Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.338Z"
+            "at": "2026-12-14T04:16:32.412Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-ui__deepseek-v4.1-flash__2d-01.json",
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-01",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "readable": true,
+        "issues": [],
+        "uiBlocks": 1,
+        "schemaBlocks": 1,
+        "segments": 1
+      },
+      "streaming": {
+        "prefixes": 176,
+        "renderablePrefixes": 163,
+        "firstRenderableMs": 1547,
+        "firstRenderableChars": 103,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.062020499999960066,
+        "p95Ms": 0.08417085000005502,
+        "meanMs": 0.06556860000000028,
+        "takenUnderLoad": false,
+        "machine": {
+          "before": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.413Z"
+          },
+          "after": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.414Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-ui__deepseek-v4.1-flash__2d-02.json",
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-02",
+      "status": "ok",
+      "validity": {
+        "valid": false,
+        "reason": "signature-mismatch Stack>Chart.series: expected array, got string",
+        "readable": true,
+        "issues": [
+          "signature-mismatch Stack>Chart.series: expected array, got string"
+        ],
+        "uiBlocks": 1,
+        "schemaBlocks": 1,
+        "segments": 1
+      },
+      "streaming": {
+        "prefixes": 78,
+        "renderablePrefixes": 65,
+        "firstRenderableMs": 2062,
+        "firstRenderableChars": 98,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.03089599999998427,
+        "p95Ms": 0.05320205000001011,
+        "meanMs": 0.03612910000000511,
+        "takenUnderLoad": false,
+        "machine": {
+          "before": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.415Z"
+          },
+          "after": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.415Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-ui__deepseek-v4.1-flash__2d-04.json",
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-04",
+      "status": "ok",
+      "validity": {
+        "valid": false,
+        "reason": "signature-mismatch Stack>Grid>Stat.trend: expected array, got string",
+        "readable": true,
+        "issues": [
+          "signature-mismatch Stack>Grid>Stat.trend: expected array, got string",
+          "signature-mismatch Stack>Grid>Stat.trend: expected array, got string"
+        ],
+        "uiBlocks": 1,
+        "schemaBlocks": 1,
+        "segments": 1
+      },
+      "streaming": {
+        "prefixes": 169,
+        "renderablePrefixes": 161,
+        "firstRenderableMs": 1598,
+        "firstRenderableChars": 79,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.05349999999998545,
+        "p95Ms": 0.06468779999996173,
+        "meanMs": 0.05465839999999957,
+        "takenUnderLoad": false,
+        "machine": {
+          "before": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.418Z"
+          },
+          "after": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.419Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-ui__deepseek-v4.1-flash__2d-05.json",
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-05",
+      "status": "ok",
+      "validity": {
+        "valid": false,
+        "reason": "signature-mismatch Stack>Heading.level: expected number, got string",
+        "readable": true,
+        "issues": [
+          "signature-mismatch Stack>Heading.level: expected number, got string",
+          "hallucinated-component Stack>Card>: North",
+          "signature-mismatch Stack>Card>: expected a component, got list",
+          "enum-mismatch Stack>Card.tone: Revenue ($K)"
+        ],
+        "uiBlocks": 1,
+        "schemaBlocks": 1,
+        "segments": 1
+      },
+      "streaming": {
+        "prefixes": 92,
+        "renderablePrefixes": 79,
+        "firstRenderableMs": 2827,
+        "firstRenderableChars": 109,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.02431250000000773,
+        "p95Ms": 0.038606250000032115,
+        "meanMs": 0.026933300000013104,
+        "takenUnderLoad": false,
+        "machine": {
+          "before": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.419Z"
+          },
+          "after": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.419Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-ui__deepseek-v4.1-flash__2d-07.json",
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-07",
+      "status": "ok",
+      "validity": {
+        "valid": false,
+        "reason": "enum-mismatch Stack>Text.size: muted",
+        "readable": true,
+        "issues": [
+          "enum-mismatch Stack>Text.size: muted",
+          "enum-mismatch Stack>Text.size: muted"
+        ],
+        "uiBlocks": 1,
+        "schemaBlocks": 1,
+        "segments": 1
+      },
+      "streaming": {
+        "prefixes": 63,
+        "renderablePrefixes": 56,
+        "firstRenderableMs": 2187,
+        "firstRenderableChars": 95,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.021395499999982803,
+        "p95Ms": 0.024743749999964853,
+        "meanMs": 0.022024999999990767,
+        "takenUnderLoad": false,
+        "machine": {
+          "before": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.420Z"
+          },
+          "after": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.420Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-ui__deepseek-v4.1-flash__2d-09.json",
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-09",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "readable": true,
+        "issues": [],
+        "uiBlocks": 1,
+        "schemaBlocks": 1,
+        "segments": 1
+      },
+      "streaming": {
+        "prefixes": 122,
+        "renderablePrefixes": 111,
+        "firstRenderableMs": 1786,
+        "firstRenderableChars": 81,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.030895999999927426,
+        "p95Ms": 0.05463540000003492,
+        "meanMs": 0.034672999999997955,
+        "takenUnderLoad": false,
+        "machine": {
+          "before": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.420Z"
+          },
+          "after": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.421Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-ui__deepseek-v4.1-flash__2d-12.json",
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-12",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "readable": true,
+        "issues": [],
+        "uiBlocks": 1,
+        "schemaBlocks": 1,
+        "segments": 1
+      },
+      "streaming": {
+        "prefixes": 213,
+        "renderablePrefixes": 199,
+        "firstRenderableMs": 2017,
+        "firstRenderableChars": 107,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.035020499999973254,
+        "p95Ms": 0.04233095000002436,
+        "meanMs": 0.03647920000000795,
+        "takenUnderLoad": false,
+        "machine": {
+          "before": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.421Z"
+          },
+          "after": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.422Z"
+          }
+        }
+      }
+    },
+    {
+      "file": "netra-ui__deepseek-v4.1-flash__2d-14.json",
+      "format": "netra-ui",
+      "model": "deepseek-v4.1-flash",
+      "promptId": "2d-14",
+      "status": "ok",
+      "validity": {
+        "valid": true,
+        "reason": null,
+        "readable": true,
+        "issues": [],
+        "uiBlocks": 1,
+        "schemaBlocks": 1,
+        "segments": 1
+      },
+      "streaming": {
+        "prefixes": 102,
+        "renderablePrefixes": 89,
+        "firstRenderableMs": 2028,
+        "firstRenderableChars": 117,
+        "method": "framework streaming parser"
+      },
+      "parse": {
+        "runs": 20,
+        "p50Ms": 0.04081249999995862,
+        "p95Ms": 0.060439900000062614,
+        "meanMs": 0.045510400000000575,
+        "takenUnderLoad": false,
+        "machine": {
+          "before": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.423Z"
+          },
+          "after": {
+            "loadavg": [
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
+            ],
+            "cpus": 10,
+            "freeMemBytes": 185106432,
+            "totalMemBytes": 17179869184,
+            "at": "2026-12-14T04:16:32.423Z"
           }
         }
       }
@@ -1041,32 +1510,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.24012449999997898,
-        "p95Ms": 0.3702773999999977,
-        "meanMs": 0.26181245000000786,
+        "p50Ms": 0.20466649999997344,
+        "p95Ms": 0.2789100999999505,
+        "meanMs": 0.2166146499999968,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.355Z"
+            "at": "2026-12-14T04:16:32.431Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.360Z"
+            "at": "2026-12-14T04:16:32.436Z"
           }
         }
       }
@@ -1095,32 +1564,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.18716649999998936,
-        "p95Ms": 0.2439562499999795,
-        "meanMs": 0.1917603999999983,
+        "p50Ms": 0.16743750000000546,
+        "p95Ms": 0.233214600000008,
+        "meanMs": 0.17846874999999046,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.365Z"
+            "at": "2026-12-14T04:16:32.440Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.368Z"
+            "at": "2026-12-14T04:16:32.444Z"
           }
         }
       }
@@ -1149,32 +1618,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.17064550000003464,
-        "p95Ms": 0.1993148999999619,
-        "meanMs": 0.17390199999999253,
+        "p50Ms": 0.15262450000005856,
+        "p95Ms": 0.19790625000006234,
+        "meanMs": 0.16242915000001973,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.374Z"
+            "at": "2026-12-14T04:16:32.449Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.378Z"
+            "at": "2026-12-14T04:16:32.452Z"
           }
         }
       }
@@ -1203,32 +1672,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.19754199999999855,
-        "p95Ms": 0.26377740000005484,
-        "meanMs": 0.21076874999999973,
+        "p50Ms": 0.166561999999999,
+        "p95Ms": 0.23197884999996746,
+        "meanMs": 0.18421654999999645,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.382Z"
+            "at": "2026-12-14T04:16:32.456Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.386Z"
+            "at": "2026-12-14T04:16:32.460Z"
           }
         }
       }
@@ -1257,32 +1726,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.15839600000003884,
-        "p95Ms": 0.2172023999999173,
-        "meanMs": 0.1917043999999919,
+        "p50Ms": 0.15181300000006104,
+        "p95Ms": 0.18572980000003556,
+        "meanMs": 0.15670005000000628,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.390Z"
+            "at": "2026-12-14T04:16:32.463Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.394Z"
+            "at": "2026-12-14T04:16:32.466Z"
           }
         }
       }
@@ -1311,32 +1780,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.17908350000004702,
-        "p95Ms": 0.2174360499999409,
-        "meanMs": 0.1842335000000105,
+        "p50Ms": 0.18029150000000982,
+        "p95Ms": 0.2620923000000062,
+        "meanMs": 0.19123324999998773,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.399Z"
+            "at": "2026-12-14T04:16:32.472Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.403Z"
+            "at": "2026-12-14T04:16:32.476Z"
           }
         }
       }
@@ -1365,32 +1834,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.2228334999999788,
-        "p95Ms": 0.2563291500000276,
-        "meanMs": 0.2272645999999952,
+        "p50Ms": 0.18968799999998964,
+        "p95Ms": 0.2624961500000268,
+        "meanMs": 0.20250205000000393,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.417Z"
+            "at": "2026-12-14T04:16:32.488Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.421Z"
+            "at": "2026-12-14T04:16:32.492Z"
           }
         }
       }
@@ -1419,32 +1888,32 @@
       },
       "parse": {
         "runs": 20,
-        "p50Ms": 0.180791499999998,
-        "p95Ms": 0.19796874999992728,
-        "meanMs": 0.18561239999999657,
+        "p50Ms": 0.1728750000000332,
+        "p95Ms": 0.18340419999998972,
+        "meanMs": 0.17506050000001777,
         "takenUnderLoad": false,
         "machine": {
           "before": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.428Z"
+            "at": "2026-12-14T04:16:32.497Z"
           },
           "after": {
             "loadavg": [
-              3.60546875,
-              3.64501953125,
-              4.03173828125
+              2.3701171875,
+              2.31591796875,
+              2.1767578125
             ],
             "cpus": 10,
-            "freeMemBytes": 64045056,
+            "freeMemBytes": 185106432,
             "totalMemBytes": 17179869184,
-            "at": "2026-12-13T16:04:52.431Z"
+            "at": "2026-12-14T04:16:32.500Z"
           }
         }
       }

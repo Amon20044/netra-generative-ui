@@ -42,11 +42,11 @@ export class SceneDocument {
   private readonly receipts = new Map<string, { payload: string; result: TransactionResult }>();
 
   constructor(initial: unknown, private readonly limit = 50) {
-    this._spec = normalizeScene3D(initial);
+    this._spec = structuredClone(normalizeScene3D(initial));
   }
 
   get rev(): number { return this._rev; }
-  get spec(): Scene3DSpec | null { return this._spec; }
+  get spec(): Scene3DSpec | null { return structuredClone(this._spec); }
   get history(): Array<{ rev: number; label: string }> { return this.past.map((s) => ({ rev: s.rev, label: s.label })); }
   get canUndo(): boolean { return this.past.length > 0; }
   get canRedo(): boolean { return this.future.length > 0; }
@@ -54,22 +54,22 @@ export class SceneDocument {
   apply(patches: unknown, options: TransactionOptions = {}): TransactionResult {
     let payload = "";
     if (options.opId) {
-      try { payload = JSON.stringify(patches); } catch { return { ok: false, status: "failed", rev: this._rev, spec: this._spec, report: [] }; }
+      try { payload = JSON.stringify(patches); } catch { return { ok: false, status: "failed", rev: this._rev, spec: this.spec, report: [] }; }
       const receipt = this.receipts.get(options.opId);
       if (receipt) {
-        if (receipt.payload === payload) return receipt.result;
-        return { ok: false, status: "conflict", rev: this._rev, spec: this._spec, report: [{ index: 0, op: "-", ok: false, message: "opId already belongs to another batch" }] };
+        if (receipt.payload === payload) return structuredClone(receipt.result);
+        return { ok: false, status: "conflict", rev: this._rev, spec: this.spec, report: [{ index: 0, op: "-", ok: false, message: "opId already belongs to another batch" }] };
       }
     }
     if (options.baseRevision !== undefined && options.baseRevision !== this._rev) {
-      return { ok: false, status: "conflict", rev: this._rev, report: [{ index: 0, op: "-", ok: false, message: `the scene is at revision ${this._rev}, not ${options.baseRevision}: re-read it and plan again` }], spec: this._spec };
+      return { ok: false, status: "conflict", rev: this._rev, report: [{ index: 0, op: "-", ok: false, message: `the scene is at revision ${this._rev}, not ${options.baseRevision}: re-read it and plan again` }], spec: this.spec };
     }
     const result = applyScenePatch(this._spec, patches);
     const failed = result.report.some((r) => !r.ok);
-    if (options.atomic && failed) return { ok: false, status: "failed", rev: this._rev, report: result.report, spec: this._spec };
-    if (!result.changed) return { ok: false, status: "noop", rev: this._rev, report: result.report, spec: this._spec };
+    if (options.atomic && failed) return { ok: false, status: "failed", rev: this._rev, report: result.report, spec: this.spec };
+    if (!result.changed) return { ok: false, status: "noop", rev: this._rev, report: result.report, spec: this.spec };
     if (options.validate && !result.spec) return {
-      ok: false, status:"failed", rev:this._rev, spec:this._spec,
+      ok: false, status:"failed", rev:this._rev, spec:this.spec,
       report:[{index:0,op:"validate",ok:false,message:"Cannot validate an empty scene"}],
     };
     if (options.validate && result.spec) {
@@ -77,38 +77,38 @@ export class SceneDocument {
       try { reasons = options.validate(structuredClone(result.spec)); }
       catch (error) { reasons = [error instanceof Error ? error.message : "Validation failed"]; }
       if (reasons.length) return {
-        ok: false, status: "failed", rev: this._rev, spec: this._spec,
+        ok: false, status: "failed", rev: this._rev, spec: this.spec,
         report: reasons.map((message, index) => ({ index, op: "validate", ok: false, message })),
       };
     }
-    this.past.push({ rev: this._rev, spec: this._spec, label: options.label ?? "edit" });
+    this.past.push({ rev: this._rev, spec: this.spec, label: options.label ?? "edit" });
     if (this.past.length > this.limit) this.past.shift();
     this.future = [];
-    this._spec = result.spec;
+    this._spec = structuredClone(result.spec);
     this._rev++;
-    const receipt: TransactionResult = { ok: !failed, status: "committed", rev: this._rev, report: result.report, spec: this._spec };
+    const receipt: TransactionResult = { ok: !failed, status: "committed", rev: this._rev, report: result.report, spec: this.spec };
     if (options.opId) {
       if (this.receipts.size >= 256) this.receipts.delete(this.receipts.keys().next().value!);
-      this.receipts.set(options.opId, { payload, result: receipt });
+      this.receipts.set(options.opId, { payload, result: structuredClone(receipt) });
     }
     return receipt;
   }
 
   undo(): TransactionResult {
     const prev = this.past.pop();
-    if (!prev) return { ok: false, status: "noop", rev: this._rev, report: [], spec: this._spec };
-    this.future.push({ rev: this._rev, spec: this._spec, label: "redo" });
+    if (!prev) return { ok: false, status: "noop", rev: this._rev, report: [], spec: this.spec };
+    this.future.push({ rev: this._rev, spec: this.spec, label: "redo" });
     this._spec = prev.spec;
     this._rev++;
-    return { ok: true, status: "committed", rev: this._rev, report: [{ index: 0, op: "undo", ok: true, message: `undid "${prev.label}"` }], spec: this._spec };
+    return { ok: true, status: "committed", rev: this._rev, report: [{ index: 0, op: "undo", ok: true, message: `undid "${prev.label}"` }], spec: this.spec };
   }
 
   redo(): TransactionResult {
     const next = this.future.pop();
-    if (!next) return { ok: false, status: "noop", rev: this._rev, report: [], spec: this._spec };
-    this.past.push({ rev: this._rev, spec: this._spec, label: "edit" });
+    if (!next) return { ok: false, status: "noop", rev: this._rev, report: [], spec: this.spec };
+    this.past.push({ rev: this._rev, spec: this.spec, label: "edit" });
     this._spec = next.spec;
     this._rev++;
-    return { ok: true, status: "committed", rev: this._rev, report: [{ index: 0, op: "redo", ok: true, message: "redid" }], spec: this._spec };
+    return { ok: true, status: "committed", rev: this._rev, report: [{ index: 0, op: "redo", ok: true, message: "redid" }], spec: this.spec };
   }
 }

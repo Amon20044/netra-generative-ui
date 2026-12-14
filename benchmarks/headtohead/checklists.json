@@ -1,0 +1,13 @@
+{
+  "about": "What each head-to-head prompt asks for, taken from the prompt's own words. Graded from the still picture of the page once it has settled: 1 = there and right, 0.5 = there but wrong, hidden or hard to read, 0 = missing. Things that only appear after a person acts (tapping a cell, typing a password, submitting a quiz) are not graded, because a still picture cannot show them.",
+  "prompts": {
+    "2d-01": ["flight number BA 117", "flight status", "gate", "scheduled departure time", "estimated departure time", "progress bar towards arrival"],
+    "2d-02": ["slider for loan amount", "slider for interest rate", "slider for term", "monthly payment", "chart of the balance by year"],
+    "2d-04": ["a grid with one cell per day", "four weeks of days", "cells marked done and not done", "current streak"],
+    "2d-05": ["four regions", "figures by quarter", "KPI tiles at the top", "bar chart below the tiles"],
+    "2d-07": ["name field", "email field", "password field", "password strength meter"],
+    "2d-09": ["three laptops", "price", "weight", "battery life", "screen size", "in a table", "best value highlighted"],
+    "2d-12": ["laid out as a timeline", "starts in 1961", "ends in 1972", "at least five main events"],
+    "2d-14": ["five questions", "multiple-choice answers", "about the solar system", "a way to finish and see the score"]
+  }
+}

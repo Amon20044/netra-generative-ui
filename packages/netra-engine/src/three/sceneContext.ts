@@ -49,7 +49,7 @@ export function sceneEditingContext(scenes: KnownScene[]): string {
 To CHANGE one, emit <netra-ui title="..." use="scene3d" edit="SCENE_ID">[ ...patches ]</netra-ui>: the existing visual updates where it is (nothing new appears). To make a NEW scene, omit edit.
 Patches (a JSON array, applied in order; each node is addressed by the id shown below):
 - {"op":"add","part":{"id":"spoiler","type":"box","size":[0.9,0.05,0.3],"pos":[-2,1.1,0],"color":"#333"}}   create a node (use span / axis / "@id.anchor" exactly as when building)
-- {"op":"add","asset":"person","at":[1.2,0,0],"params":{"walk":true},"as":"rider"}   reuse a whole catalogue model inside THIS scene (ids get the prefix "rider-"): person, car, house, tree, chair, robot, airplane, bicycle, heart, brain... Prefer this over building a known thing again.
+- {"op":"add","asset":"person","pos":[1.2,0,0],"params":{"walk":true},"as":"rider"}   reuse a whole catalogue model inside THIS scene (ids get the prefix "rider-"): person, car, house, tree, chair, robot, airplane, bicycle, heart, brain... Prefer this over building a known thing again.
 - {"op":"update","id":"wheel","set":{"color":"#111","size":[0.5,0.5,0.35]},"unset":["anim"]}  or "group":"wheels" for every node of a group; "move":[dx,dy,dz]; "scaleBy":1.2
 - Set "pivotLocal" on a part to move its rotation pivot in geometry coordinates. For keyframed rotation about a part's authored axes, set "rotationSpace":"local" on a track targeting its ID.
 - {"op":"delete","id":"roof"}  or "group":"windows" or "ids":[...]: destroys the node(s); ops that used them are cleaned up
@@ -61,6 +61,7 @@ Patches (a JSON array, applied in order; each node is addressed by the id shown 
 - {"op":"edit.add","id":"blade","step":{"op":"bevel","edges":{"between":["top","front"]},"width":0.04,"segments":2}}  polygon-mesh edits on a box/cylinder: steps loopcut{axis,at,count} | bevel{edges,width,segments} | subdivide{levels,crease,sharpness} | extrude{faces,distance,scale} | inset{faces,amount}; edges are addressed by face NAMES (top, bottom, front, back, left, right, side, "bevel:a|b"): {"between":["top","front"]}, {"tag":"top"}, {"angle":40}, {"all":true}; faces by {"tag":"top"} or {"normal":"+y"}. Also "edit.update" (index, set) | "edit.remove" (index or kind)
 - {"op":"op.update","of":"blade","kind":"radial","set":{"count":5}}  | "op.add" (opdef) | "op.remove" (index or of)   ops: radial, ring, array, grid, mirror, union, subtract, intersect, smooth-union
 - {"op":"scene","set":{"title":"...","view":"front","labels":"all","look":"realistic"}}   | {"op":"params","set":{...}} for engine-built assets (pendulum, collision...)
+- {"op":"scene","set":{"space":"world"}}   the children's "pos" and "rot" written so far were scene positions, not offsets from their parents: read them that way once (fixes children that float away from their parents)
 Read the established IDs and the hierarchy before planning. Apply the smallest coherent batch to the same scene. A failed operation rolls the batch back, so resend all required changes after reviewing the failure. Check part placement, clearances, axes, and the relation to nearby parts.
 ${scenes.map((s) => `--- scene id=${s.id} "${s.title}"\n${describeScene(s.spec, 2600)}`).join("\n")}`;
 }

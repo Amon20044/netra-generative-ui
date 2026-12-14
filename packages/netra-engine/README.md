@@ -102,6 +102,50 @@ const { tree, apply } = useUiDeltaStream(initialSpec, catalog);
 
 The package has no runtime dependencies. React, `@openuidev/lang-core`, `zod` and `three` are optional peers. The `netra-mcp` command runs the scene tools as an MCP server.
 
+## 3D scenes that stream
+
+`netra-engine/three` builds a scene from a compact spec, and the parts appear as the model writes them. A checker then looks for floating parts, hidden labels and parts poking through walls, and asks the model to fix what it finds.
+
+<img src="https://raw.githubusercontent.com/Amon20044/netra-generative-ui/main/assets/scene3d-streaming.png" alt="A windmill scene drawn at three points as its parts arrive: first the ground and tower, then the door, windows and cap, then the whole scene with its sails" width="860">
+
+A sample scene, written by hand, drawn at three points as its parts arrive.
+
+## Benchmarks
+
+Measured by the benchmarks in the [repository](https://github.com/Amon20044/netra-generative-ui#benchmarks), with `deepseek-v4.1-flash`. Times and 3D tokens are medians.
+
+**[Leaderboard](https://github.com/Amon20044/netra-generative-ui/blob/main/benchmarks/leaderboard/LEADERBOARD.md)**, 0 to 100, every area weighted the same, built from the runs below:
+
+| | 2D | 3D | Combined |
+|---|---:|---:|---:|
+| Netra (component prompt for 2D, parts format for 3D) | **82.6** | 75.6 | **79.1** |
+| OpenUI Lang | 82.1 | no 3D | not ranked |
+| json-render (shadcn) | 73.0 | no 3D | not ranked |
+| Raw code, no engine (plain HTML, three.js page) | 68.0 | **75.8** | 71.9 |
+| Netra chat pipeline (2D) | 55.2 | 75.6 | 65.4 |
+
+Netra's 2D lead is half a point and came after a streaming fix found on the same prompts. Only 4 of its 8 head-to-head answers passed the strict check, against 6 for OpenUI Lang and 7 for json-render. The three.js page edges Netra on 3D.
+
+**3D, [Netra PartStream](https://github.com/Amon20044/netra-generative-ui/tree/main/benchmarks/partstream)** (20 holdout prompts, against the same model writing a three.js page):
+
+| | three.js page | Netra |
+|---|---:|---:|
+| First part on screen | 21.4 s | **4.2 s** |
+| Whole scene | 21.4 s | **12.3 s** |
+| Prompt tokens | **172** | 25,604 |
+| Checklist score (one non-blind grader) | **83.9%** | 77.6% |
+
+**2D, [OpenUI's official benchmark](https://github.com/Amon20044/netra-generative-ui/tree/main/benchmarks/openui-official)** (7 scenarios):
+
+| | OpenUI Lang | Netra |
+|---|---:|---:|
+| Tokens for OpenUI's own samples, all 7 (tiktoken) | 4,800 | **3,040** |
+| Live: valid answers | 7/7 | 7/7 |
+| Live: output tokens, all 7 | 3,546 | **2,436** |
+| Live: median total time | 7.4 s | **4.3 s** |
+
+The losses are reported too: the three.js pages scored higher on the 3D checklist, Netra sends far more prompt tokens for 3D, and on Netra's own 2D prompts its component answers failed the strict check more often than OpenUI Lang's or json-render's. Method and limits for each are linked above.
+
 ## Safety
 
 Model output is untrusted. Predefined UI is built from data with every value escaped. Custom code and generated documents run in sandboxed iframes without same origin access. Scripts in generated documents are off unless you set `allowScripts`. Keep provider keys on the server, and add sign in and rate limits to your routes. Details: [security](https://netra.arisyn.studio/docs/ui/security).

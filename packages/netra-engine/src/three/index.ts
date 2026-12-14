@@ -15,12 +15,12 @@ export { buildMesh, meshToArrays, sanitizeEdits, selectEdges, selectFaces, boxMe
 export { StreamingSceneParser, StreamingPatchParser, type StreamedScene } from "./streamParts.js";
 export { stackOf, diffParts, stagesOfPart, normalizeLive } from "./liveDiff.js";
 export { measureScene } from "./patch.js";
-export { measureParts, anchorPoint, worldFrames, resolveAttachments, parseRef, parseAxis, mainAxis, halfExtents, localAnchor, qFromTo, ANCHOR_NAMES, type PartMeasure, type AnchorName, type PointRef } from "./anchors.js";
+export { measureParts, anchorPoint, worldFrames, resolveAttachments, parseRef, parseAxis, mainAxis, halfExtents, localAnchor, qFromTo, ANCHOR_NAMES, type Mate, type PartMeasure, type AnchorName, type PointRef } from "./anchors.js";
 export { textViews, type TextViews } from "./views.js";
 
 export { exportSceneAssembly, type SceneAssembly } from "./assembly.js";
 export { wheelset } from "./wheelset.js";
-export { applyRig, fixRotors, normalizeRig, orbitFrame, RIG_VERBS, type RigEntry, type RigVerb } from "./rig.js";
+export { applyRig, normalizeRig, orbitFrame, RIG_VERBS, type RigEntry, type RigVerb } from "./rig.js";
 export { entityPaths } from "./entities.js";
 export { generateShape, type Shape } from "./shapes.js";
 export { expects3D } from "./intent.js";

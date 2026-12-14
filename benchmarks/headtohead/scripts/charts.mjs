@@ -45,7 +45,7 @@ const fmtTick = (v, unit) => (unit.includes("%") ? `${Math.round(v)}%` : Math.ro
 export function buildCharts(latest) {
   const recs = latest.records;
   const byFormat = (f) => recs.filter((r) => r.format === f);
-  const labels = { "netra-flow": "Netra flow HTML", "jsonrender-shadcn": "json-render (shadcn)", "openui-lang": "OpenUI Lang", "html-control": "Plain HTML (control)" };
+  const labels = { "netra-flow": "Netra flow HTML", "netra-ui": "Netra component prompt", "jsonrender-shadcn": "json-render (shadcn)", "openui-lang": "OpenUI Lang", "html-control": "Plain HTML (control)" };
   const formats = Object.keys(labels);
   const charts = {};
 

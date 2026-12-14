@@ -86,7 +86,8 @@ export const event = {
     html,
   }),
 
-  artifactDone: (artifactId: string, html: string): ArtifactStreamEvent => ({
+  artifactDone: (artifactId: string, html: string, source?: {template:string; data:unknown}): ArtifactStreamEvent => ({
+    ...(source ? { source } : {}),
     type: "artifact_done",
     artifactId,
     html,

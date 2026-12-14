@@ -44,7 +44,7 @@ test("exact SDF graphs: a plate with six through holes is one closed solid of ge
 test("every part type has a closed headless solid with the viewer's defaults", () => {
   const parts = [
     { type: "box" }, { type: "sphere" }, { type: "cylinder" }, { type: "cone" }, { type: "torus" }, { type: "capsule" }, { type: "pipe" },
-    { type: "lathe", points: [[0.5, 0], [0.8, 0.5], [0.4, 1]] }, { type: "extrude", points: [[0, 0], [2, 0], [2, 2], [0, 2]], holes: [[[0.5, 0.5], [1.5, 0.5], [1.5, 1.5], [0.5, 1.5]]], bevel: 0.1 },
+    { type: "lathe", points: [[0, 0], [0.5, 0], [0.8, 0.5], [0.4, 1], [0, 1]] }, { type: "lathe", points: [[0.5, 0], [0.8, 0], [0.8, 1], [0.5, 1], [0.5, 0]] }, { type: "extrude", points: [[0, 0], [2, 0], [2, 2], [0, 2]], holes: [[[0.5, 0.5], [1.5, 0.5], [1.5, 1.5], [0.5, 1.5]]], bevel: 0.1 },
     { type: "extrude", svg: "M 10 10 a 5 5 0 1 0 10 0 a 5 5 0 1 0 -10 0 z M0,0 C 5,10 15,10 20,0 Q 10,-8 0,0 z" }, { type: "gear", size: [0.5, 0.12, 24, 0.1] },
     { type: "loft", stations: [[0, 0, 0], [1, 1, 0.8], [2, 1.2, 1, 0, 1], [3, 0.2, 0.2]] }, { type: "tube", points: [[0, 0, 0], [1, 1, 0], [2, 0, 1]] },
     { type: "tube", points: [[1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]], closed: true }, { type: "spring" }, { type: "screw" }, { type: "arrow", dir: [1, 2, 0] },
@@ -142,4 +142,12 @@ test("export: GLB, 3MF, STL, OBJ, PLY, STEP and SVG are well-formed files", () =
   assert.match(new TextDecoder().decode(files.ply.data.subarray(0, 200)), /element vertex \d+/);
   assert.match(files.svg.data, /<svg[\s\S]*FRONT[\s\S]*TOP[\s\S]*RIGHT[\s\S]*<\/svg>/);
   assert.match(files["stl-ascii"].data, /^solid a\n {2}facet normal/);
+});
+
+test("a lathe is revolved exactly as the viewer draws it: an open profile stays an open wall, never filled to the axis", () => {
+  const open = partSolid({ type: "lathe", points: [[0.5, 0], [0.8, 0.5], [0.4, 1]] }, {});
+  assert.equal(open.sheet, true, "a profile that does not return to the axis is an open surface (a band, a duct, a hood)");
+  assert.ok(open.p.every((_, k) => k % 3 === 1 || Math.hypot(open.p[k - (k % 3)], open.p[k - (k % 3) + 2]) > 0.39), "no vertex on the axis: nothing was filled in");
+  assert.ok(!partSolid({ type: "lathe", points: [[0, 0], [0.5, 0], [0.4, 1], [0, 1]] }, {}).sheet, "axis to axis is a solid");
+  assert.ok(!partSolid({ type: "lathe", points: [[0.5, 0], [0.8, 0], [0.8, 1], [0.5, 1], [0.5, 0]] }, {}).sheet, "a closed loop is a closed ring");
 });

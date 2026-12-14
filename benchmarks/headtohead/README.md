@@ -1,6 +1,6 @@
 # Generative-UI head-to-head (headtohead)
 
-**Latest run: [runs/2026-12-13-flash](runs/2026-12-13-flash/README.md)**, DeepSeek V4.1 Flash, 32 calls. The `results/` and `charts/` folders below hold the first run from 2026-11-22 on three models.
+**Latest run: [runs/2026-12-13-flash](runs/2026-12-13-flash/README.md)**, DeepSeek V4.1 Flash, five formats, 40 calls. It feeds the 2D board of the [leaderboard](../leaderboard/LEADERBOARD.md). The `results/` and `charts/` folders below hold the first run from 2026-11-22 on three models.
 
 Raw model outputs and screenshots are kept out of this repository. The prompts, scripts, per-record metrics and summaries are all here, so every number can be traced and the run repeated.
 
@@ -14,7 +14,8 @@ modified; the repo's `packages/netra-engine/dist` was read only.
 
 | Format | Source | Generation test | Offline | Render (Chrome, 360 px) |
 |---|---|---|---|---|
-| Netra flow HTML | `buildFlowPrompt` + `planByRules` (app's arguments), `StreamingFlowParser`, `parseFlow`, `buildSrcDoc` | yes | yes | HTML `<netra-ui>` blocks only (see caveats) |
+| Netra flow HTML (chat pipeline, `netra-flow`) | `buildFlowPrompt` + `planByRules` (app's arguments), `StreamingFlowParser`, `parseFlow`, `buildSrcDoc` | yes | yes | HTML `<netra-ui>` blocks only (see caveats) |
+| Netra component prompt (`netra-ui`, added 2026-12-14) | `buildUiOnlyPrompt`: the component catalogue with no chat rules, the counterpart of the other frameworks' prompts. Read with `ProgressiveUi` while streaming and `parseBlockJson` at commit, checked with `checkUiTuples` | yes | yes | `renderUi`, like the chat pipeline's JSON blocks |
 | json-render (Vercel) | `@json-render/core` `catalog.prompt()` with the official `@json-render/shadcn` catalog | yes | yes | React `Renderer` + shadcn components |
 | OpenUI Lang (Thesys) | `openuiLibrary.prompt(openuiPromptOptions)` from `@openuidev/react-ui/genui-lib` | yes | yes | React `Renderer` + default library |
 | Plain HTML (control) | one neutral sentence written here (`scripts/build-prompts.mjs`); no framework | yes | n/a | the fenced HTML from the output |
@@ -93,7 +94,7 @@ One warning remains: `@a2ui/react@0.15.0` depends on `@a2ui/markdown-it` which p
 
 ## Headline (from results/summary.md)
 
-See `results/summary.md` for every table. Validity is each framework's own validator: Netra 24/24, json-render 23/24, OpenUI Lang 22/24. Netra rendered 16/24 in Chrome because its 8 JSON-only outputs need the app renderer. json-render and OpenUI rendered 24/24, with OpenUI overflowing 360 px in 2 records and json-render none. Figures are medians with min-max over 8 prompts. Timings were taken under load. Provider list cost per call, median (min-max): Netra 0.00200 USD (0.00049-0.00450), json-render 0.00181 (0.00066-0.00489), OpenUI 0.00178 (0.00043-0.00556), control 0.00191 (0.00097-0.00359).
+See `results/summary.md` for every table. This first run used an older rule for Netra validity: a block counted as valid when it could be read, with no schema check. The latest run checks component tuples against the engine's signatures and leaves HTML and layout blocks unchecked, so these Netra figures are not comparable with it. Validity is each framework's own validator: Netra 24/24, json-render 23/24, OpenUI Lang 22/24. Netra rendered 16/24 in Chrome because its 8 JSON-only outputs need the app renderer. json-render and OpenUI rendered 24/24, with OpenUI overflowing 360 px in 2 records and json-render none. Figures are medians with min-max over 8 prompts. Timings were taken under load. Provider list cost per call, median (min-max): Netra 0.00200 USD (0.00049-0.00450), json-render 0.00181 (0.00066-0.00489), OpenUI 0.00178 (0.00043-0.00556), control 0.00191 (0.00097-0.00359).
 
 ## How to reproduce
 
@@ -110,6 +111,8 @@ node scripts/aggregate.mjs                                        # -> results/l
 node scripts/charts.mjs                                           # -> charts/*.svg
 node --test tests/headtohead.test.mjs                             # parser and aggregation tests (no key needed)
 ```
+
+A tagged run lives in its own folder: set `H2H_RUN=<tag>` on every step (and `H2H_MODELS` to limit the models). `build-prompts.mjs --extend` adds the prompts of a new format to an existing run and leaves the others as they were. Raw outputs are kept out of this repository, so to rerun the offline steps on a copy kept elsewhere set `H2H_RAW=/path/to/raw`.
 
 Scripts that import competitor packages (`build-prompts`, `evaluate`, `render`, `bundle-size`, `build-render-bundles`)
 are run with the key unset. The live runner imports no competitor package and reads the built prompts from disk.

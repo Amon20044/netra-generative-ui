@@ -40,7 +40,7 @@ export const UI_COMPONENTS: UiComponentDoc[] = [
 
   { name: "Badge", group: "display", props: '{text, tone?, variant?:"soft|outline|solid", icon?}', use: "A short status or tag.", aliases: ["Tag", "Chip", "Pill", "Status"] },
   { name: "Alert", group: "display", props: '{title?, text, tone?:"info|good|warn|bad", icon?}', use: "A callout, tip or warning.", aliases: ["Callout", "Banner", "Notice", "Note", "Tip", "Warning"] },
-  { name: "Stat", group: "display", props: '{label, value, delta?:0.12|"+12%", hint?, icon?, trend?:[numbers], edgeFade?}', use: "A key number with change and sparkline.", aliases: ["Metric", "KPI", "Number", "StatCard", "Kpi"] },
+  { name: "Stat", group: "display", props: '{label, value, delta?:0.12|"+12%", direction?:"up|down", invert?, hint?, icon?, trend?:[numbers], edgeFade?}', use: "A key number with change and sparkline.", aliases: ["Metric", "KPI", "Number", "StatCard", "Kpi"] },
   { name: "Progress", group: "display", props: '{label?, value:0-100, tone?, hint?}', use: "A progress or share bar.", aliases: ["ProgressBar", "Meter", "Bar"] },
   { name: "Avatar", group: "display", props: '{name, src?, size?:"sm|md|lg", hint?}', use: "A person or entity with initials.", aliases: ["User", "Person", "Profile"] },
   { name: "Icon", group: "display", props: '{name, tone?, size?:16-48}', use: "A Lucide icon (any name).", aliases: ["Glyph"] },
@@ -51,7 +51,7 @@ export const UI_COMPONENTS: UiComponentDoc[] = [
   { name: "Steps", group: "display", props: '{items:[{title, text?, status?:"done|current|todo"}]}', use: "Ordered steps with progress.", aliases: ["Stepper", "Procedure", "HowTo", "Wizard"] },
   { name: "Empty", group: "display", props: '{title, text?, icon?}', use: "An empty or placeholder state.", aliases: ["EmptyState", "Placeholder"] },
 
-  { name: "Table", group: "data", props: '{columns:["Name",{key,label,align?,format?:"text|number|currency|percent|date|badge"}], rows:[[...]|{...}], caption?, sortable?:true, search?:true, pageSize?:10, currency?:"USD"}', use: "Tabular data: sortable headers, search, pages, aligned numbers, status badges.", aliases: ["DataTable", "Sheet", "Spreadsheet", "Tabular"] },
+  { name: "Table", group: "data", props: '{columns:["Name",{key,label,align?,format?:"text|number|currency|percent|date|badge",tones?:{"Paid":"good","Late":"bad"},signed?:true}], rows:[[...]|{...}], caption?, sortable?:true, search?:true, pageSize?:10, currency?:"USD"}', use: "Tabular data: sortable headers, search, pages, aligned numbers, status badges.", aliases: ["DataTable", "Sheet", "Spreadsheet", "Tabular"] },
   { name: "Chart", group: "data", props: '{kind:"bar|line|area|pie|donut|scatter|hbar|stacked", labels?:[...], series?:[{name, values:[...]}], data?:[{label,value}|{x,y}], title?, unit?, prefix?, caption?, height?}', use: "Charts drawn as crisp SVG with axes, legend and hover values.", aliases: ["Graph", "Plot", "BarChart", "LineChart", "PieChart", "AreaChart", "DonutChart", "Visualization"] },
 
   { name: "Button", group: "interactive", props: '{label, ask?, href?, variant?:"primary|secondary|tertiary|outline|ghost|soft|danger", icon?}', use: "`ask` sends a follow-up question; `href` opens a link.", aliases: ["Btn", "Link", "Action", "CTA"] },

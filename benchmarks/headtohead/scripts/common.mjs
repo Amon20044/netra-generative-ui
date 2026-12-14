@@ -11,7 +11,8 @@ export const SANDBOX = join(ROOT, "sandbox");
 // H2H_RUN=<tag> writes a separate run under runs/<tag>/ (its own results, raw outputs, ledger and cap), leaving earlier runs intact.
 export const RUN_TAG = process.env.H2H_RUN ? process.env.H2H_RUN.replace(/[^a-zA-Z0-9._-]+/g, "_") : "";
 export const RESULTS = RUN_TAG ? join(ROOT, "runs", RUN_TAG, "results") : join(ROOT, "results");
-export const RAW = RUN_TAG ? join(ROOT, "runs", RUN_TAG, "raw") : join(ROOT, "raw");
+// Raw outputs are kept out of the public repository. H2H_RAW points the offline steps at a folder of them kept elsewhere.
+export const RAW = process.env.H2H_RAW || (RUN_TAG ? join(ROOT, "runs", RUN_TAG, "raw") : join(ROOT, "raw"));
 export const PROMPTS_DIR = process.env.H2H_RUN ? join(ROOT, "runs", process.env.H2H_RUN.replace(/[^a-zA-Z0-9._-]+/g, "_"), "prompts") : join(ROOT, "prompts");
 export const LEDGER = join(RESULTS, "ledger.jsonl");
 export const ENDPOINT = "https://opencode.ai/zen/go/v1/chat/completions";
@@ -29,7 +30,9 @@ export const MODELS = process.env.H2H_MODELS ? process.env.H2H_MODELS.split(",")
 export const PROMPT_IDS = ["2d-01", "2d-02", "2d-04", "2d-05", "2d-07", "2d-09", "2d-12", "2d-14"];
 
 // The formats that go live. Hashbrown, Tambo, A2UI, CopilotKit, AG-UI, MCP apps and mcp-ui have no generation test here (see README).
-export const LIVE_FORMATS = ["netra-flow", "jsonrender-shadcn", "openui-lang", "html-control"];
+// netra-ui is Netra's component-only prompt (buildUiOnlyPrompt): one UI block and no prose, the counterpart of the other
+// formats' library prompts. netra-flow is the chat pipeline, which also writes prose and follow-up chips.
+export const LIVE_FORMATS = ["netra-flow", "netra-ui", "jsonrender-shadcn", "openui-lang", "html-control"];
 
 export function loadPrompts() {
   const all = JSON.parse(readFileSync(join(REPO, "benchmarks/prompts/2d.json"), "utf8")).prompts;

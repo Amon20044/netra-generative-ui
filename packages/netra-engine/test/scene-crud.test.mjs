@@ -48,9 +48,11 @@ test("sdf kernel: rotation matches the renderer's Euler order, hostile graphs ar
   const wide = { op: "union", of: Array.from({ length: 24 }, () => ({ op: "union", of: Array.from({ length: 24 }, () => ({ prim: "sphere", r: 0.1 })) })) };
   const count = (n) => 1 + (n.of ? [].concat(n.of).reduce((a, c) => a + count(c), 0) : 0);
   assert.ok(count(sanitizeSdf(wide)) <= 96, "node count is capped (the graph is truncated, never unbounded)");
-  const clean = sanitizeSdf({ prim: "sphere", r: 9e9, evil: "<script>", n: [1, 2, 3] });
-  assert.deepEqual(Object.keys(clean).sort(), ["n", "prim", "r"]);
+  const notes = [];
+  const clean = sanitizeSdf({ prim: "sphere", r: 9e9, evil: "<script>", n: [1, 2, 3] }, undefined, 0, notes);
+  assert.deepEqual(Object.keys(clean).sort(), ["prim", "r"], "a primitive keeps only the fields it reads");
   assert.ok(clean.r <= 1000);
+  assert.ok(notes.some((x) => /"evil" is not one of its fields/.test(x)) && notes.some((x) => /"n" is not one of its fields/.test(x)) && notes.some((x) => /out of range/.test(x)), notes.join("\n"));
   assert.equal(meshSdf(() => 5, { res: 20 }).indices.length, 0, "an empty field meshes to nothing, never throws");
 });
 
@@ -322,14 +324,15 @@ test("hierarchy: children are positioned in their parent's frame, composed deter
   assert.ok(s.graph.parts.find((p) => p.id === "tip").pos[1] === 0.55, "the graph keeps the LOCAL placement");
 });
 
-test("hierarchy: mirror reflects a subtree, bad parents are repaired, delete takes the subtree with it", () => {
+test("hierarchy: mirror reflects a subtree, a part whose parent never resolves is reported and not drawn, delete takes the subtree with it", async () => {
   const m = normalizeScene3D({ parts: [{ id: "body", type: "box", size: [1, 1, 1] }, { id: "wing", parent: "body", type: "box", size: [1, 0.05, 0.4], pos: [0.9, 0, 0] }, { id: "flap", parent: "wing", type: "box", size: [0.3, 0.04, 0.2], pos: [0.2, 0, 0] }], ops: [{ op: "mirror", of: "wing", axis: "x" }] });
   assert.equal(m.parts.length, 5);
   const flaps = m.parts.filter((p) => p.id.startsWith("flap")).map((p) => p.pos[0]).sort((a, b) => a - b);
   close(flaps[0], -1.1, 1e-3, "mirrored flap"); close(flaps[1], 1.1, 1e-3, "original flap");
-  const bad = normalizeScene3D({ parts: [{ id: "a", parent: "ghost", type: "box" }, { id: "b", parent: "c", type: "box" }, { id: "c", parent: "b", type: "box" }, { id: "d", parent: "d", type: "box" }] });
-  assert.ok(bad.parts.every((p) => (p.level ?? 0) <= 8), "cycles and ghost parents never loop or throw");
-  assert.equal(bad.parts.find((p) => p.id === "a").parent, undefined);
+  const { normalizeScene3DReport } = await import("../dist/index.js");
+  const bad = normalizeScene3DReport({ parts: [{ id: "a", parent: "ghost", type: "box" }, { id: "b", parent: "c", type: "box" }, { id: "c", parent: "b", type: "box" }, { id: "d", parent: "d", type: "box" }, { id: "e", type: "box" }, { id: "f", parent: "a", type: "box" }] });
+  assert.deepEqual(bad.spec.parts.map((p) => p.id), ["e"], "cycles and ghost parents never loop, throw, or land at a guessed place");
+  assert.deepEqual([...new Set(bad.repairs.filter((r) => r.kind === "lost").map((r) => r.id))].sort(), ["a", "b", "c", "d", "f"], "each one is reported");
   const del = applyScenePatch(m, [{ op: "delete", id: "wing" }]);
   assert.deepEqual(del.spec.parts.map((p) => p.id), ["body"], "wing, its flap and the mirror op that copied them are all gone");
   const sub = applyScenePatch(normalizeScene3D({ parts: [{ id: "hub", type: "sphere" }, { id: "arm", parent: "hub", type: "box", pos: [1, 0, 0] }, { id: "tip", parent: "arm", type: "cone", pos: [0, 1, 0] }] }), [{ op: "delete", id: "arm" }]);

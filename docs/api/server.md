@@ -49,7 +49,9 @@ Handles a request to review a finished visual or 3D scene. Options include `gene
 
 ## Helpers
 
-- `createModelAdapter(generate)` builds the model functions.
+- `createModelAdapter(generate)` builds the model functions. `generate` may return text, a text stream, or an OpenAI, Anthropic, Gemini or Vercel AI SDK stream or response as it is.
+- `textOfModelEvent(event)` and `textOfModelResponse(response)` read the answer text from one provider event or one completed response.
+- `buildScene3dRule()` returns the 3D scene guide models are given, generated from the installed engine.
 - `createSseResponse(producer, init)` streams your own events.
 - `buildFlowPrompt` and `buildHtmlArtifactPrompt` return the system prompts, if you call the model yourself.
 - `parseFlow` and `StreamingFlowParser` read the [answer format](/docs/answers).

@@ -16,7 +16,7 @@ const generateTextStream: GenerateTextStream = async function* ({
 };
 ```
 
-`createModelAdapter` from `netra-engine/server` builds a `{ generateTextStream, generateText }` pair from one function. Your function may return the finished text or a stream of text.
+`createModelAdapter` from `netra-engine/server` builds a `{ generateTextStream, generateText }` pair from one function. Your function may return text, a stream of text, or your provider's own stream or response, unchanged.
 
 ```ts
 import { createModelAdapter } from "netra-engine/server";
@@ -25,6 +25,31 @@ const model = createModelAdapter(({ system, messages, abortSignal }) =>
   callYourProvider({ system, messages, signal: abortSignal }),
 );
 ```
+
+These are read without any mapping on your side:
+
+| Provider | Pass |
+|---|---|
+| OpenAI Chat Completions | the `stream: true` result, or the completed response |
+| OpenAI Responses | the streamed events, or the completed response |
+| Anthropic Messages | the `stream: true` result or `messages.stream(...)`, or the completed message |
+| Gemini (`@google/genai`) | `generateContentStream(...)`, or the completed response |
+| Vercel AI SDK | `streamText(...).textStream` or `.fullStream`, or the `generateText(...)` result |
+
+Only answer text is kept. Reasoning, thinking, tool calls, usage and lifecycle events are skipped, and an error event stops the answer with the provider's message. An object that matches none of these throws a `TypeError` naming its keys, so a wrong adapter shows up at once instead of as an empty answer. `textOfModelEvent` and `textOfModelResponse` are exported if you want the same reading elsewhere.
+
+```ts
+import OpenAI from "openai";
+const client = new OpenAI();
+const model = createModelAdapter(({ system, messages, temperature, abortSignal }) =>
+  client.chat.completions.create(
+    { model: "your-model", stream: true, temperature, messages: [{ role: "system", content: system }, ...messages] },
+    { signal: abortSignal },
+  ),
+);
+```
+
+Messages arrive as `{ role, content }`, where `content` is text or a list of parts. Text parts match OpenAI's shape. If you send images, map image parts to your provider's format.
 
 Keep keys on the server. Never send them to the browser or put them in the prompt.
 

@@ -106,12 +106,13 @@ test("an extra closing bracket after a UI block body is dropped, never shown as 
   assert.deepEqual(segs.map((s) => [s.type, s.content]), [["ui", '["Text","hi"]'], ["text", " after"]]);
 });
 
-test("an extra Submit button beside the real submit is dropped, Cancel stays", () => {
-  const html = renderUi(normUi(["Form", [["message", "Message", "textarea"]], { label: "Send message", ask: "Send {message}" }, null, null, null, [["Submit", null, "primary"], ["Cancel", null, "outline"]]]));
+test("an extra button that repeats the submit button exactly is not drawn twice; any other button is drawn as written", () => {
+  const html = renderUi(normUi(["Form", [["message", "Message", "textarea"]], { label: "Send message", ask: "Send {message}" }, null, null, null, [["Send message", null, "primary"], ["Cancel", null, "outline"]]]));
   assert.equal((html.match(/<button/g) || []).length, 2);
   assert.match(html, />Cancel</);
-  assert.doesNotMatch(html, /<span>Submit<\/span>/);
   assert.match(html, /<textarea/);
+  const other = renderUi(normUi(["Form", [["message", "Message", "textarea"]], { label: "Send message", ask: "Send {message}" }, null, null, null, [["Submit", null, "primary"], ["Cancel", null, "outline"]]]));
+  assert.equal((other.match(/<button/g) || []).length, 3, "a differently labelled button is the author's, whatever its word");
 });
 
 test("trailing null padding before children is a skipped slot, a real extra value still fails", () => {
@@ -128,4 +129,32 @@ test("a Heading level written as a string is the level, never the eyebrow, and a
   const c = renderUi(normUi(["Chart", "line", ["Jan", "Feb"], [["MRR", [352, 412]]], "MRR", "$"]));
   assert.match(c, />\$400</);
   assert.doesNotMatch(c, /400 \$/);
+});
+
+test("array entries described in the signature are checked and expanded from that description, with no per-component code", () => {
+  const tabs = ["Tabs", [["Monthly", ["Stat", "Cost", "$12"]], ["Yearly", ["North", "x"], ["Stat", "Cost", "$120", { bogus: 1 }]]]];
+  const { issues } = checkUiTuples(tabs, UI_SIGNATURE_SET);
+  assert.deepEqual(issues.map((i) => [i.cls, i.path]), [
+    ["hallucinated-component", "Tabs.tabs[1].children[0]:"],
+    ["signature-mismatch", "Tabs.tabs[1].children[1]:Stat.bogus"],
+  ]);
+  // a component list written as one argument is flattened, as the renderer reads it
+  assert.deepEqual(checkUiTuples(["Tabs", [["A", [["Stat", "x", 1], ["Stat", "y", 2]]]]], UI_SIGNATURE_SET).issues, []);
+  // a missing label is a missing required field of the entry
+  assert.deepEqual(checkUiTuples(["Tabs", [[null, ["Stat", "x", 1]]]], UI_SIGNATURE_SET).issues.map((i) => i.cls), ["required-field"]);
+  const t = JSON.stringify(normUi(tabs));
+  assert.match(t, /"label":"Monthly"/);
+  assert.match(t, /"label":"Yearly"/);
+});
+
+test("a choice starts empty unless a live formula on the form reads it", () => {
+  const checked = (html) => (html.match(/ checked/g) ?? []).length;
+  // a quiz: nothing is chosen for the person
+  assert.equal(checked(renderUi(normUi(["Form", [["q1", "Closest planet?", "radio", ["Mercury", "Venus"]], ["q2", "Red planet?", "radio", ["Mars", "Jupiter"]]], { label: "Check", ask: "grade {q1} {q2}" }]))), 0);
+  // a calculator: the formula reads `term`, so the first term is chosen and the result shown matches it
+  assert.equal(checked(renderUi(normUi(["Form", [["term", "Term", "radio", ["15", "30"]], ["loan", "Loan", "number", null, 200000]], null, null, [["Monthly", "loan/term/12", "currency"]]]))), 1);
+  // a calculator whose formula does not read the choice leaves it empty
+  assert.equal(checked(renderUi(normUi(["Form", [["colour", "Colour", "radio", ["Red", "Blue"]], ["loan", "Loan", "number", null, 200000]], null, null, [["Twice", "loan*2", "currency"]]]))), 0);
+  // a value the model gave is kept either way
+  assert.equal(checked(renderUi(normUi(["Form", [["q1", "Pick", "radio", ["A", "B"], "B"]], { label: "Go", ask: "x" }]))), 1);
 });

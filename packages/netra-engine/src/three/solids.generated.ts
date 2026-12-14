@@ -416,12 +416,14 @@ export function partSolid(ps, o = {}) {
       return sheet(M(p, i));
     }
     case "lathe": {
+      // The profile exactly as the viewer revolves it (THREE.LatheGeometry): from the axis back to the axis it is a solid, a closed loop is
+      // a closed ring, and any other profile is an open wall (a duct, a cup, a hood), never filled in.
       const pts = (ps.points || [[0, 0], [1, 0], [1, 1], [0, 1]]).slice(0, 40).map((q) => [clamp(num(q[0], 0), 0, 60), clamp(num(q[1], 0), -60, 60)]);
       if (pts.length < 2) return null;
-      const prof = pts.slice();
-      if (prof[0][0] > 1e-9) prof.unshift([0, prof[0][1]]);
-      if (prof[prof.length - 1][0] > 1e-9) prof.push([0, prof[prof.length - 1][1]]);
-      return weld(revolve(prof, segOf(o, 56, 1)), 1e-10);
+      const first = pts[0], last = pts[pts.length - 1], seg = segOf(o, 56, 1);
+      if (pts.length > 3 && Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-9) return weld(revolve(pts.slice(0, -1), seg, true), 1e-10);
+      if (first[0] <= 1e-9 && last[0] <= 1e-9) return weld(revolve(pts, seg), 1e-10);
+      return sheet(weld(revolve(pts, seg), 1e-10));
     }
     case "extrude": {
       const depth = clamp(ps.depth === undefined ? 0.5 : num(ps.depth, 0.5), 0.01, 40);

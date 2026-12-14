@@ -25,6 +25,12 @@ export interface ArgSpec {
   allowed?: readonly string[];
   /** Printed after the name in the prompt instead of the type, e.g. `[[label,value]]`. */
   hint?: string;
+  /**
+   * For `array`: each entry is a tuple with these fields in order (or an object with them by name). A last `nodes` field takes every
+   * remaining position, so `[label, ...components]` is `[r("label", "string"), a("children", "nodes")]`. The checker validates the
+   * entries and their components, and the normaliser turns tuple entries into objects, from this one description.
+   */
+  item?: readonly ArgSpec[];
 }
 
 export interface Signature {
@@ -158,8 +164,23 @@ export function checkUiTuples(value: unknown, set: SignatureSet): CheckedTree {
     return out;
   };
 
+  const entries = (val: unknown[], shape: readonly ArgSpec[], path: string): unknown[] => val.map((it, k) => {
+    const at = `${path}[${k}]`;
+    const fields = itemFields(it, shape);
+    if (!fields) { push("signature-mismatch", at, `expected an entry, got ${kindOf(it)}`); return it; }
+    if (fields.extra) push("signature-mismatch", at, `${fields.extra} values more than the ${shape.length} it takes`);
+    const out: Obj = {};
+    for (const spec of shape) {
+      const v = fields.values[spec.name];
+      if (v === undefined || v === null || (spec.type === "nodes" && Array.isArray(v) && !v.length)) { if (spec.req) push("required-field", `${at}.${spec.name}`, "missing"); continue; }
+      out[spec.name] = arg(v, spec, `${at}.${spec.name}`);
+    }
+    return out;
+  });
+
   const arg = (val: unknown, spec: ArgSpec, path: string): unknown => {
     const t = spec.type ?? "any";
+    if (t === "array" && spec.item && Array.isArray(val)) return entries(val, spec.item, path);
     if (t === "node") return node(val, `${path}:`, spec.allowed);
     if (t === "nodes") {
       if (!fits(val, "nodes")) { push("signature-mismatch", path, `expected a list of components, got ${kindOf(val)}`); return undefined; }
@@ -184,6 +205,21 @@ export function checkUiTuples(value: unknown, set: SignatureSet): CheckedTree {
   }
   const root = node(value, "");
   return { root, issues, count };
+}
+
+/**
+ * An array entry's fields by name, from a tuple (by position, a last `nodes` field taking the rest, with lists of components
+ * flattened) or from an object (by name). `extra` counts tuple values past the shape. Null for anything else.
+ */
+function itemFields(it: unknown, shape: readonly ArgSpec[]): { values: Obj; extra: number } | null {
+  if (isObj(it)) return { values: it, extra: 0 };
+  if (!Array.isArray(it)) return null;
+  const restAt = shape[shape.length - 1]?.type === "nodes" ? shape.length - 1 : -1;
+  const values: Obj = {};
+  shape.forEach((spec, j) => {
+    values[spec.name] = j === restAt ? it.slice(j).flatMap((c) => (Array.isArray(c) && !isTupleLike(c) ? c : [c])) : it[j];
+  });
+  return { values, extra: restAt < 0 ? Math.max(0, it.length - shape.length) : 0 };
 }
 
 /** Extract and check in one step. A missing or broken JSON value is a `malformed-syntax` issue. */
@@ -236,7 +272,7 @@ export function tupleToNode(v: unknown, set: SignatureSet, resolve: (name: strin
   }
   if (named) Object.assign(out, named);
   if (kids.length) out.children = kids;
-  return expandItems(out);
+  return expandItems(out, set);
 }
 
 /** An item tuple to an object by position; component tuples after its fields are the item's own children (a Button inside a step). */
@@ -254,8 +290,13 @@ const pair = (it: unknown, keys: string[]): unknown => {
   return out;
 };
 /** Item lists written as tuples too: `[["Region","EU"]]` key-values, `[["Revenue",[1,2,3]]]` chart series, and so on. */
-export function expandItems(o: Obj): Obj {
+export function expandItems(o: Obj, set: SignatureSet = UI_SIGNATURE_SET): Obj {
   const map = (key: string, keys: string[]) => { if (Array.isArray(o[key])) o[key] = (o[key] as unknown[]).map((it) => pair(it, keys)); };
+  // Arguments whose signature describes its entries (see ArgSpec.item): tuple entries become objects, component lists flattened.
+  for (const spec of set.get(o.type as string)?.args ?? []) {
+    const shape = spec.item;
+    if (shape && Array.isArray(o[spec.name])) o[spec.name] = (o[spec.name] as unknown[]).map((it) => (isTupleLike(it) ? itemFields(it, shape)!.values : it));
+  }
   const extra = EXTRA_ITEM_KEYS[o.type as string];
   if (extra) map(extra[0], extra[1]);
   switch (o.type) {
@@ -267,7 +308,6 @@ export function expandItems(o: Obj): Obj {
     case "Lab": map("controls", ["name", "label", "kind", "options", "value", "unit"]); map("readouts", ["key", "label", "unit", "tone"]); break;
     case "RadioGroup": map("options", ["label", "hint"]); break;
     case "Flowchart": map("nodes", ["id", "title", "text"]); break;
-    case "Tabs": if (Array.isArray(o.tabs)) o.tabs = o.tabs.map((t) => (isTupleLike(t) ? { label: t[0], children: t.slice(1).flatMap((c) => (Array.isArray(c) && !isTupleLike(c) ? c : [c])) } : t)); break;
     case "Chart": if (Array.isArray(o.series)) o.series = o.series.map((it) => (Array.isArray(it) && typeof it[0] === "string" && Array.isArray(it[1]) ? { name: it[0], values: it[1] } : it)); break;
   }
   return o;
@@ -353,7 +393,7 @@ export const UI_SIGNATURES: Signature[] = [
   { name: "Chart", args: [r("kind", "string", { enum: ["bar", "line", "area", "pie", "donut", "scatter", "hbar", "stacked"] }), a("labels", "array"), a("series", "array", { hint: "[[name,[numbers]]]" }), a("title", "string"), a("unit", "string"), a("prefix", "string"), a("xLabel", "string"), a("yLabel", "string")] },
   { name: "Button", args: [r("label", "string"), a("ask", "string"), a("variant", "string", { enum: ["primary", "secondary", "outline", "ghost", "tertiary", "soft", "danger"] }), a("href", "string"), a("icon", "string")] },
   { name: "Accordion", args: [r("items", "array", { hint: "[[title,text]]" }), a("multiple", "boolean")] },
-  { name: "Tabs", args: [r("tabs", "array", { hint: "[[label,...components]]" })] },
+  { name: "Tabs", args: [r("tabs", "array", { hint: "[[label,...components]]", item: [r("label", "string"), a("children", "nodes")] })] },
   { name: "Form", args: [r("fields", "array", { hint: "[[name,label,kind?:text|textarea|email|number|select|radio|slider|switch|checkbox|date,options?|[min,max,step?],value?,format?]]" }), a("submit", "object", { hint: '{label,ask:"text {name}"}' }), a("title", "string"), a("results", "array", { hint: "[[label,expr over field names,format?:currency|percent]] e.g. pmt(rate/100/12,years*12,loan)" }), a("chart", "object", { hint: "{expr,x,from,to}" }), a("buttons", "array", { hint: "[[label,ask?,variant?]] besides submit" })] },
   { name: "Flowchart", args: [r("nodes", "array", { hint: "[[id,title,text?]|{id,title,text?,eyebrow?,icon?,tone?,chips?,size?}]" }), r("edges", "array", { hint: '["a>b","a~>b:label"]' }), a("title", "string"), a("dir", "string", { enum: ["down"] }), a("look", "string", { enum: ["clean", "sketch"] })] },
   { name: "Lab", children: true, args: [r("title", "string"), r("code", "string", { hint: '"function draw(ctx,w,h,t,dt,v,s,lab){...; return {key:value}}"' }), a("controls", "array", { hint: "[[name,label,slider|switch|choice|select|number|color|button,[min,max,step]|options?,value?,unit?]]" }), a("readouts", "array", { hint: "[[key,label,unit?,tone?]]" }), a("eyebrow", "string"), a("caption", "string"), a("animate", "boolean")] },

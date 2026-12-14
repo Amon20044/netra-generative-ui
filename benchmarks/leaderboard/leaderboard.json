@@ -1,0 +1,1268 @@
+{
+ "method": "benchmarks/leaderboard/README.md",
+ "runs": [
+  {
+   "reader": "headtohead",
+   "label": "head-to-head, 8 app prompts",
+   "boards": [
+    "2d"
+   ],
+   "model": "deepseek-v4.1-flash",
+   "prompts": 8,
+   "date": "2026-12-13 to 2026-12-14"
+  },
+  {
+   "reader": "openui-live",
+   "label": "OpenUI's 7 prompts, live",
+   "boards": [
+    "2d"
+   ],
+   "model": "deepseek-v4.1-flash",
+   "prompts": 7,
+   "date": "2026-12-14"
+  },
+  {
+   "reader": "openui-offline",
+   "label": "OpenUI's 7 samples, offline",
+   "boards": [
+    "2d"
+   ],
+   "model": "none: OpenUI's committed samples",
+   "prompts": 7,
+   "date": "2026-12-13"
+  },
+  {
+   "reader": "partstream",
+   "label": "PartStream holdout3, 20 objects",
+   "boards": [
+    "3d"
+   ],
+   "model": "deepseek-v4.1-flash",
+   "prompts": 20,
+   "date": null,
+   "settings": "temperature 0, reasoning none"
+  }
+ ],
+ "boards": [
+  {
+   "id": "2d",
+   "title": "Generative 2D UI",
+   "areas": [
+    {
+     "id": "valid",
+     "label": "Valid",
+     "about": "answers that pass their own format's validator"
+    },
+    {
+     "id": "draws",
+     "label": "Draws",
+     "about": "answers that render in a browser without breaking"
+    },
+    {
+     "id": "complete",
+     "label": "Has what was asked",
+     "about": "items the prompt names that are present in the answer"
+    },
+    {
+     "id": "speed",
+     "label": "Speed",
+     "about": "time to the first drawable UI and to the finished answer"
+    },
+    {
+     "id": "tokens",
+     "label": "Tokens",
+     "about": "tokens the model reads and writes per answer, and the size of the same UI in each format"
+    },
+    {
+     "id": "size",
+     "label": "Renderer size",
+     "about": "gzipped bundle a page ships to draw the format"
+    }
+   ],
+   "rows": [
+    {
+     "entry": "netra-ui",
+     "score": 82.6,
+     "areas": {
+      "valid": 75,
+      "draws": 100,
+      "complete": 94.9,
+      "speed": 100,
+      "tokens": 76.2,
+      "size": 49.4
+     },
+     "measured": 6,
+     "missing": [],
+     "why": {},
+     "rank": 1
+    },
+    {
+     "entry": "openui",
+     "score": 82.1,
+     "areas": {
+      "valid": 87.5,
+      "draws": 100,
+      "complete": 95.2,
+      "speed": 75.8,
+      "tokens": 45.3,
+      "size": 89.1
+     },
+     "measured": 6,
+     "missing": [],
+     "why": {},
+     "rank": 2
+    },
+    {
+     "entry": "json-render",
+     "score": 73,
+     "areas": {
+      "valid": 87.5,
+      "draws": 100,
+      "complete": 81.8,
+      "speed": 51.6,
+      "tokens": 16.9,
+      "size": 100
+     },
+     "measured": 6,
+     "missing": [],
+     "why": {},
+     "rank": 3
+    },
+    {
+     "entry": "raw-code",
+     "score": 68,
+     "areas": {
+      "valid": null,
+      "draws": 100,
+      "complete": 98.4,
+      "speed": 18,
+      "tokens": 55.4,
+      "size": null
+     },
+     "measured": 4,
+     "missing": [
+      "valid",
+      "size"
+     ],
+     "why": {
+      "valid": [
+       "no framework parser, so HTML is checked by rendering only"
+      ],
+      "size": [
+       "ships no renderer, the page is the model's own HTML, and zero cannot be scored as a ratio"
+      ]
+     },
+     "rank": 4
+    },
+    {
+     "entry": "netra-chat",
+     "score": 55.2,
+     "areas": {
+      "valid": null,
+      "draws": 93.8,
+      "complete": 94.4,
+      "speed": 26.3,
+      "tokens": 12.1,
+      "size": 49.4
+     },
+     "measured": 5,
+     "missing": [
+      "valid"
+     ],
+     "why": {
+      "valid": [
+       "HTML or named-layout bodies: no schema to check them against"
+      ]
+     },
+     "rank": 5
+    }
+   ]
+  },
+  {
+   "id": "3d",
+   "title": "Generative 3D",
+   "areas": [
+    {
+     "id": "draws",
+     "label": "Draws",
+     "about": "final pictures that render and are not blank"
+    },
+    {
+     "id": "complete",
+     "label": "Has what was asked",
+     "about": "checklist items a grader can see in the final picture"
+    },
+    {
+     "id": "motion",
+     "label": "Motion follows the request",
+     "about": "moves when the prompt asks for motion and stays still when it does not"
+    },
+    {
+     "id": "speed",
+     "label": "Speed",
+     "about": "time to the first part on screen, the whole scene and the finished answer"
+    },
+    {
+     "id": "tokens",
+     "label": "Tokens",
+     "about": "tokens the model reads and writes per answer, summed over every call"
+    }
+   ],
+   "rows": [
+    {
+     "entry": "raw-code",
+     "score": 75.8,
+     "areas": {
+      "draws": 100,
+      "complete": 83.6,
+      "motion": 56.3,
+      "speed": 49.7,
+      "tokens": 89.5
+     },
+     "measured": 5,
+     "missing": [],
+     "why": {},
+     "rank": 1
+    },
+    {
+     "entry": "netra-3d",
+     "score": 75.6,
+     "areas": {
+      "draws": 100,
+      "complete": 77.7,
+      "motion": 50,
+      "speed": 100,
+      "tokens": 50.3
+     },
+     "measured": 5,
+     "missing": [],
+     "why": {},
+     "rank": 2
+    }
+   ]
+  }
+ ],
+ "combined": {
+  "id": "combined",
+  "title": "Generative engine, 2D and 3D",
+  "rows": [
+   {
+    "entry": "netra",
+    "label": "Netra, component prompt (2D) and parts format (3D)",
+    "from": {
+     "2d": "netra-ui",
+     "3d": "netra-3d"
+    },
+    "boards": {
+     "2d": 82.6,
+     "3d": 75.6
+    },
+    "lacks": [],
+    "score": 79.1,
+    "rank": 1
+   },
+   {
+    "entry": "raw-code",
+    "label": "Raw code, no engine (plain HTML, three.js)",
+    "from": {
+     "2d": "raw-code",
+     "3d": "raw-code"
+    },
+    "boards": {
+     "2d": 68,
+     "3d": 75.8
+    },
+    "lacks": [],
+    "score": 71.9,
+    "rank": 2
+   },
+   {
+    "entry": "netra-chat",
+    "label": "Netra, chat pipeline (2D) and parts format (3D)",
+    "from": {
+     "2d": "netra-chat",
+     "3d": "netra-3d"
+    },
+    "boards": {
+     "2d": 55.2,
+     "3d": 75.6
+    },
+    "lacks": [],
+    "score": 65.4,
+    "rank": 3
+   },
+   {
+    "entry": "json-render",
+    "from": {
+     "2d": "json-render",
+     "3d": "json-render"
+    },
+    "boards": {
+     "2d": 73,
+     "3d": null
+    },
+    "lacks": [
+     "3d"
+    ],
+    "score": null
+   },
+   {
+    "entry": "openui",
+    "from": {
+     "2d": "openui",
+     "3d": "openui"
+    },
+    "boards": {
+     "2d": 82.1,
+     "3d": null
+    },
+    "lacks": [
+     "3d"
+    ],
+    "score": null
+   }
+  ]
+ },
+ "measurements": [
+  {
+   "board": "2d",
+   "area": "valid",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "valid by its own validator",
+   "entry": "netra-ui",
+   "kind": "rate",
+   "value": 0.5,
+   "shown": "4/8",
+   "n": 8,
+   "score": 50
+  },
+  {
+   "board": "2d",
+   "area": "draws",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "rendered in Chrome, no page error stopped it",
+   "entry": "netra-ui",
+   "kind": "rate",
+   "value": 1,
+   "shown": "8/8",
+   "n": 8,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "first drawable UI, median",
+   "entry": "netra-ui",
+   "kind": "lower",
+   "value": 2022.5,
+   "shown": "2.0 s",
+   "n": 8,
+   "best": 2022.5,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "answer done, median",
+   "entry": "netra-ui",
+   "kind": "lower",
+   "value": 5809.5879375,
+   "shown": "5.8 s",
+   "n": 8,
+   "best": 5809.5879375,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "tokens written, median",
+   "entry": "netra-ui",
+   "kind": "lower",
+   "value": 352.5,
+   "shown": "353",
+   "n": 8,
+   "best": 352.5,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "tokens read, median",
+   "entry": "netra-ui",
+   "kind": "lower",
+   "value": 1726,
+   "shown": "1,726",
+   "n": 8,
+   "best": 85,
+   "score": 4.9
+  },
+  {
+   "board": "2d",
+   "area": "draws",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "rendered in Chrome, no page error stopped it",
+   "entry": "netra-chat",
+   "kind": "rate",
+   "value": 0.875,
+   "shown": "7/8",
+   "n": 8,
+   "score": 87.5
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "first drawable UI, median",
+   "entry": "netra-chat",
+   "kind": "lower",
+   "value": 7586,
+   "shown": "7.6 s",
+   "n": 8,
+   "best": 2022.5,
+   "score": 26.7
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "answer done, median",
+   "entry": "netra-chat",
+   "kind": "lower",
+   "value": 18264.42541650001,
+   "shown": "18.3 s",
+   "n": 8,
+   "best": 5809.5879375,
+   "score": 31.8
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "tokens written, median",
+   "entry": "netra-chat",
+   "kind": "lower",
+   "value": 1663.5,
+   "shown": "1,664",
+   "n": 8,
+   "best": 352.5,
+   "score": 21.2
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "tokens read, median",
+   "entry": "netra-chat",
+   "kind": "lower",
+   "value": 8821,
+   "shown": "8,821",
+   "n": 8,
+   "best": 85,
+   "score": 1
+  },
+  {
+   "board": "2d",
+   "area": "valid",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "valid by its own validator",
+   "entry": "openui",
+   "kind": "rate",
+   "value": 0.75,
+   "shown": "6/8",
+   "n": 8,
+   "score": 75
+  },
+  {
+   "board": "2d",
+   "area": "draws",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "rendered in Chrome, no page error stopped it",
+   "entry": "openui",
+   "kind": "rate",
+   "value": 1,
+   "shown": "8/8",
+   "n": 8,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "first drawable UI, median",
+   "entry": "openui",
+   "kind": "lower",
+   "value": 2075,
+   "shown": "2.1 s",
+   "n": 8,
+   "best": 2022.5,
+   "score": 97.5
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "answer done, median",
+   "entry": "openui",
+   "kind": "lower",
+   "value": 8110.660791999995,
+   "shown": "8.1 s",
+   "n": 8,
+   "best": 5809.5879375,
+   "score": 71.6
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "tokens written, median",
+   "entry": "openui",
+   "kind": "lower",
+   "value": 631.5,
+   "shown": "632",
+   "n": 8,
+   "best": 352.5,
+   "score": 55.8
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "tokens read, median",
+   "entry": "openui",
+   "kind": "lower",
+   "value": 9519,
+   "shown": "9,519",
+   "n": 8,
+   "best": 85,
+   "score": 0.9
+  },
+  {
+   "board": "2d",
+   "area": "valid",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "valid by its own validator",
+   "entry": "json-render",
+   "kind": "rate",
+   "value": 0.875,
+   "shown": "7/8",
+   "n": 8,
+   "score": 87.5
+  },
+  {
+   "board": "2d",
+   "area": "draws",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "rendered in Chrome, no page error stopped it",
+   "entry": "json-render",
+   "kind": "rate",
+   "value": 1,
+   "shown": "8/8",
+   "n": 8,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "first drawable UI, median",
+   "entry": "json-render",
+   "kind": "lower",
+   "value": 2904.5,
+   "shown": "2.9 s",
+   "n": 8,
+   "best": 2022.5,
+   "score": 69.6
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "answer done, median",
+   "entry": "json-render",
+   "kind": "lower",
+   "value": 17350.147395499967,
+   "shown": "17.4 s",
+   "n": 8,
+   "best": 5809.5879375,
+   "score": 33.5
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "tokens written, median",
+   "entry": "json-render",
+   "kind": "lower",
+   "value": 1812,
+   "shown": "1,812",
+   "n": 8,
+   "best": 352.5,
+   "score": 19.5
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "tokens read, median",
+   "entry": "json-render",
+   "kind": "lower",
+   "value": 6232,
+   "shown": "6,232",
+   "n": 8,
+   "best": 85,
+   "score": 1.4
+  },
+  {
+   "board": "2d",
+   "area": "draws",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "rendered in Chrome, no page error stopped it",
+   "entry": "raw-code",
+   "kind": "rate",
+   "value": 1,
+   "shown": "8/8",
+   "n": 8,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "first drawable UI, median",
+   "entry": "raw-code",
+   "kind": "lower",
+   "value": 13602,
+   "shown": "13.6 s",
+   "n": 8,
+   "best": 2022.5,
+   "score": 14.9
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "answer done, median",
+   "entry": "raw-code",
+   "kind": "lower",
+   "value": 27530.464770499995,
+   "shown": "27.5 s",
+   "n": 8,
+   "best": 5809.5879375,
+   "score": 21.1
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "tokens written, median",
+   "entry": "raw-code",
+   "kind": "lower",
+   "value": 3265.5,
+   "shown": "3,266",
+   "n": 8,
+   "best": 352.5,
+   "score": 10.8
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "tokens read, median",
+   "entry": "raw-code",
+   "kind": "lower",
+   "value": 85,
+   "shown": "85",
+   "n": 8,
+   "best": 85,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "complete",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "asked-for items seen",
+   "entry": "netra-ui",
+   "kind": "rate",
+   "value": 0.897,
+   "shown": "34.5/38 (Claude Opus 5.5 (claude-opus-5-5), not blind)",
+   "n": 8,
+   "score": 89.7
+  },
+  {
+   "board": "2d",
+   "area": "complete",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "asked-for items seen",
+   "entry": "netra-chat",
+   "kind": "rate",
+   "value": 0.887,
+   "shown": "34/38 (Claude Opus 5.5 (claude-opus-5-5), not blind)",
+   "n": 8,
+   "score": 88.7
+  },
+  {
+   "board": "2d",
+   "area": "complete",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "asked-for items seen",
+   "entry": "openui",
+   "kind": "rate",
+   "value": 0.903,
+   "shown": "34/38 (Claude Opus 5.5 (claude-opus-5-5), not blind)",
+   "n": 8,
+   "score": 90.3
+  },
+  {
+   "board": "2d",
+   "area": "complete",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "asked-for items seen",
+   "entry": "json-render",
+   "kind": "rate",
+   "value": 0.818,
+   "shown": "31.5/38 (Claude Opus 5.5 (claude-opus-5-5), not blind)",
+   "n": 8,
+   "score": 81.8
+  },
+  {
+   "board": "2d",
+   "area": "complete",
+   "track": "headtohead",
+   "trackLabel": "head-to-head, 8 app prompts",
+   "metric": "asked-for items seen",
+   "entry": "raw-code",
+   "kind": "rate",
+   "value": 0.984,
+   "shown": "37.5/38 (Claude Opus 5.5 (claude-opus-5-5), not blind)",
+   "n": 8,
+   "score": 98.4
+  },
+  {
+   "board": "2d",
+   "area": "size",
+   "track": "packages",
+   "trackLabel": "renderer bundles",
+   "metric": "renderer bundle, gzip",
+   "entry": "json-render",
+   "kind": "lower",
+   "value": 115964,
+   "shown": "113 KB (@json-render/react 0.23.2)",
+   "n": null,
+   "best": 115964,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "size",
+   "track": "packages",
+   "trackLabel": "renderer bundles",
+   "metric": "renderer bundle, gzip",
+   "entry": "openui",
+   "kind": "lower",
+   "value": 130102,
+   "shown": "127 KB (@openuidev/react-lang 1.1.1)",
+   "n": null,
+   "best": 115964,
+   "score": 89.1
+  },
+  {
+   "board": "2d",
+   "area": "size",
+   "track": "packages",
+   "trackLabel": "renderer bundles",
+   "metric": "renderer bundle, gzip",
+   "entry": "netra-chat",
+   "kind": "lower",
+   "value": 234513,
+   "shown": "229 KB (netra-artifacts (flow runtime) 0.3.0-beta.0)",
+   "n": null,
+   "best": 115964,
+   "score": 49.4
+  },
+  {
+   "board": "2d",
+   "area": "size",
+   "track": "packages",
+   "trackLabel": "renderer bundles",
+   "metric": "renderer bundle, gzip",
+   "entry": "netra-ui",
+   "kind": "lower",
+   "value": 234513,
+   "shown": "229 KB (netra-artifacts (flow runtime) 0.3.0-beta.0)",
+   "n": null,
+   "best": 115964,
+   "score": 49.4
+  },
+  {
+   "board": "2d",
+   "area": "valid",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "valid by its own parser",
+   "entry": "openui",
+   "kind": "rate",
+   "value": 1,
+   "shown": "7/7",
+   "n": 7,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "complete",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "asked-for items present",
+   "entry": "openui",
+   "kind": "rate",
+   "value": 1,
+   "shown": "44/44",
+   "n": 7,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "answer done, median",
+   "entry": "openui",
+   "kind": "lower",
+   "value": 7390,
+   "shown": "7.4 s",
+   "n": 7,
+   "best": 4311,
+   "score": 58.3
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "tokens written, median",
+   "entry": "openui",
+   "kind": "lower",
+   "value": 505,
+   "shown": "505",
+   "n": 7,
+   "best": 309,
+   "score": 61.2
+  },
+  {
+   "board": "2d",
+   "area": "valid",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "valid by its own parser",
+   "entry": "netra-ui",
+   "kind": "rate",
+   "value": 1,
+   "shown": "7/7",
+   "n": 7,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "draws",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "rendered by its renderer",
+   "entry": "netra-ui",
+   "kind": "rate",
+   "value": 1,
+   "shown": "7/7",
+   "n": 7,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "complete",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "asked-for items present",
+   "entry": "netra-ui",
+   "kind": "rate",
+   "value": 1,
+   "shown": "44/44",
+   "n": 7,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "answer done, median",
+   "entry": "netra-ui",
+   "kind": "lower",
+   "value": 4311,
+   "shown": "4.3 s",
+   "n": 7,
+   "best": 4311,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "tokens written, median",
+   "entry": "netra-ui",
+   "kind": "lower",
+   "value": 309,
+   "shown": "309",
+   "n": 7,
+   "best": 309,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "draws",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "rendered by its renderer",
+   "entry": "netra-chat",
+   "kind": "rate",
+   "value": 1,
+   "shown": "1/1 (6 of 7 not checked)",
+   "n": 1,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "complete",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "asked-for items present",
+   "entry": "netra-chat",
+   "kind": "rate",
+   "value": 1,
+   "shown": "44/44",
+   "n": 7,
+   "score": 100
+  },
+  {
+   "board": "2d",
+   "area": "speed",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "answer done, median",
+   "entry": "netra-chat",
+   "kind": "lower",
+   "value": 21034,
+   "shown": "21.0 s",
+   "n": 7,
+   "best": 4311,
+   "score": 20.5
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "openui-live",
+   "trackLabel": "OpenUI's 7 prompts, live",
+   "metric": "tokens written, median",
+   "entry": "netra-chat",
+   "kind": "lower",
+   "value": 2177,
+   "shown": "2,177",
+   "n": 7,
+   "best": 309,
+   "score": 14.2
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "openui-offline",
+   "trackLabel": "OpenUI's 7 samples, offline",
+   "metric": "same seven UIs, total tokens",
+   "entry": "openui",
+   "kind": "lower",
+   "value": 4800,
+   "shown": "4,800",
+   "n": 7,
+   "best": 3040,
+   "score": 63.3
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "openui-offline",
+   "trackLabel": "OpenUI's 7 samples, offline",
+   "metric": "same seven UIs, total tokens",
+   "entry": "json-render",
+   "kind": "lower",
+   "value": 10180,
+   "shown": "10,180",
+   "n": 7,
+   "best": 3040,
+   "score": 29.9
+  },
+  {
+   "board": "2d",
+   "area": "tokens",
+   "track": "openui-offline",
+   "trackLabel": "OpenUI's 7 samples, offline",
+   "metric": "same seven UIs, total tokens",
+   "entry": "netra-ui",
+   "kind": "lower",
+   "value": 3040,
+   "shown": "3,040",
+   "n": 7,
+   "best": 3040,
+   "score": 100
+  },
+  {
+   "board": "3d",
+   "area": "draws",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "final picture drawn, not blank",
+   "entry": "raw-code",
+   "kind": "rate",
+   "value": 1,
+   "shown": "20/20",
+   "n": 20,
+   "score": 100
+  },
+  {
+   "board": "3d",
+   "area": "motion",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "moves when asked and stays still when not",
+   "entry": "raw-code",
+   "kind": "rate",
+   "value": 0.5625,
+   "shown": "moves 7/8 asked, still 3/12 not asked",
+   "n": 20,
+   "score": 56.3
+  },
+  {
+   "board": "3d",
+   "area": "complete",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "checklist items seen",
+   "entry": "raw-code",
+   "kind": "rate",
+   "value": 0.836,
+   "shown": "83.6% (Claude Opus 5.5 (claude-opus-5-5))",
+   "n": 20,
+   "score": 83.6
+  },
+  {
+   "board": "3d",
+   "area": "speed",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "first part on screen, median",
+   "entry": "raw-code",
+   "kind": "lower",
+   "value": 21420,
+   "shown": "21.4 s",
+   "n": 20,
+   "best": 4165,
+   "score": 19.4
+  },
+  {
+   "board": "3d",
+   "area": "speed",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "whole scene, median",
+   "entry": "raw-code",
+   "kind": "lower",
+   "value": 21420,
+   "shown": "21.4 s",
+   "n": 20,
+   "best": 12340,
+   "score": 57.6
+  },
+  {
+   "board": "3d",
+   "area": "speed",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "answer done, median",
+   "entry": "raw-code",
+   "kind": "lower",
+   "value": 21420,
+   "shown": "21.4 s",
+   "n": 20,
+   "best": 15437,
+   "score": 72.1
+  },
+  {
+   "board": "3d",
+   "area": "tokens",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "tokens read, median",
+   "entry": "raw-code",
+   "kind": "lower",
+   "value": 172,
+   "shown": "172",
+   "n": 20,
+   "best": 172,
+   "score": 100
+  },
+  {
+   "board": "3d",
+   "area": "tokens",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "tokens written, median",
+   "entry": "raw-code",
+   "kind": "lower",
+   "value": 3409,
+   "shown": "3,409",
+   "n": 20,
+   "best": 2691,
+   "score": 78.9
+  },
+  {
+   "board": "3d",
+   "area": "draws",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "final picture drawn, not blank",
+   "entry": "netra-3d",
+   "kind": "rate",
+   "value": 1,
+   "shown": "20/20",
+   "n": 20,
+   "score": 100
+  },
+  {
+   "board": "3d",
+   "area": "motion",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "moves when asked and stays still when not",
+   "entry": "netra-3d",
+   "kind": "rate",
+   "value": 0.5,
+   "shown": "moves 4/8 asked, still 6/12 not asked",
+   "n": 20,
+   "score": 50
+  },
+  {
+   "board": "3d",
+   "area": "complete",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "checklist items seen",
+   "entry": "netra-3d",
+   "kind": "rate",
+   "value": 0.777,
+   "shown": "77.7% (Claude Opus 5.5 (claude-opus-5-5))",
+   "n": 20,
+   "score": 77.7
+  },
+  {
+   "board": "3d",
+   "area": "speed",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "first part on screen, median",
+   "entry": "netra-3d",
+   "kind": "lower",
+   "value": 4165,
+   "shown": "4.2 s",
+   "n": 20,
+   "best": 4165,
+   "score": 100
+  },
+  {
+   "board": "3d",
+   "area": "speed",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "whole scene, median",
+   "entry": "netra-3d",
+   "kind": "lower",
+   "value": 12340,
+   "shown": "12.3 s",
+   "n": 20,
+   "best": 12340,
+   "score": 100
+  },
+  {
+   "board": "3d",
+   "area": "speed",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "answer done, median",
+   "entry": "netra-3d",
+   "kind": "lower",
+   "value": 15437,
+   "shown": "15.4 s",
+   "n": 20,
+   "best": 15437,
+   "score": 100
+  },
+  {
+   "board": "3d",
+   "area": "tokens",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "tokens read, median",
+   "entry": "netra-3d",
+   "kind": "lower",
+   "value": 25604,
+   "shown": "25,604",
+   "n": 20,
+   "best": 172,
+   "score": 0.7
+  },
+  {
+   "board": "3d",
+   "area": "tokens",
+   "track": "partstream",
+   "trackLabel": "PartStream holdout3, 20 objects",
+   "metric": "tokens written, median",
+   "entry": "netra-3d",
+   "kind": "lower",
+   "value": 2691,
+   "shown": "2,691",
+   "n": 20,
+   "best": 2691,
+   "score": 100
+  }
+ ]
+}

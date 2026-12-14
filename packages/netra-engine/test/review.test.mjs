@@ -167,9 +167,12 @@ test("smart intent: a model's classification fills in what the rules are unsure 
     const p = await resolvePlan(low, createModelPlanner(gen, { timeoutMs: 30 }));
     assert.equal(p.source, "rules");
   }
-  // the user said no visuals: the model cannot add one
-  const refuse = await resolvePlan(ctx("tell me about the Colosseum, text only"), createModelPlanner(async () => '{"medium":"3d"}'));
+  // the user said no visuals: the model reports the refusal and the veto holds, even over its own medium
+  const refuse = await resolvePlan(ctx("tell me about the Colosseum, text only"), createModelPlanner(async () => '{"medium":"3d","declined":["visuals"]}'));
   assert.equal(refuse.visual, "none");
+  const quiet = await resolvePlan(ctx("cuéntame sobre el Coliseo, sin animación"), createModelPlanner(async () => '{"medium":"ui","animate":true,"declined":["animation","not-a-refusal"]}'));
+  assert.equal(quiet.motion, "none");
+  assert.ok(quiet.trace.includes("declined:animation"), quiet.trace.join(" "));
   const never = await resolvePlan(low, createModelPlanner(async () => '{"medium":"3d"}'));
   assert.equal(never.medium, "3d");
   const noAnim = await resolvePlan(ctx("tell me about the Colosseum", { preferences: { animation: "off" } }), createModelPlanner(async () => '{"medium":"ui","animate":true}'));

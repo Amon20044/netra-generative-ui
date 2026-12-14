@@ -101,6 +101,41 @@ const RESIZE_BRIDGE_SCRIPT = `<script>
 })();
 </script>`;
 
+/** Relative luminance (WCAG) of a hex or rgb()/rgba() colour, or null for any other notation. */
+function luminanceOf(color: string): number | null {
+  const c = color.trim().toLowerCase();
+  let rgb: number[] = [];
+  const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(c)?.[1];
+  if (hex) {
+    const h = hex.length <= 4 ? [...hex].map((x) => x + x).join("") : hex;
+    rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  } else {
+    const fn = /^rgba?\(\s*([\d.]+%?)[\s,]+([\d.]+%?)[\s,]+([\d.]+%?)/.exec(c);
+    if (fn) rgb = fn.slice(1, 4).map((v = "") => (v.endsWith("%") ? (parseFloat(v) * 255) / 100 : parseFloat(v)));
+  }
+  if (rgb.length !== 3 || rgb.some((v) => !Number.isFinite(v))) return null;
+  const lin = rgb.map((v) => { const x = Math.min(255, Math.max(0, v)) / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * (lin[0] ?? 0) + 0.7152 * (lin[1] ?? 0) + 0.0722 * (lin[2] ?? 0);
+}
+
+/** Luminance where black and white text have the same contrast: darker surfaces read best with light text. */
+const EQUAL_CONTRAST_LUMINANCE = Math.sqrt(1.05 * 0.05) - 0.05;
+
+/**
+ * The colour scheme a theme asks for. A theme that names light or dark is taken at its word. Otherwise the scheme is
+ * read from its background (a dark background means a dark scheme) or, failing that, from its text colour, so every
+ * token that switches with the scheme agrees with the colours the host passed.
+ */
+export function themeScheme(theme?: ArtifactTheme): "light" | "dark" | undefined {
+  if (!theme) return undefined;
+  if (theme.colorScheme === "light" || theme.colorScheme === "dark") return theme.colorScheme;
+  const bg = theme.background ? luminanceOf(theme.background) : null;
+  if (bg != null) return bg < EQUAL_CONTRAST_LUMINANCE ? "dark" : "light";
+  const fg = theme.foreground ? luminanceOf(theme.foreground) : null;
+  if (fg != null) return fg < EQUAL_CONTRAST_LUMINANCE ? "light" : "dark";
+  return undefined;
+}
+
 /** Palette and custom tokens of a theme as CSS declarations. Values that could break out of a declaration are dropped. */
 function extraThemeVars(theme: ArtifactTheme): string[] {
   const safe = (v: unknown): v is string => typeof v === "string" && v.length > 0 && v.length <= 120 && !/[;{}<>\\]|\/\*|url\s*\(/i.test(v);
@@ -132,7 +167,8 @@ export function themeToCss(theme: ArtifactTheme): string {
   push("--font", theme.fontFamily);
   vars.push(...extraThemeVars(theme));
 
-  const root = vars.length || theme.colorScheme ? `:root{${[theme.colorScheme ? `color-scheme:${theme.colorScheme}` : "", ...vars].filter(Boolean).join(";")}}` : "";
+  const scheme = themeScheme(theme);
+  const root = vars.length || scheme ? `:root{${[scheme ? `color-scheme:${scheme}` : "", ...vars].filter(Boolean).join(";")}}` : "";
   const base: string[] = [];
   if (theme.foreground) base.push("color:var(--foreground)");
   if (theme.fontFamily) base.push("font-family:var(--font)");
@@ -207,7 +243,7 @@ function appendInlineStyle(attrs: string, style: string): string {
 
 function inlineCamouflageHtml(html: string, theme?: ArtifactTheme): string {
   const themeVars = themeToInlineVars(theme);
-  const scheme = theme?.colorScheme === "dark" ? "dark" : theme?.colorScheme === "light" ? "light" : "light dark";
+  const scheme = themeScheme(theme) ?? "light dark";
   const rootStyle = [
     themeVars,
     "margin:0!important",
@@ -473,8 +509,9 @@ export function buildSrcDoc(
   // Content-sized documents: the html and body follow their content, never the frame (games own their viewport).
   const fitBase = !isGame && !(seamless && !camouflage) ? FIT_BASE : "";
   // Match the host's color scheme so Chromium/WebKit keep the iframe backdrop truly transparent instead of painting opaque white/black.
-  const schemeMeta = theme?.colorScheme === "dark" || theme?.colorScheme === "light" ? `<meta name="color-scheme" content="${theme.colorScheme}" />` : "";
-  const injection = `${schemeMeta}${cspMeta}${controlScript}<base target="_blank" />${SCROLLBAR_CSS}${seamless && !camouflage ? SEAMLESS_BASE : ""}${fitBase}${themeStyles}${primitiveStyles}${guardScript}${motionRuntime}${needs3d ? build3dHead({ tsl: /"shader"|&quot;shader&quot;|&quot;asset&quot;:&quot;(?:rocket|planet|solar-system|atom|dna|neural-net|falcon-9|mitochondria|neuron|brain|car|robot)&quot;/.test(html) }) : ""}${formulaHead}${quizHead}${uiKitHead}${diagramHead}${needsResizeBridge ? RESIZE_BRIDGE_SCRIPT : ""}`;
+  const docScheme = themeScheme(theme);
+  const schemeMeta = docScheme ? `<meta name="color-scheme" content="${docScheme}" />` : "";
+  const injection = `${schemeMeta}${cspMeta}${controlScript}<base target="_blank" />${SCROLLBAR_CSS}${seamless && !camouflage ? SEAMLESS_BASE : ""}${fitBase}${themeStyles}${primitiveStyles}${guardScript}${motionRuntime}${needs3d ? build3dHead({ tsl: /"shader"|&quot;shader&quot;/.test(html) }) : ""}${formulaHead}${quizHead}${uiKitHead}${diagramHead}${needsResizeBridge ? RESIZE_BRIDGE_SCRIPT : ""}`;
 
   let doc: string;
   if (isFullDocument(html)) {

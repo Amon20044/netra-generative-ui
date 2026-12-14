@@ -349,3 +349,4 @@ export function parseFlow(raw: string, options?: FlowParserOptions): ParsedFlowS
   }
   return segments.filter((s) => s.content.trim() !== "" || (s.type === "ui" && (s.attrs?.use || s.attrs?.source)));
 }
+export { ProgressiveUi } from "./progressive.js";

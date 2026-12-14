@@ -1,0 +1,15 @@
+e451ad7eb3fe5010a8a40be6e73e4dcb6c067a1b4e356e97c72b805961673696  benchmarks/headtohead/runs/2026-12-13-flash/README.md
+7547faadc48fd3150311b774312085983643275acf33a6ab3989ba769bbb0bb6  benchmarks/headtohead/runs/2026-12-13-flash/charts/first-renderable.svg
+5eee2fced0bafe8847aef1a7f9a51c72d5b66a39b46f4b4b4d98afe69aacc4f7  benchmarks/headtohead/runs/2026-12-13-flash/charts/output-tokens.svg
+4233fbfef0604922be8d57bbd871b4ef910ec7ccb46203eaa534a0a12ff43fac  benchmarks/headtohead/runs/2026-12-13-flash/charts/validity.svg
+41eed71ab5df8da260ba845f87b0744dae769a61c246822e13d5732e80faaba7  benchmarks/headtohead/runs/2026-12-13-flash/prompts/built.json
+cec064632e3cedfc389a3ac4efe2a2f2e88e95e2ec4d34b8685d1829fc962036  benchmarks/headtohead/runs/2026-12-13-flash/results/evaluation.json
+3d1fd3117bbbfd3a68c525454c3d19a77b6623464bd039523c5316331781450a  benchmarks/headtohead/runs/2026-12-13-flash/results/latest.json
+8a67e801bc261a7f68e503290f21c10f175449ede49b4c075a54d8d4fbd63fd8  benchmarks/headtohead/runs/2026-12-13-flash/results/ledger.jsonl
+50f41fdef50a050217cabe0c68ac3f40d17cc38d22d8383137c381a135dc5c2e  benchmarks/headtohead/runs/2026-12-13-flash/results/offline-packages.json
+e53b791332d6798f98f47db2ec8250443889a38ecc6fae4f4a72056b607f9215  benchmarks/headtohead/runs/2026-12-13-flash/results/render.json
+2902e62255b92c1a7e18201eb5cae56fa88ce88fdcf16bd3efe07013402fb251  benchmarks/headtohead/runs/2026-12-13-flash/results/summary.md
+3d54c8b83819167e629f555166547b98914fe101d4b74bd1582de7a13737d830  benchmarks/openui-official/results/live.json
+5afd6b64699a31b9874b79eddfb4666df6a006761716e7c7775e1bd27fe4876e  benchmarks/openui-official/results/live.md
+9802d1321375cd712c29f64f7c1ba206c30496f244937593a303e85a67a427c2  benchmarks/openui-official/results/results.json
+4b6989a2e4ed41664a31fbf7e8b1bf5d55f7da911b458bf91782dfd675dae5d8  benchmarks/openui-official/results/summary.md

@@ -1,6 +1,6 @@
 {
   "name": "netra-engine",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Stream AI answers into React components, charts, diagrams and interactive 3D scenes. Includes a standalone streaming parser and a sandboxed HTML renderer.",
   "type": "module",
   "sideEffects": false,

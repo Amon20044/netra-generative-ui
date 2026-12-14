@@ -6,13 +6,20 @@
  * even described to the model.
  *
  * The default planner is deterministic and synchronous (microseconds, no tokens).
- * A host may pass `planner` to back it with a model; whatever that returns is
- * merged over the rules, and the user's vetoes still win.
+ * A host may pass `planner` to back it with a model. When the model answers, it
+ * decides: its medium and features stand, and what it reports the user declined
+ * (`declined`, read in any language) is the refusal the vetoes apply. The English
+ * keyword reading of the message is only the offline fallback, used when there is
+ * no planner or it gives no answer. Host preferences and capabilities always apply.
  */
 import { pickUiBranches } from "../uikit/tree.js";
 import {
   decide,
   enforcePlanPolicy,
+  readSignals,
+  refusalSignals,
+  type Refusal,
+  type Signals,
   type Medium,
   OFF,
   type FeatureFlags,
@@ -27,6 +34,8 @@ export type { FeatureFlags, PlanContext, PlanIntent, PlanMotion, PlanVisual, Use
 export {
   decide,
   readSignals,
+  refusalSignals,
+  REFUSALS,
   DECISION_RULES,
   decisionGraphMermaid,
   decisionRulesMarkdown,
@@ -34,6 +43,7 @@ export {
   type Rule,
   type Signals,
   type Decision,
+  type Refusal,
 } from "./graph.js";
 
 export type PlanDensity = "compact" | "comfortable" | "spacious";
@@ -79,7 +89,11 @@ export interface ResponsePlan {
   source: "rules" | "model" | "host";
 }
 
-export type PlannerProposal = Omit<Partial<ResponsePlan>, "features"> & { features?: Partial<FeatureFlags> };
+export type PlannerProposal = Omit<Partial<ResponsePlan>, "features"> & {
+  features?: Partial<FeatureFlags>;
+  /** What the user declined for this answer (said in this message or still in force from earlier ones), as the model read it. */
+  declined?: Refusal[];
+};
 export type Planner = (context: PlanContext) => PlannerProposal | Promise<PlannerProposal>;
 
 const FORMS: Record<PlanIntent, string> = {
@@ -114,9 +128,9 @@ function formFor(features: FeatureFlags, intent: PlanIntent): string {
   return FORMS[intent === "model3d" ? "concept" : intent];
 }
 
-/** The deterministic default director: runs the decision graph. */
-export function planByRules(context: PlanContext): ResponsePlan {
-  const { features, intent, signals, trace, medium, confidence } = decide(context);
+/** The deterministic default director: runs the decision graph. `read` replaces signals a model planner supplied (its refusals). */
+export function planByRules(context: PlanContext, read?: Partial<Signals>): ResponsePlan {
+  const { features, intent, signals, trace, medium, confidence } = decide(context, read);
   const none = features.visual === "none";
   return {
     medium,
@@ -145,21 +159,26 @@ export function planByRules(context: PlanContext): ResponsePlan {
 /** Run the host planner (if any), then complete the result with rules. Never throws. */
 export async function resolvePlan(context: PlanContext, planner?: Planner): Promise<ResponsePlan> {
   const fallback = planByRules(context);
-  if (!planner || fallback.trace.includes("veto-plain") || context.signal?.aborted) return fallback;
+  // Only an empty message or a host that turned visuals off skips the planner; a refusal in the text is the planner's to read.
+  if (!planner || readSignals(context).empty || context.preferences?.visuals === "off" || context.signal?.aborted) return fallback;
   try {
     const custom = await planner(context);
     if (!custom || Object.keys(custom).length === 0) return fallback;
-    const proposal = { ...fallback.features, ...custom.features };
+    // The model read the message: its refusals replace the keyword reading, and the rules fill only what it left unsaid.
+    const read = refusalSignals(custom.declined);
+    const rules = planByRules(context, read);
+    const proposal = { ...rules.features, ...custom.features };
     if (custom.visual) proposal.visual = custom.visual;
     if (custom.motion) proposal.motion = custom.motion;
-    if (context.visuals === "always" && proposal.visual === "none" && fallback.visual !== "none") {
-      proposal.visual = fallback.visual;
-      proposal.motion = fallback.motion;
+    // The host's "always": a plain answer the model did not call conversation, to a user who did not decline visuals, gets the visual
+    if (context.visuals === "always" && proposal.visual === "none" && custom.intent !== "chat" && rules.visual !== "none") {
+      proposal.visual = rules.visual;
+      proposal.motion = rules.motion;
     }
-    const features = proposal.visual === "none" ? { ...OFF } : enforcePlanPolicy(context, proposal);
+    const features = proposal.visual === "none" ? { ...OFF } : enforcePlanPolicy(context, proposal, read);
     const mergedMedium: Medium = features.visual === "none" ? "text" : features.quiz ? "quiz" : features.scene3d ? "3d" : features.charts ? "chart" : "ui";
     return {
-      ...fallback,
+      ...rules,
       ...custom,
       medium: mergedMedium,
       confidence: "high" as const,
@@ -167,11 +186,12 @@ export async function resolvePlan(context: PlanContext, planner?: Planner): Prom
       visual: features.visual,
       motion: features.motion,
       reuse: custom.reuse ?? features.components,
-      count: features.visual === "none" ? 0 : Math.max(1, Math.min(3, Math.round(Number.isFinite(custom.count) ? custom.count! : fallback.count))),
-      form: features.visual === "none" ? FORMS.chat : custom.form ?? formFor(features, custom.intent ?? fallback.intent),
-      ui: [...new Set([...(fallback.ui ?? []), ...(custom.ui ?? [])])],
+      count: features.visual === "none" ? 0 : Math.max(1, Math.min(3, Math.round(Number.isFinite(custom.count) ? custom.count! : rules.count))),
+      form: features.visual === "none" ? FORMS.chat : custom.form ?? formFor(features, custom.intent ?? rules.intent),
+      ui: [...new Set([...(rules.ui ?? []), ...(custom.ui ?? [])])],
+      reason: custom.reason ?? (features.visual === "none" && custom.declined?.includes("visuals") ? "the user does not want visuals" : rules.reason),
       source: custom.source ?? "host",
-      trace: [...fallback.trace, custom.source === "model" ? "model-planner" : "host-planner"],
+      trace: [...rules.trace, ...(custom.declined?.length ? [`declined:${custom.declined.join(",")}`] : []), custom.source === "model" ? "model-planner" : "host-planner"],
     };
   } catch {
     return fallback;

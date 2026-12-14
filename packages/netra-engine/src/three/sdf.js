@@ -105,38 +105,86 @@ export function compileSdf(node, depth = 0) {
   return far;
 }
 
-/** Validate and bound an untrusted node tree (a model wrote it). Returns a clean tree or null. Counts nodes against a budget. */
-export function sanitizeSdf(node, budget = { n: 0 }, depth = 0) {
-  if (!node || typeof node !== "object" || Array.isArray(node) || depth > SDF_LIMITS.maxDepth || ++budget.n > SDF_LIMITS.maxNodes) return null;
-  const num = (v, lo, hi) => (typeof v === "number" && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : undefined);
-  const v3 = (a, lo = -1e3, hi = 1e3) => (Array.isArray(a) && a.length >= 2 ? [num(a[0], lo, hi) ?? 0, num(a[1], lo, hi) ?? 0, num(a[2], lo, hi) ?? 0] : undefined);
+/** The fields each primitive reads ("n" a number, "v" an [x,y,z]); anything else on a primitive is not honoured, and is reported. */
+export const PRIM_FIELDS = {
+  sphere: { r: "n" }, ellipsoid: { radii: "v", size: "v" }, box: { size: "v", round: "n" }, cylinder: { r: "n", h: "n", round: "n" },
+  segment: { a: "v", b: "v", r: "n", r1: "n", r2: "n" }, capsule: { r: "n", h: "n" }, cone: { r: "n", h: "n", tip: "n" }, torus: { R: "n", r: "n" },
+  plane: { n: "v", d: "n" }, octahedron: { s: "n" }, pyramid: { w: "n", h: "n" },
+};
+/** What sets a primitive's size: each entry lists the fields that can give it. Missing, the primitive's built-in default is drawn (reported). */
+const PRIM_SIZE = {
+  sphere: [["r"]], ellipsoid: [["radii", "size"]], box: [["size"]], cylinder: [["r"], ["h"]], segment: [["a"], ["b"], ["r", "r1"]], capsule: [["r"], ["h"]],
+  cone: [["r"], ["h"]], torus: [["R"], ["r"]], plane: [], octahedron: [["s"]], pyramid: [["w"], ["h"]],
+};
+const SDF_OPS = ["union", "add", "smooth-union", "blend", "blob", "subtract", "difference", "cut", "smooth-subtract", "intersect", "common", "smooth-intersect", "morph"];
+const SDF_MODS = ["translate", "rotate", "scale", "mirror", "offset", "round", "inflate", "shell", "hollow", "onion", "twist", "bend", "taper", "displace", "repeat", "polar"];
+const OP_FIELDS = ["op", "of", "k", "t"];
+const MOD_FIELDS = ["mod", "of", "by", "deg", "quat", "spacing", "count", "r", "t", "thickness", "k", "from", "to", "h", "amp", "freq", "seed", "axis"];
+const WRAP = 'a modifier wraps the node it changes: {"mod":"translate","by":[x,y,z],"of":{...}}';
+
+/**
+ * Validate and bound an untrusted node tree (a model wrote it). Returns a clean tree or null. Counts nodes against a budget.
+ * `notes`, when given, receives one line for everything written that is not honoured exactly: an unknown or mistyped field, a missing
+ * size (the primitive's default is drawn), a clamped value, a dropped child, an exceeded limit.
+ */
+export function sanitizeSdf(node, budget = { n: 0 }, depth = 0, notes = null) {
+  const say = (m) => { if (notes && notes.length < 24) notes.push(m); };
+  if (!node || typeof node !== "object" || Array.isArray(node)) { say(`a node must be an object like {"prim":"sphere","r":1}, not ${JSON.stringify(node)?.slice(0, 40)}`); return null; }
+  if (depth > SDF_LIMITS.maxDepth) { say(`the tree is deeper than ${SDF_LIMITS.maxDepth} levels: the deeper nodes were dropped`); return null; }
+  if (++budget.n > SDF_LIMITS.maxNodes) { if (budget.n === SDF_LIMITS.maxNodes + 1) say(`the tree has more than ${SDF_LIMITS.maxNodes} nodes: the rest were dropped`); return null; }
+  const what = typeof node.prim === "string" ? node.prim : typeof node.op === "string" ? node.op : typeof node.mod === "string" ? node.mod : "node";
+  const num = (v, lo, hi, k) => {
+    if (typeof v !== "number" || !Number.isFinite(v)) return undefined;
+    const c = Math.min(hi, Math.max(lo, v));
+    if (c !== v && k) say(`${what}: "${k}" ${v} is out of range, ${c} was used`);
+    return c;
+  };
+  const v3 = (a, lo = -1e3, hi = 1e3, k) => (Array.isArray(a) && a.length >= 2 ? [num(a[0], lo, hi, k) ?? 0, num(a[1], lo, hi, k) ?? 0, num(a[2], lo, hi, k) ?? 0] : undefined);
+  // a field the node does not read; when its value holds nodes (objects), say how nodes nest
+  const nested = (v) => (Array.isArray(v) ? v.some((x) => x && typeof x === "object") : !!v && typeof v === "object");
+  const extra = (allowed, kinds = {}) => { for (const k of Object.keys(node)) if (!allowed.includes(k)) say(`${what}: "${k}" is not one of its fields (${allowed.filter((f) => f !== "of" && f !== "prim" && f !== "op" && f !== "mod").map((f) => (kinds[f] ? `${f} ${kinds[f] === "n" ? "number" : "[x,y,z]"}` : f)).join(", ") || "none"})${nested(node[k]) ? `; ${WRAP}` : ""}, so it was ignored`); };
   const out = {};
   if (typeof node.prim === "string") {
-    if (!PRIMS[node.prim]) return null;
+    const fields = PRIM_FIELDS[node.prim];
+    if (!PRIMS[node.prim] || !fields) { say(`unknown primitive "${node.prim}" (primitives: ${Object.keys(PRIM_FIELDS).join(", ")})`); return null; }
     out.prim = node.prim;
-    for (const k of ["r", "r1", "r2", "R", "h", "w", "s", "d", "round", "tip"]) { const v = num(node[k], -1e3, 1e3); if (v !== undefined) out[k] = v; }
-    for (const k of ["size", "radii", "a", "b", "n"]) { const v = v3(node[k]); if (v) out[k] = v; }
+    for (const [k, kind] of Object.entries(fields)) {
+      if (node[k] === undefined) continue;
+      const v = kind === "n" ? num(node[k], -1e3, 1e3, k) : v3(node[k], -1e3, 1e3, k);
+      if (v === undefined) say(`${node.prim}: "${k}" must be ${kind === "n" ? "a number" : "[x,y,z]"}, not ${JSON.stringify(node[k]).slice(0, 40)}, so it was ignored`);
+      else out[k] = v;
+    }
+    extra(["prim", ...Object.keys(fields)], fields);
+    for (const alts of PRIM_SIZE[node.prim] ?? []) if (alts.every((k) => out[k] === undefined)) say(`${node.prim}: no ${alts.map((k) => `"${k}"`).join(" or ")}, so its default was drawn`);
     return out;
   }
-  const kids = (Array.isArray(node.of) ? node.of : node.of ? [node.of] : []).slice(0, 24).map((c) => sanitizeSdf(c, budget, depth + 1)).filter(Boolean);
-  if (!kids.length) return null;
+  const given = Array.isArray(node.of) ? node.of : node.of ? [node.of] : [];
+  if (given.length > 24) say(`${what}: ${given.length} nodes in "of", only the first 24 were kept`);
+  const kids = given.slice(0, 24).map((c) => sanitizeSdf(c, budget, depth + 1, notes)).filter(Boolean);
+  if (typeof node.op === "string" && !SDF_OPS.includes(node.op)) { say(`unknown sdf op "${node.op}" (ops: ${SDF_OPS.join(", ")})`); return null; }
+  if (typeof node.op !== "string" && typeof node.mod === "string" && !SDF_MODS.includes(node.mod)) { say(`unknown sdf modifier "${node.mod}" (modifiers: ${SDF_MODS.join(", ")})`); return null; }
+  if (typeof node.op !== "string" && typeof node.mod !== "string") { say(`a node needs "prim", "op" or "mod" (got ${Object.keys(node).slice(0, 6).join(", ") || "nothing"})`); return null; }
+  if (!kids.length) { say(`${what}: nothing valid in "of"`); return null; }
   if (typeof node.op === "string") {
-    if (!/^(union|add|smooth-union|blend|blob|subtract|difference|cut|smooth-subtract|intersect|common|smooth-intersect|morph)$/.test(node.op)) return null;
+    extra(OP_FIELDS);
     out.op = node.op; out.of = kids;
-    const k = num(node.k, 0, 20); if (k !== undefined) out.k = k;
-    const t = num(node.t, 0, 1); if (t !== undefined) out.t = t;
+    const k = num(node.k, 0, 20, "k"); if (k !== undefined) out.k = k;
+    const t = num(node.t, 0, 1, "t"); if (t !== undefined) out.t = t;
+    for (const f of ["k", "t"]) if (node[f] !== undefined && out[f] === undefined) say(`${node.op}: "${f}" must be a number, so it was ignored`);
     return out;
   }
   if (typeof node.mod === "string") {
-    if (!/^(translate|rotate|scale|mirror|offset|round|inflate|shell|hollow|onion|twist|bend|taper|displace|repeat|polar)$/.test(node.mod)) return null;
+    extra(MOD_FIELDS);
+    if (kids.length > 1) say(`${node.mod}: a modifier changes one node, so only the first of ${kids.length} in "of" was kept (wrap several in {"op":"union","of":[...]})`);
     out.mod = node.mod; out.of = kids.slice(0, 1);
     const by = Array.isArray(node.by) ? v3(node.by) : num(node.by, -1e3, 1e3); if (by !== undefined) out.by = by;
     const deg = v3(node.deg, -3600, 3600); if (deg) out.deg = deg;
     if (Array.isArray(node.quat) && node.quat.length === 4 && node.quat.every((v) => Number.isFinite(v))) { const l = Math.hypot(...node.quat) || 1; out.quat = node.quat.map((v) => v / l); }
     const sp = v3(node.spacing, -100, 100); if (sp) out.spacing = sp;
     if (Array.isArray(node.count)) out.count = [num(node.count[0], 1, 12) ?? 1, num(node.count[1], 1, 12) ?? 1, num(node.count[2], 1, 12) ?? 1]; else { const c = num(node.count, 1, 64); if (c !== undefined) out.count = c; }
-    for (const k of ["r", "t", "thickness", "k", "from", "to", "h", "amp", "freq", "seed"]) { const v = num(node[k], -1e3, 1e3); if (v !== undefined) out[k] = v; }
+    for (const k of ["r", "t", "thickness", "k", "from", "to", "h", "amp", "freq", "seed"]) { const v = num(node[k], -1e3, 1e3, k); if (v !== undefined) out[k] = v; }
     if (node.axis === "x" || node.axis === "y" || node.axis === "z") out.axis = node.axis;
+    for (const k of MOD_FIELDS) if (k !== "mod" && k !== "of" && node[k] !== undefined && out[k] === undefined) say(`${node.mod}: "${k}" ${JSON.stringify(node[k]).slice(0, 40)} is not a valid value, so it was ignored`);
     return out;
   }
   return null;

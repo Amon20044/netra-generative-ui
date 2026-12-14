@@ -1,3 +1,4 @@
+import { ProgressiveUi } from "../parser/progressive.js";
 import { exportSceneAssembly } from "../three/assembly.js";
 import { AgentTrail } from "../core/agents.js";
 import {
@@ -19,10 +20,9 @@ import { resolveDataRef, TemplateRegistry } from "../templates/engine.js";
 import { runPipeline } from "../pipeline/run.js";
 import { MODELER_TASK, PARALLEL_COMPOSER_NOTE, SceneFeed, referenceImage, spliceScene } from "./parallelScene.js";
 import { pointsAtOwnThings, topicOf } from "../pipeline/research.js";
-import { cleanStage, exactFixes, honourRequestedOrigin, rigPattern, verifiedModel, verifiedModelNote } from "../three/spec.js";
 import type { Prefetched } from "../pipeline/types.js";
 import { builtinSources, prepareTemplateData } from "../templates/builtins.js";
-import { predictAsset } from "../three/spec.js";
+import { MAX_PARTS } from "../three/limits.js";
 import { reviewArtifacts } from "../review/review.js";
 import { readRepairBlocks, sceneRepairDamage } from "../review/repairCandidate.js";
 import { applyScenePatch, describeScene } from "../three/patch.js";
@@ -32,7 +32,7 @@ import { extractScenes, sceneEditingContext } from "../three/sceneContext.js";
 import { StreamingSceneParser } from "../three/streamParts.js";
 import { diffParts, normalizeLive, stagesOfPart } from "../three/liveDiff.js";
 import type { Scene3DPart } from "../three/spec.js";
-import { normalizeScene3D } from "../three/spec.js";
+import { normalizeScene3D, normalizeScene3DReport } from "../three/spec.js";
 import { withRepairs, type SceneRepair } from "../three/repairs.js";
 import type { SceneBuildOp } from "../types/stream.js";
 import type { Scene3DSpec } from "../three/spec.js";
@@ -69,6 +69,8 @@ export interface FlowStreamResult {
 
 export interface FlowRunOptions {
   flowParser?: FlowParserOptions;
+  /** Disable early previews for hosts overriding the ui template. */
+  progressiveUi?: boolean;
   /** Suppress model-authored visuals when the director chose plain text. */
   textOnly?: boolean;
   sanitize: ResolvedServerConfig["sanitize"];
@@ -93,7 +95,17 @@ export interface FlowTextStreamOptions extends FlowRunOptions {
   textStream: AsyncIterable<string>;
 }
 
-type RepairPurpose = "html" | "scene" | "scene-delete" | "geometry";
+/**
+ * What a repair round may do to a scene. "geometry": a patch lands only if the measured problems go down. "correction": an input the
+ * builder wrote was dropped while building, which cannot be re-measured, so a valid, undamaging patch lands if the measured problems
+ * do not go up.
+ */
+type RepairPurpose = "html" | "scene" | "scene-delete" | "geometry" | "correction";
+
+/** What the builder wrote that is still in the scene and still not built: normalising the stored scene again reports it. */
+function stillLost(spec: Scene3DSpec): string[] {
+  try { return normalizeScene3DReport(spec).repairs.filter((r) => r.kind === "lost").map((r) => `not built as written: ${r.message}`); } catch { return []; }
+}
 
 type OpenBlock =
   | {
@@ -106,7 +118,7 @@ type OpenBlock =
       /** Empty HTML blocks never mount. The parser has already selected the renderer. */
       started: boolean;
     }
-  | { kind: "bound"; title: string; attrs: Record<string, string>; body: string; live?: LiveScene; probe?: StreamingSceneParser }
+  | { kind: "bound"; title: string; attrs: Record<string, string>; body: string; live?: LiveScene; probe?: StreamingSceneParser; preview?: { parser: ProgressiveUi; sent: number; last: number; artifact?: ArtifactLifecycle } }
   | { kind: "template"; id: string; body: string }
   | { kind: "htmledit"; id: string; title: string; body: string }
   | { kind: "drop" };
@@ -211,8 +223,11 @@ export class FlowRun {
     }
   }
 
-  /** Why the last repair attempt on a scene did not land (said OK, invalid, not strictly better, damaging): told to the next round. */
-  readonly repairNotes = new Map<string, string>();
+  /**
+   * Why the last repair attempt on a scene did not land, told to the next round. `retry` is true when the patch itself was invalid
+   * (its exact errors let the model resend it); a valid patch that did not help or did damage is a stall.
+   */
+  readonly repairNotes = new Map<string, { why: string; retry: boolean }>();
   /** Unlike composition, repair proposals are private until the stream ends and the entire reply is in scope. */
   async consumeRepairs(stream: AsyncIterable<string>, targets: ReadonlyMap<string, RepairPurpose>, signal?: AbortSignal): Promise<number> {
     let reply = "";
@@ -261,6 +276,7 @@ export class FlowRun {
         return;
       case "close":
         if (ev.discarded) {
+          if (this.block?.kind === "bound") this.removePreview(this.block);
           const live = this.block?.kind === "bound" && this.block.live;
           if (live) {
             this.emit(event.artifactRemove(live.artifact.id, "Scene exceeded the input limits"));
@@ -299,7 +315,9 @@ export class FlowRun {
       // Mount before any JSON has arrived. Long headers and asset names otherwise leave an empty answer.
       const probe = this.canGoLive(attrs) ? new StreamingSceneParser() : undefined;
       const live = probe && this.artifactIds.length < MAX_VISUALS ? this.startLiveScene(title, probe) : null;
-      this.block = { kind: "bound", title, attrs, body: "", ...(probe ? { probe } : {}), ...(live ? { live } : {}) };
+      const preview = attrs.use === "ui" && !attrs.source && !attrs.data && this.options.progressiveUi !== false
+        && this.registry.has("ui") ? { parser: new ProgressiveUi(), sent:0, last:0 } : undefined;
+      this.block = { kind: "bound", title, attrs, body: "", preview, ...(probe ? { probe } : {}), ...(live ? { live } : {}) };
       return;
     }
     const artifact = new ArtifactLifecycle(this.emit, undefined, {
@@ -335,7 +353,7 @@ export class FlowRun {
       if (Object.keys(set).length) { Object.assign(live.meta, set); ops.push({ op: "meta", set }); }
     }
     for (const part of found.parts) {
-      if (live.authored.length >= 160) break;
+      if (live.authored.length >= MAX_PARTS) break;
       const index = live.authored.length;
       live.authored.push(part);
       // show the primitive first, then each modifier or edit applied in turn
@@ -359,12 +377,41 @@ export class FlowRun {
     return setting === "auto" ? autoSnapshotInterval(length) : setting;
   }
 
+  private removePreview(block: Extract<OpenBlock, {kind:"bound"}>): void {
+    const a = block.preview?.artifact;
+    if (!a) return;
+    this.emit(event.artifactRemove(a.id, "Incomplete visual"));
+    const index = this.artifactIds.indexOf(a.id);
+    if (index >= 0) this.artifactIds.splice(index, 1);
+  }
+
   private appendBlock(delta: string): void {
     const block = this.block;
     if (!block || !delta) return;
     if (block.kind === "drop") return;
     if (block.kind !== "html") {
       block.body += delta;
+      if (block.kind === "bound" && block.preview) {
+        const p = block.preview;
+        // Bound re-rendering and wire amplification even for single-character deltas.
+        if (p.sent >= 12 || block.body.length > 65536) { if (!p.artifact) block.preview = undefined; return; }
+        p.parser.push(delta);
+        if (!p.parser.changed || (p.sent && Date.now() - p.last < this.intervalFor(block.body.length))) return;
+        const data = p.parser.take();
+        if (!data) return;
+        const html = this.registry.render("ui", data);
+        if (!html?.trim()) return;
+        const clean = sanitizeHtml(html, this.options.sanitize).html;
+        if (!clean.trim() || clean.length > 98304) return;
+        if (!p.artifact) {
+          p.artifact = new ArtifactLifecycle(this.emit, undefined, {camouflage:this.options.camouflage !== false, source:{template:"ui",data}});
+          p.artifact.start(block.title);
+          this.artifactIds.push(p.artifact.id);
+        }
+        p.artifact.snapshot(clean);
+        p.sent++;
+        p.last = Date.now();
+      }
       if (block.kind === "bound" && block.probe) {
         const found = block.probe.push(delta);
         if (!block.live && block.probe.hasParts && this.artifactIds.length < MAX_VISUALS) block.live = this.startLiveScene(block.title, block.probe) ?? undefined;
@@ -502,16 +549,16 @@ export class FlowRun {
       return { op: "import", assembly: source && exportSceneAssembly(source, ids), as: r.as, parent: r.parent };
     });
     const result = applyScenePatch(base, resolved);
-    const note = (why: string) => { this.repairNotes.set(sceneId, why); };
-    if (trial && (!Array.isArray(patches) || patches.length !== result.report.length || result.report.some((r) => !r.ok))) { note(`your patches were rejected: ${result.report.filter((r) => !r.ok).map((r) => `#${r.index} ${r.op}: ${r.message}`).slice(0, 3).join("; ") || "send a JSON array of patches"}`); return; }
+    const note = (why: string, retry = false) => { this.repairNotes.set(sceneId, { why, retry }); };
+    if (trial && (!Array.isArray(patches) || patches.length !== result.report.length || result.report.some((r) => !r.ok))) { note(`your patches were rejected: ${result.report.filter((r) => !r.ok).map((r) => `#${r.index} ${r.op}: ${r.message}`).slice(0, 3).join("; ") || "send a JSON array of patches"}`, true); return; }
     if (trial === "scene" && (!result.spec || result.report.some((r) => r.op === "delete"))) { note("the edit would have deleted parts"); return; }
-    if (trial === "geometry") {
+    if (trial === "geometry" || trial === "correction") {
       if (!result.spec) { note("the patch removed the whole scene"); return; }
       const damage = sceneRepairDamage(base, result.spec);
       if (damage.length) { note(`the patch changed things it should not have: ${damage.slice(0, 2).join("; ")}`); return; }
-      const score = (spec: Scene3DSpec) => inspectScene(spec).issues.reduce((n, issue) => n + (issue.severity === "error" ? 10 : issue.severity === "info" ? 0 : 1), 0);
+      const score = (spec: Scene3DSpec) => inspectScene(spec).issues.reduce((n, issue) => n + (issue.severity === "error" ? 10 : issue.severity === "info" ? 0 : 1), 0) + stillLost(spec).length;
       const was = score(base), now = score(result.spec);
-      if (now >= was) { note(`the patch did not reduce the measured problems (score ${was} -> ${now}); it was not applied`); return; }
+      if (trial === "geometry" ? now >= was : now > was) { note(`the patch ${now > was ? "added measured problems" : "did not reduce the measured problems"} (score ${was} -> ${now}); it was not applied`); return; }
     }
     this.repairNotes.delete(sceneId);
     const bad = result.report.filter((r) => !r.ok);
@@ -553,6 +600,7 @@ export class FlowRun {
     const live = block.live;
     /** The live (empty) scene must never be left on screen when nothing usable came out of the block. */
     const dropLive = (reason: string) => {
+      this.removePreview(block);
       if (!live) return;
       this.options.trail?.done(`build-${live.artifact.id}`, "Building the 3D model", "builder", reason, "error");
       this.emit(event.artifactRemove(live.artifact.id, reason));
@@ -577,21 +625,9 @@ export class FlowRun {
       const { value: prepared, repairs } = withRepairs(() => prepareTemplateData(id, Array.isArray(raw) ? { items: raw } : raw));
       if (id === "scene3d") authoredRepairs = repairs;
       data = prepared === null ? undefined : Array.isArray(data) && prepared !== null && id !== "scene3d" ? data : prepared;
-      // a hinge or pivot the request pins to the origin is put exactly there (models like to stand things on a floor)
-      if (id === "scene3d" && data && typeof data === "object") {
-        const pinned = honourRequestedOrigin(data as Scene3DSpec, this.options.query);
-        if (pinned) { data = pinned.spec; authoredRepairs = [...authoredRepairs, { kind: "fixed", message: `moved the whole scene by [${pinned.moved.join(", ")}] so the requested hinge/pivot sits exactly at the origin` }]; }
-        // a clean stage: no floor, ground slab or sky nobody asked for; a requested ground plane lies flat
-        const staged = cleanStage(data as Scene3DSpec, this.options.query);
-        if (staged) { data = staged.spec; authoredRepairs = [...authoredRepairs, ...staged.notes.map((message) => ({ kind: "fixed" as const, message }))]; }
-      }
     }
-    // A 3D scene the engine could not use must not silently disappear ("it rejects"): fall back to the closest asset for the block's title or
-    // the user's request, and if there is none say so plainly instead of showing nothing.
+    // A failed scene stays a failed scene. A title is never a substitute for authored geometry.
     if (id === "scene3d" && data === undefined) {
-      const guess = predictAsset(block.title) ?? predictAsset(this.options.query ?? "") ?? (this.options.query ? this.options.query.toLowerCase().split(/[^a-z0-9]+/).map((w) => predictAsset(w)).find(Boolean) : undefined);
-      if (guess) data = prepareTemplateData("scene3d", { asset: guess, title: block.title });
-      else {
         const note = this.registry.render("callout", { tone: "warn", title: "I could not build that 3D model", text: "The model's scene description was not usable. Try asking again, or name a simpler object." });
         if (note !== null) {
           const a = new ArtifactLifecycle(this.emit, undefined, { camouflage: this.options.camouflage !== false });
@@ -603,7 +639,6 @@ export class FlowRun {
         dropLive("the scene was not usable");
         this.reconciled++;
         return;
-      }
     }
     const html = id && data !== undefined ? this.registry.render(id, Array.isArray(data) ? { items: data } : data) : null;
     if (html === null || !html.trim()) {
@@ -630,14 +665,12 @@ export class FlowRun {
         this.pendingScenes.push({ sid, spec: known, live: !!live, repairs: authoredRepairs });
       }
     }
-    const artifact = live
-      ? live.artifact
-      : new ArtifactLifecycle(this.emit, undefined, {
+    const artifact = live?.artifact ?? block.preview?.artifact ?? new ArtifactLifecycle(this.emit, undefined, {
           camouflage: this.options.camouflage !== false,
           source,
         });
     const clean = sanitizeHtml(html, this.options.sanitize).html;
-    if (!live) artifact.start(block.title);
+    if (!live && !block.preview?.artifact) artifact.start(block.title);
     // A live scene is already on screen: hand the viewer the FINAL scene (it crossfades to it), then finish the artifact.
     if (live && data && typeof data === "object") {
       this.emit(event.sceneBuild(artifact.id, [{ op: "set", spec: data as Record<string, unknown> }]));
@@ -645,8 +678,8 @@ export class FlowRun {
       this.options.trail?.done(`build-${artifact.id}`, "Building the 3D model", "builder", `${n} parts`);
     }
     artifact.delta(clean);
-    artifact.done(clean);
-    if (!live) this.artifactIds.push(artifact.id);
+    artifact.done(clean, block.preview?.artifact ? source : undefined);
+    if (!live && !block.preview?.artifact) this.artifactIds.push(artifact.id);
     for (const ps of this.pendingScenes) if (ps.sid === "pending") ps.sid = artifact.id;
     for (const ps of this.pendingScenes.splice(0)) {
       this.options.scenes?.set(ps.sid, ps.spec);
@@ -725,7 +758,7 @@ export async function streamFlow(
     if (ev.type === "artifact_start") seen.set(ev.artifactId, { artifactId: ev.artifactId, title: ev.title, html: "", template: ev.template, data: ev.data });
     else if (ev.type === "artifact_done") {
       const t = seen.get(ev.artifactId);
-      if (t) t.html = ev.html;
+      if (t) { t.html = ev.html; if (ev.source) Object.assign(t,ev.source); }
     }
     else if (ev.type === "artifact_replace") {
       const target = seen.get(ev.artifactId);
@@ -769,6 +802,7 @@ export async function streamFlow(
     camouflage: config.presentation !== "card",
     snapshotIntervalMs: config.snapshotIntervalMs,
     flowParser: config.flowParser,
+    progressiveUi: config.builtins && !hostIds.has("ui"),
     registry,
     data: config.data,
     query: (config.query ?? latestUserText(config.messages)),
@@ -785,8 +819,6 @@ export async function streamFlow(
   if (parallel && plan) {
     trail.start("model3d", "Building the 3D model", "builder");
     const t0 = Date.now();
-    // A subject with a tested built-in model (jet engine, heart, Falcon 9...) uses it: the demo questions must never come out broken.
-    const verified = verifiedModel(topicOf(config.query ?? latestUserText(config.messages))) ?? verifiedModel(config.query ?? latestUserText(config.messages));
     scene = (async () => {
       // A photo of the real thing (when the model can see): the modeler matches its proportions and silhouette.
       let photo: Awaited<ReturnType<typeof referenceImage>> = null;
@@ -804,7 +836,7 @@ export async function streamFlow(
         ? [...composeMessages.slice(0, -1), { ...last, content: [{ type: "text", text: `${typeof last.content === "string" ? last.content : messageToText(last.content)}\n\n(Reference photo of ${photo.title} attached: match its proportions, silhouette and part layout.)` }, { type: "image", image: photo.base64, mediaType: photo.mediaType }] } as typeof last]
         : composeMessages;
       const stream = await config.generateTextStream({
-        system: composeSystem(config.system, buildFlowPrompt({ ...config.flowPromptOptions, plan }), context, direction, MODELER_TASK, verified ? verifiedModelNote(verified, config.query ?? latestUserText(config.messages)) : rigPattern(topicOf(config.query ?? latestUserText(config.messages)))),
+        system: composeSystem(config.system, buildFlowPrompt({ ...config.flowPromptOptions, plan }), context, direction, MODELER_TASK, "Use explicit parts. Declare space local or world. Set parent only for motion inheritance. For aligned contact use mate:{target:'@id.top',source:'bottom',offset:[0,0,0]} in the target frame. Use one placement per part. An animation axis can be self, a signed axis, or a nonzero vector with axisSpace local, parent or world."),
         messages,
         temperature: config.temperature,
         abortSignal: config.abortSignal,
@@ -875,46 +907,50 @@ export async function streamFlow(
   }
 
   // Stop at the first stall. Repeating a rejected proposal burns another
-  // round trip and leaves the same measured defects on screen.
+  // round trip and leaves the same measured defects on screen. An invalid
+  // patch is not a stall: its exact errors go back for one more round.
+  // "Measured problems" are re-measured on the scene before and after every
+  // round: what inspectScene finds, plus what the builder wrote that is still
+  // in the scene and still not built (normalising the scene again reports it,
+  // e.g. an op naming a missing part). An input dropped while a part was built
+  // leaves nothing to re-measure: it is sent back, and the trail says only
+  // whether a correction for that scene landed, never that it was fixed.
   const rounds = config.flowPromptOptions.allowScripts ? Math.max(0, Math.min(30, config.review3d ?? 2)) : 0;
   const query = (config.query ?? latestUserText(config.messages));
-  const measure = (sid: string) => { const sp = scenes.get(sid); if (!sp || sp.asset || sp.recipe) return [] as string[]; try { return inspectScene(sp).issues.filter((i) => i.severity !== "info").map((i) => `${i.severity === "error" ? "ERROR " : ""}${i.message}`); } catch { return [] as string[]; } };
+  const measure = (sid: string) => { const sp = scenes.get(sid); if (!sp || sp.asset || sp.recipe) return [] as string[]; try { return [...inspectScene(sp).issues.filter((i) => i.severity !== "info").map((i) => `${i.severity === "error" ? "ERROR " : ""}${i.message}`), ...stillLost(sp)]; } catch { return [] as string[]; } };
   const weigh = (list: string[]) => list.reduce((n, m) => n + (m.startsWith("ERROR ") ? 10 : 1), 0);
   const built = () => [...new Set(run.madeScenes.map((m) => m.id))].filter((sid) => scenes.has(sid));
-  let roundsRun = 0, firstCount = -1, lastCount = 0;
-  // apply computed patches through the same gate as the model's (validated, strictly better, nothing damaged)
-  const applyExact = async (sid: string, patches: Array<Record<string, unknown>>) => {
-    if (!patches.length) return 0;
-    const text = `<netra-ui use="scene3d" edit="${sid}">${JSON.stringify(patches)}</netra-ui>`;
-    return run.consumeRepairs((async function* () { yield text; })(), new Map([[sid, "geometry" as RepairPurpose]]));
-  };
+  let roundsRun = 0, firstCount = -1, lastCount = 0, droppedFirst = 0;
+  const dropped = new Map<string, string[]>();
   for (let round = 1; round <= Math.max(rounds, config.retryEdits && run.editFailures.length ? 1 : 0) && !config.abortSignal?.aborted; round++) {
     const fresh = run.editFailures.splice(0);
     const userFails = config.retryEdits && round === 1 ? fresh.filter((f) => !f.geometry) : [];
-    const lostNotes = new Map<string, string[]>();
-    for (const f of fresh.filter((x) => x.geometry)) lostNotes.set(f.id, [...(lostNotes.get(f.id) ?? []), ...f.messages.filter((m) => m.startsWith("not built as written"))]);
-    // geometry targets: every scene built this turn that still MEASURES a problem (re-measured now, after any accepted fix)
+    for (const f of fresh.filter((x) => x.geometry)) {
+      const sp = scenes.get(f.id), kept = new Set(sp ? stillLost(sp) : []);
+      const gone = f.messages.filter((m) => m.startsWith("not built as written") && !kept.has(m));
+      if (gone.length) { dropped.set(f.id, [...new Set([...(dropped.get(f.id) ?? []), ...gone])]); if (round === 1) droppedFirst += gone.length; }
+    }
+    // geometry targets: every scene built this turn that still MEASURES a problem (re-measured now, after any accepted fix) or has dropped inputs not yet answered
     const measured = new Map<string, string[]>();
-    if (rounds > 0) for (const sid of built()) { const m = measure(sid); if (m.length || lostNotes.get(sid)?.length) measured.set(sid, [...(lostNotes.get(sid) ?? []), ...m]); }
+    if (rounds > 0) for (const sid of built()) { const m = measure(sid); if (m.length || dropped.get(sid)?.length) measured.set(sid, m); }
     const looked = [...new Set([...userFails.map((f) => f.id), ...measured.keys()])].filter((sid) => scenes.has(sid)).slice(-2);
     if (!looked.length) break;
     const targets = new Map<string, RepairPurpose>();
     for (const sid of looked) {
       const failedEdits = userFails.filter((f) => f.id === sid);
-      targets.set(sid, failedEdits.some((f) => f.retryDelete) ? "scene-delete" : failedEdits.length ? "scene" : "geometry");
+      targets.set(sid, failedEdits.some((f) => f.retryDelete) ? "scene-delete" : failedEdits.length ? "scene" : dropped.get(sid)?.length ? "correction" : "geometry");
     }
     const before = looked.reduce((n, sid) => n + weigh(measured.get(sid) ?? []), 0), countBefore = looked.reduce((n, sid) => n + (measured.get(sid)?.length ?? 0), 0);
+    const droppedBefore = looked.reduce((n, sid) => n + (dropped.get(sid)?.length ?? 0), 0), editedBefore = run.edited.length;
     const id = `look-${round}`, label = round === 1 ? "Checking the 3D model" : `Checking again (round ${round})`;
     trail.start(id, label, "reviewer");
     try {
       const pictures = looked.map((sid) => { const sp = scenes.get(sid)!; return `--- scene id=${sid}${sp.title ? ` "${sp.title}"` : ""}${sp.plan ? `\nyour plan (hold the scene to it: every joint, mirror and repeat in it must exist): ${JSON.stringify(sp.plan).slice(0, 1500)}` : ""}\n${textViews(sp, 44).text}\n\nparts and measurements:\n${describeScene(sp, 2400)}`; }).join("\n\n");
-      // exact fixes computed from the real geometry: the model gets them as ready patches (numbers, not advice)
-      const exact = new Map(looked.map((sid) => [sid, exactFixes(scenes.get(sid)!)] as const));
       const lines = [
         ...userFails.map((f) => `- scene ${f.id}: ${f.messages.join("; ")}`),
+        ...looked.flatMap((sid) => (dropped.get(sid) ?? []).slice(0, 12).map((m) => `- scene ${sid}: ${m}`)),
         ...[...measured].filter(([sid]) => looked.includes(sid)).flatMap(([sid, list]) => list.slice(0, 12).map((m) => `- scene ${sid}: ${m}`)),
-        ...looked.map((sid) => run.repairNotes.get(sid)).filter(Boolean).map((n) => `- your last reply did not land: ${n}`),
-        ...looked.flatMap((sid) => (exact.get(sid) ?? []).map((x) => `- EXACT FIX for scene ${sid} (computed: ${x.ids.join(", ")} must move by [${x.move.join(", ")}] to touch "${x.to}"): ${JSON.stringify(x.patches)}`)),
+        ...looked.map((sid) => run.repairNotes.get(sid)).filter(Boolean).map((n) => `- your last reply did not land: ${n!.why}`),
       ];
       if (firstCount < 0) firstCount = countBefore;
       const fixes = await requestRepairs({
@@ -925,27 +961,37 @@ export async function streamFlow(
         messages: [
           ...config.messages,
           { role: "assistant", content: run.answerText.trim() || "I built the scene." },
-          { role: "user", content: `Measured problems (round ${round}):\n${lines.join("\n")}\n\nYou built this for the request: "${query.slice(0, 300)}". Here is how it actually looks (drawn as text from the real geometry: each letter is a part, see the legend; dots are empty space):\n\n${pictures}\n\nFix them: move floating parts onto what they belong to (and parent them), turn wrongly oriented parts with "axis", put hidden labelled parts where they can be seen, resend any rejected edit in full. A patch is applied only if the measured problems go down and nothing else is damaged. If moving a part did not fix it last time, rebuild that part another way (a different primitive, an anchor, a span, a parent) instead of nudging it again; if a repeated set is wrong, fix the one unit and its op; if a side is missing, mirror the side that exists. Reply ONLY with <netra-ui use="scene3d" edit="SCENE_ID">[patches]</netra-ui> blocks (ids that exist; prefer "axis", "span" and "@id.anchor" placement). No prose. Reply OK only if nothing is listed above.` },
+          { role: "user", content: `Measured problems (round ${round}):\n${lines.join("\n")}\n\nYou built this for the request: "${query.slice(0, 300)}". Here is how it actually looks (drawn as text from the real geometry: each letter is a part, see the legend; dots are empty space):\n\n${pictures}\n\nFix them: move floating parts onto what they belong to (and parent them), turn wrongly oriented parts with "axis", put hidden labelled parts where they can be seen, resend any rejected edit in full. A patch is applied only if it is valid, damages nothing and lowers the measured problems (a correction of what was not built as written may keep them level). If moving a part did not fix it last time, rebuild that part another way (a different primitive, an anchor, a span, a parent) instead of nudging it again; if a repeated set is wrong, fix the one unit and its op; if a side is missing, mirror the side that exists. Reply ONLY with <netra-ui use="scene3d" edit="SCENE_ID">[patches]</netra-ui> blocks (ids that exist; prefer "axis", "span" and "@id.anchor" placement). No prose. Reply OK only if nothing is listed above.` },
         ],
         temperature: 0.2,
       }, targets);
-      let after = looked.reduce((n, sid) => n + weigh(measure(sid)), 0);
-      // no progress from the model: apply the computed fixes ourselves (same gate), so floating parts are fixed whatever the model did
-      let appliedExact = 0;
-      if (countBefore && after >= before) for (const sid of looked) appliedExact += await applyExact(sid, exactFixes(scenes.get(sid)!).flatMap((x) => x.patches));
-      if (appliedExact) after = looked.reduce((n, sid) => n + weigh(measure(sid)), 0);
+      const after = looked.reduce((n, sid) => n + weigh(measure(sid)), 0);
       const countAfter = looked.reduce((n, sid) => n + measure(sid).length, 0);
+      const applied = new Set(run.edited.slice(editedBefore));
+      for (const sid of looked) if (applied.has(sid)) dropped.delete(sid);
+      const droppedAfter = looked.reduce((n, sid) => n + (dropped.get(sid)?.length ?? 0), 0);
       roundsRun = round; lastCount = countAfter;
-      const why = looked.map((sid) => run.repairNotes.get(sid)).find(Boolean);
+      const why = looked.map((sid) => run.repairNotes.get(sid)?.why).find(Boolean);
       const left = looked.flatMap((sid) => measure(sid)).slice(0, 2).map((m) => m.replace(/^ERROR /, "").slice(0, 70));
-      const detail = countBefore
-        ? after < before
-          ? `fixed ${countBefore - countAfter > 0 ? countBefore - countAfter : "some"} of ${countBefore} measured problems${appliedExact ? " (with computed exact fixes)" : ""}${countAfter ? `; ${countAfter} remain (${left.join("; ")})` : ""}`
-          : `no improvement: ${why ?? (fixes ? "the changes did not fix the measured problems" : "the model replied OK")}; ${countAfter} measured problem${countAfter === 1 ? "" : "s"} remain`
-        : fixes ? `${fixes} fix${fixes === 1 ? "" : "es"} applied` : `not applied: ${why ?? "nothing usable came back"}`;
-      trail.done(id, label, "reviewer", detail, countBefore && after >= before ? "error" : "done");
-      if (countBefore && after === 0) break;
-      if (after >= before) break;
+      const unapplied = why ?? (fixes ? "the changes did not apply" : "the model replied OK");
+      const parts = [
+        countBefore
+          ? after < before
+            ? `fixed ${countBefore - countAfter > 0 ? countBefore - countAfter : "some"} of ${countBefore} measured problems${countAfter ? `; ${countAfter} remain (${left.join("; ")})` : ""}`
+            : `no improvement: ${unapplied}; ${countAfter} measured problem${countAfter === 1 ? "" : "s"} remain`
+          : "",
+        droppedBefore
+          ? droppedAfter < droppedBefore
+            ? `${droppedBefore - droppedAfter} dropped input${droppedBefore - droppedAfter === 1 ? "" : "s"} sent back and answered by a correction (not re-measurable)`
+            : `${droppedBefore} dropped input${droppedBefore === 1 ? "" : "s"} sent back, no correction applied${countBefore ? "" : `: ${unapplied}`}`
+          : "",
+      ].filter(Boolean);
+      const detail = parts.length ? parts.join("; ") : fixes ? `${fixes} fix${fixes === 1 ? "" : "es"} applied` : `not applied: ${why ?? "nothing usable came back"}`;
+      const progress = after < before || droppedAfter < droppedBefore || (!countBefore && !droppedBefore && fixes > 0);
+      trail.done(id, label, "reviewer", detail, progress && after <= before ? "done" : "error");
+      if (after === 0 && droppedAfter === 0) break;
+      // a valid proposal that did not help is a stall; an invalid one goes back with its exact errors
+      if (!progress && !looked.some((sid) => run.repairNotes.get(sid)?.retry)) break;
     } catch {
       trail.done(id, label, "reviewer", "the check could not run", "error");
       break;
@@ -955,7 +1001,12 @@ export async function streamFlow(
   // the review in one line: how many rounds ran and what they achieved, measured
   if (roundsRun > 0 && firstCount >= 0) {
     trail.start("review-summary", "Review", "reviewer");
-    trail.done("review-summary", "Review", "reviewer", `${roundsRun} round${roundsRun === 1 ? "" : "s"}: ${firstCount} measured problem${firstCount === 1 ? "" : "s"} -> ${lastCount}${lastCount ? " left" : ", all fixed"}`, lastCount ? "error" : "done");
+    const droppedLeft = [...dropped.values()].reduce((n, list) => n + list.length, 0);
+    const said = [
+      firstCount ? `${firstCount} measured problem${firstCount === 1 ? "" : "s"} -> ${lastCount}${lastCount ? " left" : ", all fixed"}` : "",
+      droppedFirst ? `${droppedFirst} dropped input${droppedFirst === 1 ? "" : "s"} sent back, ${droppedLeft ? `${droppedLeft} unanswered` : "answered by a correction"}` : "",
+    ].filter(Boolean).join("; ");
+    trail.done("review-summary", "Review", "reviewer", `${roundsRun} round${roundsRun === 1 ? "" : "s"}: ${said || "nothing measured"}`, lastCount || droppedLeft ? "error" : "done");
   }
 
   let enriched = false;

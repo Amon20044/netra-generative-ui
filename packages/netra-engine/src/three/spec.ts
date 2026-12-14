@@ -1,5 +1,4 @@
 import {resolveDrivers,type ResolvedDriver} from "./drivers.js";
-import { resolveAuthoredFrames } from "./frames.js";
 import { deformShape, generateShape, shapeParameters, type Shape } from "./shapes.js";
 import { ENTITY_PATH, resolveOwnership, entityPaths } from "./entities.js";
 /**
@@ -13,12 +12,14 @@ import { isTrustedModuleUrl } from "../constants/trustedCdnHosts.js";
 import { applyOps, eulerToQuat, MAX_PARTS, qMul, rotateVec } from "./ops.js";
 /** Largest serialised scene (characters). Scenes are stored in cloud storage and referenced by pointer, so this is generous. */
 export const SCENE_MAX_CHARS = 480_000;
-import { sanitizeSdf } from "./sdf.generated.js";
+import { sanitizeSdf as sanitizeSdfJs } from "./sdf.generated.js";
+/** The SDF cleaner's signature (it is plain JavaScript): `notes` receives a line for everything it could not honour exactly. */
+const sanitizeSdf = sanitizeSdfJs as (node: unknown, budget?: { n: number }, depth?: number, notes?: string[] | null) => ReturnType<typeof sanitizeSdfJs>;
 import { sanitizeEdits } from "./meshkit.generated.js";
 import { resolveHierarchy } from "./hierarchy.js";
-import { applyRig, fixRotors, normalizeRig, type RigEntry } from "./rig.js";
-import { boxOf, halfExtents, localAnchor, orientedQuat, parseAxis, parseRef, resolveAttachments, worldAnimAxis, worldFrames, type Attachments } from "./anchors.js";
-import { applyModifiers, partShape, type SdfNode } from "./sdfParts.js";
+import { applyRig, normalizeRig, type RigEntry } from "./rig.js";
+import { boxOf, halfExtents, localAnchor, parseAxis, parseRef, resolveAttachments, worldAnimAxis, worldFrames, type Attachments, type Mate } from "./anchors.js";
+import { applyModifiers, partShape, validModifier, MAX_MODIFIERS, type SdfNode } from "./sdfParts.js";
 import { cleanLatex } from "../math/katex.js";
 import { RECIPES } from "./recipes.js";
 import { RECIPE_DESCS } from "./recipeDescs.js";
@@ -230,20 +231,11 @@ function normalizeVars(input: unknown): Scene3DVar[] {
     .filter((v): v is Scene3DVar => v !== null);
 }
 
-/** Closest asset id for a free-form name: exact, alias, then token overlap. Returns undefined if nothing is close. */
+/** The catalogue id an explicit "asset" value names: the id itself or one of its listed aliases. Nothing else is guessed. */
 export function predictAsset(name: unknown): string | undefined {
   const key = slug(name);
   if (!key) return undefined;
-  if (SCENE3D_ASSETS[key]) return key;
-  if (ASSET_ALIASES[key]) return ASSET_ALIASES[key];
-  const tokens = key.split("-");
-  for (const t of tokens) {
-    if (SCENE3D_ASSETS[t]) return t;
-    if (ASSET_ALIASES[t]) return ASSET_ALIASES[t];
-  }
-  // Substring matching only for real words: "a" is inside half the asset names and must never pick one.
-  if (key.length >= 4) for (const id of Object.keys(SCENE3D_ASSETS)) if (key.includes(id) || id.includes(key)) return id;
-  return undefined;
+  return SCENE3D_ASSETS[key] ? key : ASSET_ALIASES[key];
 }
 
 export interface Scene3DAnim {
@@ -313,6 +305,7 @@ export interface Scene3DPart {
   level?: number;
   /** One short sentence a beginner needs: what this part is or does (shown when its numbered label is clicked). */
   desc?: string;
+  mate?: Mate;
   /** Authoring (resolved into pos/quat/size, see anchors.ts): place at another part's anchor, "@id.end" or { at, offset }. */
   at?: string | { at: string; offset?: [number, number, number] };
   /** Authoring: a bar from A to B (points or anchor references): centre, direction and length are computed. */
@@ -370,8 +363,9 @@ export interface Scene3DPart {
   /** extrude: the outline as an SVG path ("M0 0 L2 0 A1 1 0 0 1 2 2 Z"); several closed subpaths, inner ones become holes. */
   svg?: string;
   /**
-   * What the part IS, so tools never have to guess from its name: "blade" (radiates from a hub), "vessel" (holds something: floor, open top),
-   * "duct" (open tube), "enclosure" (a casing or housing: drawn see-through so its contents show), "wheel", "shaft", "ground".
+   * What the part IS, so tools never have to guess from its name. Two roles change how a part behaves: "enclosure" (a casing or housing,
+   * drawn see-through so its contents show) and "ground" (fixed: never rigged, moved or exploded). "blade", "vessel", "duct", "wheel" and
+   * "shaft" are descriptions for tools and reviewers: no role ever changes a part's geometry or placement.
    */
   role?: (typeof SCENE3D_ROLES)[number];
   /**
@@ -614,6 +608,78 @@ function normalizeAnim(a: unknown): Scene3DAnim | undefined {
 }
 
 function normalizePart(raw: unknown, index: number, customMaterials: ReadonlySet<string>): Scene3DPart | null {
+  const part = buildPart(raw, index, customMaterials);
+  if (part) auditPart(raw as Record<string, unknown>, part, customMaterials);
+  return part;
+}
+
+/** Properties a part may be written with (its canonical keys, plus the input-only spellings the builder reads). */
+const PART_INPUT_KEYS: ReadonlySet<string> = new Set<string>(["id", "type", "group", "entity", "label", "desc", "parent", "level", "mate", "at", "span", "axis", "roll", "pivotAt", "pivotLocal", "attach", "seeThrough", "role", "up", "generator", "vertices", "faces", "holes", "svg", "stations", "sections", "bands", "arches", "caps", "crease", "mono", "steps", "code", "obj", "sag", "pointRefs", "link", "bulge", "size", "points", "path", "depth", "closed", "dir", "noise", "bevel", "sdf", "tree", "res", "smooth", "extent", "edit", "base", "modifiers", "pos", "rot", "quat", "scale", "material", "color", "shader", "from", "to", "speed", "phase", "anim"]);
+const SCALAR_FIELDS = ["bevel", "roll", "res", "smooth", "extent", "speed", "phase", "depth", "from", "to", "crease", "mono", "steps", "sag"] as const;
+const LIST_FIELDS = ["points", "vertices", "holes", "sections", "stations", "bands", "arches"] as const;
+const ANIM_INPUT_KEYS: ReadonlySet<string> = new Set(["type", "axis", "axisSpace", "axisVec", "inherited", "speed", "rollRadius", "amp", "radius", "phase", "plane", "rot", "y", "pivot", "bias", "center", "from", "to", "path"]);
+
+/**
+ * Nothing a model writes on a part is changed or dropped silently. After a part is built, every property it was written with is checked
+ * against what was built: a property that does not exist, a value that is not valid, a number outside its range (and the value used
+ * instead), a list cut at its limit, and a setting that does not combine with another one are each reported as "lost", so the author
+ * can correct it. Properties already reported by validation (pos, rot, quat, scale, size, axis, at, span, mate) are not repeated.
+ */
+function auditPart(raw: Record<string, unknown>, out: Scene3DPart, customMaterials: ReadonlySet<string>): void {
+  const id = out.id;
+  const say = (message: string) => noteRepair({ kind: "lost", id, message: `${id}: ${message}` });
+  const shown = (v: unknown) => text(typeof v === "string" ? `"${v}"` : JSON.stringify(v) ?? String(v), 40);
+  const built = out as unknown as Record<string, unknown>, base = (out.base ?? {}) as Record<string, unknown>;
+  const value = (k: string) => built[k] ?? base[k];
+  for (const k of Object.keys(raw)) if (!PART_INPUT_KEYS.has(k)) say(`"${k}" is not a part property, so it was ignored`);
+  const choices: Array<[string, string]> = [
+    ["material", `a material (${[...SCENE3D_MATERIALS.slice(0, 6), ...customMaterials].join(", ")}...)`],
+    ["color", `a colour written "#rrggbb"`],
+    ["shader", `a shader (${SCENE3D_SHADERS.join(", ")})`],
+    ["role", `a role (${SCENE3D_ROLES.join(", ")})`],
+    ["entity", `an entity path like "car/wheel"`],
+  ];
+  for (const [k, what] of choices) if (raw[k] !== undefined && raw[k] !== null && value(k) === undefined) say(`"${k}": ${shown(raw[k])} is not ${what}, so it was ignored`);
+  for (const k of SCALAR_FIELDS) {
+    const r = raw[k], v = value(k);
+    if (typeof r === "number" && Number.isFinite(r) && typeof v === "number" && Math.abs(v - r) > 1e-6 * Math.max(1, Math.abs(r)) && Math.round(r) !== v) say(`"${k}": ${r} is outside its range, so ${v} was used`);
+  }
+  if (typeof raw.scale === "number" && typeof out.scale === "number" && out.scale !== raw.scale) say(`"scale": ${raw.scale} is outside 0.01..50, so ${out.scale} was used`);
+  for (const k of LIST_FIELDS) {
+    const r = raw[k] ?? (k === "points" ? raw.path : undefined), v = value(k);
+    if (k === "points" && out.pointRefs) continue;
+    if (Array.isArray(r) && r.length && (!Array.isArray(v) || v.length < r.length)) say(`"${k}": ${Array.isArray(v) ? v.length : 0} of ${r.length} entries were kept (over the limit, or entries of the wrong shape)`);
+  }
+  if (raw.noise && typeof raw.noise === "object" && !out.noise) say(`"noise" does not combine with ${out.type === "mesh" ? "\"edit\"" : "\"modifiers\""}, so it was ignored`);
+  if (Array.isArray(raw.edit) && raw.edit.length) {
+    const kept = Array.isArray(out.edit) ? out.edit.length : 0;
+    if (!kept) say(`"edit" works on a box or a cylinder (this is a ${raw.type === "mesh" ? (base.type as string) : String(raw.type)}) with steps loopcut, bevel, subdivide, extrude or inset, so it was ignored`);
+    else if (kept < raw.edit.length) say(`"edit": ${raw.edit.length - kept} of ${raw.edit.length} steps were not valid and were skipped`);
+  }
+  if (Array.isArray(raw.modifiers) && raw.modifiers.length && !out.modifiers && raw.type !== "sdf") {
+    // Say why: an edit stack wins over modifiers, a type with no solid shape takes none, otherwise the list itself was not valid.
+    const why = out.type === "mesh" ? `do not combine with "edit" (the edit was used)` : partShape({ ...out, type: raw.type } as Scene3DPart) ? `were not valid (unknown "mod" or values)` : `do not apply to a ${String(raw.type)} (only a box, sphere, cylinder, cone, capsule, torus or pipe takes them)`;
+    say(`"modifiers" ${why}, so they were ignored`);
+  } else if (Array.isArray(raw.modifiers) && raw.modifiers.length && raw.type !== "sdf") {
+    const used = raw.modifiers.slice(0, MAX_MODIFIERS), bad = used.filter((m) => !validModifier(m)).length;
+    if (bad) say(`"modifiers": ${bad} of ${used.length} were not valid (unknown "mod" or values) and were skipped`);
+    if (raw.modifiers.length > MAX_MODIFIERS) say(`"modifiers": only the first ${MAX_MODIFIERS} of ${raw.modifiers.length} were applied`);
+  }
+  const a = raw.anim;
+  if (a !== undefined && a !== null) {
+    if (typeof a !== "object" || Array.isArray(a)) say(`"anim" must be an object like {"type":"spin","axis":"y"}`);
+    else {
+      const ao = a as Record<string, unknown>, an = (out.anim ?? {}) as unknown as Record<string, unknown>;
+      if (!out.anim) say(`"anim": type ${shown(ao.type)} is not one of ${SCENE3D_ANIMS.join(", ")}, so the part does not move`);
+      else {
+        for (const k of Object.keys(ao)) if (!ANIM_INPUT_KEYS.has(k)) say(`"anim.${k}" is not an anim property, so it was ignored`);
+        for (const k of ["speed", "amp", "radius", "phase", "y", "bias"]) { const r = ao[k], v = an[k]; if (typeof r === "number" && Number.isFinite(r) && typeof v === "number" && Math.abs(v - r) > 1e-6 * Math.max(1, Math.abs(r))) say(`"anim.${k}": ${r} is outside its range, so ${v} was used`); }
+      }
+    }
+  }
+}
+
+function buildPart(raw: unknown, index: number, customMaterials: ReadonlySet<string>): Scene3DPart | null {
   if (!raw || typeof raw !== "object") { noteRepair({ kind: "lost", message: `part #${index + 1} is not an object and was dropped` }); return null; }
   let p = raw as Record<string, unknown>;
   // A baked part (sdf or mesh) keeps the primitive it came from: re-derive from it, so its modifiers / edits can be changed and re-applied.
@@ -621,20 +687,53 @@ function normalizePart(raw: unknown, index: number, customMaterials: ReadonlySet
     const b = p.base as Record<string, unknown>;
     p = { ...p, type: b.type, size: b.size ?? p.size, bevel: b.bevel ?? p.bevel, sdf: undefined };
   }
-  // rope-like names are tubes along their points (a cable, wire or chain is never a ball)
-  if (typeof p.type === "string" && /^(rope|cable|wire|catenary|chain|line|polyline|spline|curve|path|hose|string|strand)$/i.test(p.type.trim())) p = { ...p, type: "tube" };
-  const type = pick(p.type, SCENE3D_PRIMS) ?? "sphere";
-  if (p.type !== undefined && type === "sphere" && p.type !== "sphere") noteRepair({ kind: "lost", id: typeof p.id === "string" ? p.id : undefined, message: `part ${typeof p.id === "string" ? `"${p.id}"` : `#${index + 1}`}: unknown type "${String(p.type).slice(0, 24)}" was drawn as a sphere (types: ${SCENE3D_PRIMS.join(", ")})` });
+  const label = typeof p.id === "string" || typeof p.id === "number" ? `"${p.id}"` : `#${index + 1}`;
+  const type = pick(p.type, SCENE3D_PRIMS);
+  // An unknown shape is never drawn as some other shape: the part is dropped and the author is told the vocabulary.
+  if (!type) { noteRepair({ kind: "lost", id: typeof p.id === "string" ? p.id : undefined, message: `part ${label}: ${p.type === undefined ? "no type" : `unknown type "${text(p.type, 24)}"`}; use one of ${SCENE3D_PRIMS.join(", ")}` }); return null; }
   // Only a string or number can name a part: an object would stringify to "[object Object]" and collide with every other one.
   const id = slug(typeof p.id === "string" || typeof p.id === "number" ? p.id : "", `part-${index + 1}`);
   const part: Scene3DPart = { id, type };
+  const finite = (v: unknown, n: number, bound = Infinity): v is number[] => Array.isArray(v) && v.length === n && v.every((x) => Number.isFinite(x) && Math.abs(x) <= bound);
+  const invalid = (message: string) => noteRepair({ kind: "lost", id, message: `${id}: ${message}` });
+  // "parent": null or "" is a root. A part that names itself as its parent has no frame to be placed in: like any unresolvable parent,
+  // it is not drawn at a guessed place.
+  if (p.parent !== undefined && p.parent !== null && p.parent !== "" && (!slug(p.parent) || slug(p.parent) === id)) { invalid(`"parent" must name another part, so it was not placed`); return null; }
+  if (p.pos !== undefined && !parseRef(p.pos) && !(p.pos && typeof p.pos === "object" && !Array.isArray(p.pos) && parseRef((p.pos as { at?: unknown }).at)) && !finite(p.pos, 3, 200)) invalid(`"pos" must be [x,y,z] (|v| <= 200) or an anchor like "@base.top"`);
+  if (p.rot !== undefined && !finite(p.rot, 3)) invalid(`"rot" must be [x,y,z] degrees`);
+  if (p.quat !== undefined && (!finite(p.quat, 4) || Math.hypot(...p.quat) < 1e-9)) invalid(`"quat" must be a non-zero [x,y,z,w]`);
+  if (p.scale !== undefined && !(typeof p.scale === "number" && p.scale >= 0.01 && p.scale <= 50) && !(finite(p.scale, 3, 50) && p.scale.every((x) => Math.abs(x) >= 0.01))) invalid(`"scale" must be a number or [x,y,z] with 0.01 <= |v| <= 50`);
+  if (p.axis !== undefined && !parseAxis(p.axis)) invalid(`"axis" must be x, y, z, -x, -y, -z or a non-zero [x,y,z]`);
+  if (p.at !== undefined && !parseRef(p.at) && !(p.at && typeof p.at === "object" && parseRef((p.at as { at?: unknown }).at))) invalid(`"at" must be an anchor like "@base.top" (a point goes in "pos")`);
+  if (p.span !== undefined && (!Array.isArray(p.span) || p.span.length !== 2 || !p.span.every((x) => finite(x, 3, 200) || parseRef(x)))) invalid(`"span" must be two points or anchors`);
+  // One placement and one orientation per part. When several are written, a fixed precedence decides (span, mate, at, pos for where it
+  // is; span, mate, axis, quat, rot for which way it faces) and the report says which one was used.
+  const given = (keys: string[]) => keys.filter((k) => (p as Record<string, unknown>)[k] !== undefined);
+  const placed = given(["span", "mate", "at", "pos"]), faced = given(["span", "mate", "axis", "quat", "rot"]);
+  if (placed.length > 1) invalid(`give one placement (pos, at, span or mate): "${placed[0]}" is used, ${placed.slice(1).map((k) => `"${k}"`).join(" and ")} ignored`);
+  if (faced.length > 1) invalid(`give one orientation (quat, rot, axis, mate or span; "roll" turns about the main axis): "${faced[0]}" is used, ${faced.slice(1).map((k) => `"${k}"`).join(" and ")} ignored`);
+  if (p.size !== undefined && (!Array.isArray(p.size) || p.size.length > 4 || !p.size.every((x) => Number.isFinite(x) && x >= 0.001 && x <= 80))) invalid(`"size" must be up to 4 numbers between 0.001 and 80`);
+  if (p.mate !== undefined) {
+    const m = p.mate as Record<string,unknown> | null;
+    const source = typeof m?.source === "string" && parseRef("@a."+m.source);
+    const rot = m?.rotation;
+    if (!m || typeof m.target !== "string" || !parseRef(m.target) || !source ||
+        (m.offset !== undefined && !finite(m.offset,3,200)) ||
+        (rot !== undefined && (!finite(rot,4) || !Number.isFinite(Math.hypot(...rot)) || Math.hypot(...rot) < 1e-9))) {
+      invalid(`"mate" needs {"target":"@part.anchor","source":"anchor"} with optional "offset":[x,y,z] and "rotation":[x,y,z,w]`);
+    } else {
+      part.mate = {target:m.target,source:source.anchor};
+      if (m.offset) part.mate.offset = vec3(m.offset)!;
+      if (Array.isArray(rot)) part.mate.rotation = rot.map(x=>x/Math.hypot(...rot)) as Mate["rotation"];
+    }
+  }
   if (p.group) part.group = slug(p.group, id);
   if (typeof p.entity === "string" && ENTITY_PATH.test(p.entity)) part.entity = p.entity;
   if (p.label) part.label = text(p.label, 32);
   if (p.desc) part.desc = text(p.desc, 160);
   if (typeof p.parent === "string" || typeof p.parent === "number") { const pa = slug(p.parent); if (pa && pa !== id) part.parent = pa; }
   // `level` is only ever written by normalisation: a part that carries it is already in world space (see `alreadyResolved`).
-  if (typeof p.level === "number" && Number.isFinite(p.level)) part.level = Math.max(0, Math.min(16, Math.round(p.level)));
+  if (typeof p.level === "number" && Number.isFinite(p.level)) part.level = Math.max(0, Math.min(MAX_PARTS - 1, Math.round(p.level)));
   if (Array.isArray(p.size)) part.size = p.size.slice(0, 4).map((v) => num(v, 0.001, 80, 1));
   if (type === "pipe") {
     const r = num(part.size?.[0], 0.002, 40, 0.5);
@@ -739,8 +838,10 @@ function normalizePart(raw: unknown, index: number, customMaterials: ReadonlySet
     if (part.points.length < 2) delete part.points;
   }
   if (type === "sdf") {
-    const tree = sanitizeSdf(p.sdf ?? p.tree);
-    if (!tree) { noteRepair({ kind: "lost", id: typeof p.id === "string" ? p.id : undefined, message: `part ${typeof p.id === "string" ? `"${p.id}"` : `#${index + 1}`}: its sdf tree is not valid, so it was dropped` }); return null; }
+    const why: string[] = [], who = typeof p.id === "string" ? `"${p.id}"` : `#${index + 1}`, id = typeof p.id === "string" ? p.id : undefined;
+    const tree = sanitizeSdf(p.sdf ?? p.tree, undefined, 0, why);
+    if (!tree) { noteRepair({ kind: "lost", id, message: `part ${who}: its sdf tree is not valid, so it was dropped${why.length ? ` (${why.slice(0, 4).join("; ")})` : ""}` }); return null; }
+    for (const w of why) noteRepair({ kind: "lost", id, message: `part ${who}: sdf ${w}` });
     part.sdf = tree;
   }
   if (p.res !== undefined) part.res = Math.round(num(p.res, 12, 110, 48));
@@ -761,7 +862,7 @@ function normalizePart(raw: unknown, index: number, customMaterials: ReadonlySet
   if (p.axis !== undefined) { const ax = parseAxis(p.axis); if (ax) part.axis = typeof p.axis === "string" ? p.axis.trim().toLowerCase() : ax; }
   if (p.roll !== undefined) part.roll = num(p.roll, -360, 360, 0);
   if (p.attach === false) part.attach = false;
-  if (p.seeThrough === false) part.seeThrough = false;
+  if (typeof p.seeThrough === "boolean") part.seeThrough = p.seeThrough;
   const role = pick(p.role, SCENE3D_ROLES); if (role) part.role = role;
   const pivotLocal = vec3(p.pivotLocal); if (pivotLocal) part.pivotLocal = pivotLocal;
   const animationPivot = p.anim && typeof p.anim === "object" ? (p.anim as { pivot?: unknown }).pivot : undefined;
@@ -789,32 +890,11 @@ function normalizePart(raw: unknown, index: number, customMaterials: ReadonlySet
     delete placed.size; delete placed.bevel; delete placed.noise;
     return placed;
   }
-  // A thin shell of a cylinder or cone is a duct, casing, nacelle, pipe or nozzle: open at both ends, built EXACTLY as a lathe ring.
-  // (An SDF shell caps the ends, hides what is inside, and breaks into noise when the wall is thinner than a voxel.)
-  const only = Array.isArray(p.modifiers) && p.modifiers.length === 1 ? (p.modifiers[0] as Record<string, unknown> | null) : null;
-  if (only && only.mod === "shell" && (part.type === "cylinder" || part.type === "cone") && Array.isArray(part.size)) {
-    const s = part.size as number[];
-    const rBot = part.type === "cone" ? (s[0] ?? 0.5) : (s[1] ?? s[0] ?? 0.5), h = part.type === "cone" ? (s[1] ?? 1) : (s[2] ?? 1);
-    const rTop = part.type === "cone" ? Math.max(0.02, rBot * 0.35) : (s[0] ?? 0.5);
-    const t = num(only.t, 0.004, Math.max(0.005, Math.min(rTop, rBot) * 0.9), 0.05);
-    if (t <= 0.25 * Math.max(rTop, rBot)) {
-      const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
-      // A vessel (glass, cup, jar, bucket, tank...) keeps its floor and opens at the top; everything else is open at both ends.
-      const vessel = part.role ? part.role === "vessel" : /glass|cup|mug|beaker|jar|bottle|bucket|pot\b|vase|bowl|tank|tumbler|vessel|flask|container|pail|basin|tub\b|kettle|can\b/i.test(`${part.id} ${part.group ?? ""} ${part.label ?? ""}`);
-      const pts: [number, number][] = vessel
-        ? [[0, r4(-h / 2)], [r4(rBot), r4(-h / 2)], [r4(rTop), r4(h / 2)], [r4(Math.max(0, rTop - t)), r4(h / 2)], [r4(Math.max(0, rBot - t)), r4(-h / 2 + t)], [0, r4(-h / 2 + t)]]
-        : [[r4(Math.max(0, rBot - t)), r4(-h / 2)], [r4(rBot), r4(-h / 2)], [r4(rTop), r4(h / 2)], [r4(Math.max(0, rTop - t)), r4(h / 2)], [r4(Math.max(0, rBot - t)), r4(-h / 2)]];
-      const ring: Scene3DPart = { ...part, type: "lathe", points: pts };
-      noteRepair({ kind: "fixed", id: part.id, message: `"${part.id}": a thin shell of a ${part.type} was built as an exact ${vessel ? "vessel with a floor" : "open tube"} (lathe) so what is inside stays visible` });
-      delete ring.size; delete ring.bevel; delete ring.noise;
-      return ring;
-    }
-  }
   // Modifiers turn any primitive into an SDF solid (rounded, hollow, twisted, tapered...): the shape is the primitive, the placement stays on the part.
   if (Array.isArray(p.modifiers) && p.modifiers.length) {
     if(part.generator && part.vertices) {
       try {
-        if(p.modifiers.length>12) throw Error("Too many modifiers");
+        if(p.modifiers.length>MAX_MODIFIERS) throw Error("Too many modifiers");
         part.modifiers=p.modifiers.map(m=>roundDeep(cleanJson(m,0)) as Record<string,unknown>);
         part.vertices=deformShape(part.vertices,part.modifiers);
         return part;
@@ -827,7 +907,7 @@ function normalizePart(raw: unknown, index: number, customMaterials: ReadonlySet
     if (shape) {
       const clean = sanitizeSdf(applyModifiers(shape, p.modifiers) as SdfNode);
       if (clean) {
-        const placed: Scene3DPart = { ...part, type: "sdf", sdf: clean, base: { type: part.type, ...(part.size ? { size: part.size } : {}), ...(part.bevel !== undefined ? { bevel: part.bevel } : {}) }, modifiers: (p.modifiers as unknown[]).slice(0, 12).map((m) => cleanJson(m, 0)).filter((m): m is Record<string, unknown> => !!m && typeof m === "object") };
+        const placed: Scene3DPart = { ...part, type: "sdf", sdf: clean, base: { type: part.type, ...(part.size ? { size: part.size } : {}), ...(part.bevel !== undefined ? { bevel: part.bevel } : {}) }, modifiers: (p.modifiers as unknown[]).slice(0, MAX_MODIFIERS).map((m) => cleanJson(m, 0)).filter((m): m is Record<string, unknown> => !!m && typeof m === "object") };
         delete placed.size; delete placed.bevel; delete placed.noise;
         return placed;
       }
@@ -853,7 +933,7 @@ function normalizeSystem(params: Record<string, unknown>): Record<string, unknow
   return { nodes, edges };
 }
 
-const PART_KEYS = ["id", "type", "group", "entity", "label", "desc", "parent", "level", "at", "span", "axis", "roll", "pivotAt", "pivotLocal", "attach", "seeThrough", "role", "up", "generator", "vertices", "faces", "holes", "svg", "stations", "sections", "bands", "arches", "caps", "crease", "mono", "steps", "code", "obj", "sag", "pointRefs", "link", "size", "points", "depth", "closed", "dir", "noise", "bevel", "sdf", "res", "smooth", "extent", "edit", "base", "modifiers", "pos", "rot", "quat", "scale", "material", "color", "shader", "from", "to", "speed", "phase", "anim"] as const;
+const PART_KEYS = ["id", "type", "group", "entity", "label", "desc", "parent", "level", "mate", "at", "span", "axis", "roll", "pivotAt", "pivotLocal", "attach", "seeThrough", "role", "up", "generator", "vertices", "faces", "holes", "svg", "stations", "sections", "bands", "arches", "caps", "crease", "mono", "steps", "code", "obj", "sag", "pointRefs", "link", "size", "points", "depth", "closed", "dir", "noise", "bevel", "sdf", "res", "smooth", "extent", "edit", "base", "modifiers", "pos", "rot", "quat", "scale", "material", "color", "shader", "from", "to", "speed", "phase", "anim"] as const;
 const round6 = (v: number) => Math.round(v * 1e6) / 1e6;
 const roundDeep = (v: unknown): unknown => (typeof v === "number" ? round6(v) : Array.isArray(v) ? v.map(roundDeep) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, roundDeep(x)])) : v);
 
@@ -942,86 +1022,81 @@ function normalizeTimeline(v: unknown): Scene3DTimeline | undefined {
   return { duration: num(o.duration, 0.5, 600, last), ...(o.loop === false ? { loop: false } : {}), tracks };
 }
 
-const AUTHORING_KEYS = ["at", "span", "axis", "roll", "pivotAt", "attach"] as const;
+const AUTHORING_KEYS = ["mate", "at", "span", "axis", "roll", "pivotAt", "attach"] as const;
 
-/**
- * World-space authoring to parent-local: a child written where it really is (the knob on the door, the tail on the fuselage) keeps that
- * place and follows its parent from then on. Only numeric placement converts: anchors ("@door.front") already mean a place on the parent.
- * A pivot written in world space converts the same way.
- */
-function worldToLocal(parts: Scene3DPart[]): Scene3DPart[] {
-  const byId = new Map(parts.map((p) => [p.id, p]));
-  const quatOf = (p: Scene3DPart) => (p.quat && p.quat.length === 4 ? (p.quat as [number, number, number, number]) : eulerToQuat((p.rot ?? [0, 0, 0]) as [number, number, number]));
-  const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
-  return parts.map((c) => {
-    const P = c.parent ? byId.get(c.parent) : undefined;
-    // Parts placed by anchors ("at", "span") are already placed on their parent; plain numbers convert, and so does an "axis".
-    if (!P || !Array.isArray(c.pos) || c.at || c.span || (P.pos !== undefined && !Array.isArray(P.pos))) return c;
-    // a parent with no pos sits at the origin; a parent turned by "axis" / "roll" carries its children with that turn once it resolves
-    const pp = (Array.isArray(P.pos) ? P.pos : [0, 0, 0]) as number[], qp = orientedQuat(P), inv: [number, number, number, number] = [-qp[0], -qp[1], -qp[2], qp[3]];
-    const toLocal = (v: number[]) => rotateVec(inv, [(v[0] ?? 0) - (pp[0] ?? 0), (v[1] ?? 0) - (pp[1] ?? 0), (v[2] ?? 0) - (pp[2] ?? 0)]).map(r6) as [number, number, number];
-    const out: Scene3DPart = { ...c, pos: toLocal(c.pos as number[]) };
-    if (c.quat || c.rot || P.quat || P.rot || P.axis !== undefined || P.roll) {
-      const q = qMul(inv, quatOf(c));
-      out.quat = [r6(q[0]), r6(q[1]), r6(q[2]), r6(q[3])];
-      delete out.rot;
-    }
-    if (c.anim?.pivot && Array.isArray(c.anim.pivot)) out.anim = { ...c.anim, pivot: toLocal(c.anim.pivot as number[]) };
-    // "axis" stays as written: attachments read it as a WORLD direction and express it in the parent's frame themselves
-    return out;
-  });
-}
-
-/**
- * A cone that is plainly a force or motion arrow (its role, id, group or label says arrow, force, lift, thrust, drag, weight, velocity...)
- * is only an arrowhead: it becomes a real arrow, tail and shaft behind the same tip, pointing the same way. Reported as fixed.
- */
-const ARROWISH = /\b(arrow|force|lift|thrust|drag|weight|gravity|velocity|accel|vector|normal|tension|friction|momentum|reaction|push|pull|current|field|flow)\b/i;
-const NOT_ARROW = /\b(nose|tip|radome|cone|exhaust|flame|plume|roof|spire|funnel|beak|tooth|horn|volcano|mountain|tree|hat|nozzle|cap)\b/i;
-function arrowsFromCones(parts: Scene3DPart[]): Scene3DPart[] {
-  return parts.map((p) => {
-    if (p.type !== "cone" || p.shader) return p;
-    const words = `${p.id} ${p.group ?? ""} ${p.label ?? ""}`.replace(/[-_]/g, " ");
-    if (!ARROWISH.test(words) || NOT_ARROW.test(words)) return p;
-    const r = Number(p.size?.[0] ?? 0.1), h = Number(p.size?.[1] ?? 0.3);
-    if (!(r > 0 && h > 0) || r > 0.6) return p;
-    const q = (p.quat && p.quat.length === 4 ? p.quat : eulerToQuat((p.rot ?? [0, 0, 0]) as [number, number, number])) as [number, number, number, number];
-    const axis = rotateVec(q, [0, 1, 0]), c = (p.pos ?? [0, 0, 0]) as number[];
-    const L = Math.max(h * 2.6, 0.5), tip = [0, 1, 2].map((i) => (c[i] ?? 0) + axis[i]! * (h / 2));
-    noteRepair({ kind: "fixed", id: p.id, message: `"${p.id}" was only an arrowhead (a cone): it is now a full arrow with a shaft, same tip and direction` });
-    const out: Scene3DPart = { ...p, type: "arrow", size: [Math.round(Math.max(0.012, r * 0.37) * 1e4) / 1e4], pos: tip.map((v, i) => Math.round((v - axis[i]! * L) * 1e5) / 1e5) as [number, number, number], dir: [0, Math.round(L * 1e4) / 1e4, 0] };
-    return out;
-  });
-}
-
-/** Resolve every part's attachments (anchors, spans, axes, roll, pivot references) into plain pos / quat / size. */
-function attachAll(parts: Scene3DPart[]): Scene3DPart[] {
+/** The relations a part declares (anchors, spans, mates, axes, roll, pivot anchors), keyed by part id, for the resolver. */
+function attachmentsOf(parts: Scene3DPart[]): Map<string, Attachments> {
   const attach = new Map<string, Attachments>();
   for (const p of parts) {
-    if (!(p.at || p.span || p.axis !== undefined || p.roll !== undefined || p.pivotAt)) continue;
-    attach.set(p.id, { ...(p.at ? { at: p.at as Attachments["at"] } : {}), ...(p.span ? { span: p.span as Attachments["span"] } : {}), ...(p.axis !== undefined ? { axis: p.axis } : {}), ...(p.roll !== undefined ? { roll: p.roll } : {}), ...(p.pivotAt ? { pivotRef: p.pivotAt as Attachments["pivotRef"] } : {}) });
+    if (!(p.mate || p.at || p.span || p.axis !== undefined || p.roll !== undefined || p.pivotAt)) continue;
+    attach.set(p.id, { ...(p.mate ? { mate: p.mate } : {}), ...(p.at ? { at: p.at as Attachments["at"] } : {}), ...(p.span ? { span: p.span as Attachments["span"] } : {}), ...(p.axis !== undefined ? { axis: p.axis } : {}), ...(p.roll !== undefined ? { roll: p.roll } : {}), ...(p.pivotAt ? { pivotRef: p.pivotAt as Attachments["pivotRef"] } : {}) });
   }
-  if (!attach.size) return parts;
-  // Placed at another part's anchor = attached to it (how a person rigs a model): it becomes that part's child, so moving, exploding or
-  // animating the base carries it along. Only when the part has no parent of its own and that would not make a cycle.
+  return attach;
+}
+
+/**
+ * Ownership rule of the language: a part placed with "at" on another part becomes that part's child (it moves, explodes and animates
+ * with it) unless it names its own parent or says "attach": false. A link that would close a loop is not made.
+ */
+function linkOwnership(parts: Scene3DPart[]): Scene3DPart[] {
   const byId = new Map(parts.map((p) => [p.id, p]));
   const isAncestor = (maybe: string, of: string): boolean => {
-    let cur = byId.get(of)?.parent, guard = 0;
-    while (cur && guard++ < 64) { if (cur === maybe) return true; cur = byId.get(cur)?.parent; }
+    let cur = byId.get(of)?.parent;
+    for (let hops = 0; cur && hops <= parts.length; hops++) { if (cur === maybe) return true; cur = byId.get(cur)?.parent; }
     return false;
   };
-  const linked = parts.map((p) => {
+  return parts.map((p) => {
     const atRef = typeof p.at === "string" ? p.at : p.at && typeof p.at === "object" && typeof (p.at as { at?: unknown }).at === "string" ? (p.at as { at: string }).at : "";
-    const at = atRef ? /^@([\w-]+)/.exec(atRef.trim()) : null;
-    const ref = at?.[1];
+    const ref = atRef ? parseRef(atRef)?.id : undefined;
     if (!ref || p.parent || ref === p.id || !byId.has(ref) || isAncestor(p.id, ref) || p.attach === false) return p;
     const next = { ...p, parent: ref };
     byId.set(p.id, next);
     return next;
   });
-  const resolved = resolveAttachments(linked, attach);
-  for (const r of resolved.report) noteRepair({ kind: "lost", id: r.id, message: `${r.message} (placed at the origin instead)` });
-  return resolved.parts.map(stripAuthoring);
+}
+
+/**
+ * "space":"world" authoring, rewritten once into the one convention the pipeline and the stored edit graph use (parent-local, as a
+ * three.js Object3D): a child's numeric pos, its orientation and a numeric anim pivot become values in its parent's frame
+ * (p_local = R(q_P)^-1 (x_w - P_w), q_local = q_P^-1 q_w). Relations ("at", "span", "mate", "axis", "roll", "pivotAt") mean the same in
+ * both conventions and stay as written. Parent frames come from the dependency-ordered resolver, so a parent that is itself placed by an
+ * anchor converts its children correctly. A part that cannot be placed is left as written: the resolving pass reports and drops it.
+ */
+function toLocalAuthoring(parts: Scene3DPart[], worldIds: ReadonlySet<string>): Scene3DPart[] {
+  if (!worldIds.size) return parts;
+  const linked = linkOwnership(parts);
+  const { frames } = resolveAttachments(linked, attachmentsOf(linked), worldIds);
+  const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
+  return parts.map((p, i) => {
+    const parent = linked[i]!.parent;
+    const F = worldIds.has(p.id) && parent ? frames.get(parent) : undefined;
+    if (!F) return p;
+    const inv: [number, number, number, number] = [-F.quat[0], -F.quat[1], -F.quat[2], F.quat[3]];
+    const toLocal = (v: number[]) => rotateVec(inv, [(v[0] ?? 0) - F.pos[0], (v[1] ?? 0) - F.pos[1], (v[2] ?? 0) - F.pos[2]]).map(r6) as [number, number, number];
+    const out: Scene3DPart = { ...p };
+    if (Array.isArray(p.pos)) out.pos = toLocal(p.pos as number[]);
+    // A span, mate or axis states the orientation in world terms in both modes: it stays as written, and no rotation is added beside it.
+    if (p.span === undefined && p.mate === undefined && p.axis === undefined) {
+      const own = p.quat && p.quat.length === 4 ? (p.quat as [number, number, number, number]) : eulerToQuat((p.rot ?? [0, 0, 0]) as [number, number, number]);
+      const q0 = qMul(inv, own), n = Math.hypot(q0[0], q0[1], q0[2], q0[3]) || 1, q = [q0[0] / n, q0[1] / n, q0[2] / n, q0[3] / n];
+      out.quat = [r6(q[0]!), r6(q[1]!), r6(q[2]!), r6(q[3]!)];
+      delete out.rot;
+    }
+    if (p.anim?.pivot && Array.isArray(p.anim.pivot)) out.anim = { ...p.anim, pivot: toLocal(p.anim.pivot as number[]) };
+    return out;
+  });
+}
+
+/**
+ * Resolve every part's placement (parent frames, anchors, spans, mates, axes, roll, pivot references) into plain parent-local pos / quat
+ * / size, after the ownership rule (`linkOwnership`). A part whose placement cannot be evaluated (a missing parent or anchor, a cycle)
+ * is removed together with everything that depends on it, and each one is reported: nothing is drawn at a guessed position.
+ */
+function attachAll(parts: Scene3DPart[]): Scene3DPart[] {
+  const linked = linkOwnership(parts);
+  const resolved = resolveAttachments(linked, attachmentsOf(linked));
+  for (const r of resolved.report) noteRepair({ kind: "lost", id: r.id, message: r.message });
+  return resolved.parts.filter((p) => !resolved.unresolved.has(p.id)).map(stripAuthoring);
 }
 
 function stripAuthoring(p: Scene3DPart): Scene3DPart {
@@ -1085,221 +1160,6 @@ function resolveTrackPaths(parts: Scene3DPart[], tl: Scene3DTimeline): void {
     if (out.length >= 2) { t.path = out.slice(0, 160); if (!ok || items.length > 1 || typeof items[0] === "string") noteRepair({ kind: "fixed", id: t.target, message: `track "${t.target}" follows ${items.map((i) => (typeof i === "string" ? i : "a path piece")).join(" → ")} as one continuous path` }); }
     else delete t.path;
   }
-}
-
-/** A part's box in scene coordinates (its own box rotated and scaled). Null for shapes without a size-based box. */
-function worldBox(p: Scene3DPart): { lo: number[]; hi: number[] } | null {
-  // shapes whose extent only the renderer knows (generated meshes, OBJ text, SDF solids without a base) are not guessed
-  if (p.type === "proc" || p.type === "obj" || (p.type === "sdf" && !p.base)) return null;
-  const { c: off, h } = boxOf(p);
-  const sc = Array.isArray(p.scale) ? p.scale : typeof p.scale === "number" ? [p.scale, p.scale, p.scale] : [1, 1, 1];
-  const q = (p.quat && p.quat.length === 4 ? p.quat : eulerToQuat((p.rot ?? [0, 0, 0]) as [number, number, number])) as [number, number, number, number];
-  const ext = [0, 0, 0];
-  for (let k = 0; k < 3; k++) {
-    const col = rotateVec(q, [k === 0 ? 1 : 0, k === 1 ? 1 : 0, k === 2 ? 1 : 0]);
-    for (let j = 0; j < 3; j++) ext[j]! += Math.abs(col[j]!) * Math.abs(h[k]! * (sc[k] ?? 1));
-  }
-  const o = rotateVec(q, [off[0] * (sc[0] ?? 1), off[1] * (sc[1] ?? 1), off[2] * (sc[2] ?? 1)]), p0 = (p.pos ?? [0, 0, 0]) as number[];
-  const c = [p0[0]! + o[0]!, p0[1]! + o[1]!, p0[2]! + o[2]!];
-  return { lo: [0, 1, 2].map((j) => c[j]! - ext[j]!), hi: [0, 1, 2].map((j) => c[j]! + ext[j]!) };
-}
-
-/**
- * A moving assembly takes what is fixed to it. A track that moves a car (or a group "car") would leave its wheels, fan and thrusters
- * behind when the author forgot to parent them. Parts that sit within the moving assembly's box, are smaller than it, have no parent
- * and no motion of their own are attached to it, so the whole vehicle moves as one. The ground, ramps, roads (ribbons) and planes are
- * never picked up. Reported as a fix.
- */
-function attachRiders(parts: Scene3DPart[], tl: Scene3DTimeline): Scene3DPart[] {
-  const SPECIAL = new Set(["camera", "sky", "stars", "ground", "clouds"]);
-  // movers: keyframed tracks, and parts that swing on a hinge (a door, a lid, a lever): what is mounted on them must move with them
-  const swingers = parts.filter((p) => p.anim && p.anim.type === "swing" && !p.anim.inherited && !p.parent).map((p) => ({ target: p.id, keys: [], swing: true }) as unknown as Scene3DTimeline["tracks"][number]);
-  // a linked part (a muscle, a connecting rod) is driven by its two anchors: it never carries riders, and never becomes one
-  const linked = new Set(parts.filter((p) => p.link).map((p) => p.id));
-  const movers = [...tl.tracks.filter((t) => !SPECIAL.has(t.target) && !linked.has(t.target) && (t.path || (t.keys ?? []).some((k) => k.pos || k.rot || k.along !== undefined || k.scale !== undefined))), ...swingers];
-  if (!movers.length) return parts;
-  const out = parts.map((p) => ({ ...p }));
-  const membersOf = (target: string) => {
-    const ids = new Set(out.filter((p) => p.id === target || p.group === target).map((p) => p.id));
-    for (let grew = true; grew;) { grew = false; for (const p of out) if (p.parent && ids.has(p.parent) && !ids.has(p.id)) { ids.add(p.id); grew = true; } }
-    return ids;
-  };
-  const moving = new Set<string>();
-  const sets = movers.map((t) => { const ids = membersOf(t.target); ids.forEach((i) => moving.add(i)); return { t, ids }; });
-  // anything another track MOVES keeps its own motion (a track that only fades a part, like a jet plume, still lets it ride along)
-  const targeted = new Set(movers.flatMap((t) => out.filter((p) => p.id === t.target || p.group === t.target).map((p) => p.id)));
-  // a part with its own track that only turns, scales or fades in place (landing gear retracting, a flap deflecting) still rides its
-  // body: its own motion then happens in the body's frame. Only parts that travel on their own (pos keys, a path) stay independent.
-  const travels = new Set(tl.tracks.filter((t) => t.path || (t.keys ?? []).some((k) => k.pos || k.along !== undefined)).flatMap((t) => out.filter((p) => p.id === t.target || p.group === t.target).map((p) => p.id)));
-  const byIdR = new Map(out.map((q) => [q.id, q]));
-  const vol = (b: { lo: number[]; hi: number[] }) => [0, 1, 2].reduce((v, j) => v * Math.max(1e-6, b.hi[j]! - b.lo[j]!), 1);
-  for (const { t, ids } of sets) {
-    if(t.scope) continue; // explicit motion selections never infer extra riders
-    const picked: string[] = [];
-    // in rounds until nothing new attaches: what is mounted on a rider rides too (an engine on the wing on the fuselage)
-    for (let round = 0; round < 6; round++) {
-      const members = out.filter((p) => ids.has(p.id));
-      const boxes = members.map((m) => ({ m, b: worldBox(m) })).filter((x): x is { m: Scene3DPart; b: { lo: number[]; hi: number[] } } => x.b !== null);
-      if (!boxes.length) break;
-      const lo = [0, 1, 2].map((j) => Math.min(...boxes.map((x) => x.b.lo[j]!))), hi = [0, 1, 2].map((j) => Math.max(...boxes.map((x) => x.b.hi[j]!)));
-      const size = Math.max(hi[0]! - lo[0]!, hi[1]! - lo[1]!, hi[2]! - lo[2]!);
-      const pad = [0, 1, 2].map((j) => 0.1 * (hi[j]! - lo[j]!) + 0.02 * size);
-      const root = boxes.slice().sort((a, b) => vol(b.b) - vol(a.b))[0]!.m;
-      const atJoint = !!root.parent;
-      const eps = 0.02 * size;
-      let added = 0;
-      for (const p of out) {
-        if (p.entity || root.entity || ids.has(p.id) || (moving.has(p.id) && !targeted.has(p.id)) || travels.has(p.id) || p.parent || p.link || p.anim && p.anim.type !== "spin" || p.type === "ribbon" || p.type === "plane" || p.role === "ground") continue;
-        if (round === 0 && targeted.has(p.id) && !ids.has(p.id) && p.id === t.target) continue;
-        const b = worldBox(p);
-        if (!b) continue;
-        // a body moving through the world (a vehicle root, no parent) carries everything mounted on it that is smaller than itself (wings
-        // ride the fuselage); a part turning at a joint (it has a parent: a limb, a lid) carries only clearly smaller things, so a
-        // neighbouring bone or panel of similar size never rides it
-        if (Math.max(b.hi[0]! - b.lo[0]!, b.hi[1]! - b.lo[1]!, b.hi[2]! - b.lo[2]!) > (atJoint ? 0.6 : 0.95) * size) continue;
-        const c = [0, 1, 2].map((j) => (b.lo[j]! + b.hi[j]!) / 2);
-        const inside = round === 0 && c.every((v, j) => v >= lo[j]! - pad[j]! && v <= hi[j]! + pad[j]!);
-        // what it touches: the member whose box meets it (its true mount: the engine's wing, not the fuselage)
-        const touching = boxes.filter((x) => [0, 1, 2].every((j) => b.lo[j]! <= x.b.hi[j]! + eps && b.hi[j]! >= x.b.lo[j]! - eps)).sort((x, y) => vol(x.b) - vol(y.b));
-        const mounted = touching.length > 0 && vol(b) < 0.25 * vol({ lo, hi });
-        // a swinging part (door, lid, lever) only takes small things mounted on its surface: never a body it merely overlaps (hips at a leg)
-        if ((t as { swing?: boolean }).swing ? !mounted : !inside && !mounted) continue;
-        const carrier = touching[0]?.m ?? root;
-        // never a cycle: the part must not already be an ancestor of what it would ride
-        { let cur: string | undefined = carrier.id, guard = 0, cyc = false; while (cur && guard++ < 64) { if (cur === p.id) { cyc = true; break; } cur = byIdR.get(cur)?.parent; } if (cyc) continue; }
-        p.parent = carrier.id;
-        p.level = (carrier.level ?? 0) + 1;
-        moving.add(p.id); ids.add(p.id); picked.push(p.id); added++;
-      }
-      if (!added) break;
-    }
-    if (picked.length) noteRepair({ kind: "fixed", id: t.target, message: `${picked.slice(0, 6).join(", ")}${picked.length > 6 ? ` and ${picked.length - 6} more` : ""} sat on the moving "${t.target}" without being attached; they now move with it` });
-  }
-  return out;
-}
-
-/** Ids and groups the timeline and the steps refer to by name. */
-/**
- * Floating islands: a small group of details that touches nothing (an exhaust and its cap hovering over the hood, a badge off the
- * door) is moved, as one piece, onto the part it belongs to: the smallest move that makes them touch. Parts are "connected" when their
- * boxes touch, so wheels joined through axles are never moved; parts whose shape cannot be boxed count as touching everything. Anything
- * that moves, arrows, flames and deliberate gaps (orbits, far labels) are left alone.
- */
-function snapDetails(parts: Scene3DPart[], moving: Set<string>): Scene3DPart[] {
-  if (parts.length < 3 || parts.length > 160) return parts;
-  const boxes = parts.map((p) => worldBox(p));
-  if (boxes.some((b) => !b)) return parts; // an unmeasurable shape could be what holds an island: do not guess
-  const n = parts.length, root = parts.map((_, k) => k);
-  const find = (k: number): number => (root[k] === k ? k : (root[k] = find(root[k]!)));
-  const touch = (a: { lo: number[]; hi: number[] }, b: { lo: number[]; hi: number[] }, e = 0.02) => [0, 1, 2].every((k) => a.lo[k]! <= b.hi[k]! + e && b.lo[k]! <= a.hi[k]! + e);
-  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) if (touch(boxes[a]!, boxes[b]!)) root[find(a)] = find(b);
-  const vol = (b: { lo: number[]; hi: number[] }) => [0, 1, 2].reduce((v, k) => v * Math.max(1e-6, b.hi[k]! - b.lo[k]!), 1);
-  const comps = new Map<number, number[]>();
-  for (let k = 0; k < n; k++) comps.set(find(k), [...(comps.get(find(k)) ?? []), k]);
-  if (comps.size < 2) return parts;
-  const mainRoot = find(boxes.map((b, k) => [vol(b!), k] as const).sort((x, y) => y[0] - x[0])[0]![1]);
-  const index = new Map(parts.map((p, k) => [p.id, k]));
-  const shift = new Map<number, number[]>();
-  for (const [r, members] of comps) {
-    if (r === mainRoot) continue;
-    if (members.some((k) => { const p = parts[k]!; return p.entity || p.role === "ground" || p.anim || moving.has(p.id) || moving.has(p.group ?? "") || p.type === "arrow" || p.shader || p.type === "plane"; })) continue;
-    const anchor = members.map((k) => parts[k]!).find((p) => p.parent && index.has(p.parent) && find(index.get(p.parent)!) !== r);
-    if (!anchor) continue;
-    const pb = boxes[index.get(anchor.parent!)!]!, ib = { lo: [0, 1, 2].map((k) => Math.min(...members.map((m) => boxes[m]!.lo[k]!))), hi: [0, 1, 2].map((k) => Math.max(...members.map((m) => boxes[m]!.hi[k]!))) };
-    const sizeP = Math.max(...[0, 1, 2].map((k) => pb.hi[k]! - pb.lo[k]!)), sizeI = Math.max(...[0, 1, 2].map((k) => ib.hi[k]! - ib.lo[k]!));
-    if (sizeI > sizeP * 0.5) continue;
-    const sep = [0, 1, 2].map((k) => (pb.lo[k]! > ib.hi[k]! ? pb.lo[k]! - ib.hi[k]! : ib.lo[k]! > pb.hi[k]! ? -(ib.lo[k]! - pb.hi[k]!) : 0));
-    const gap = Math.hypot(sep[0]!, sep[1]!, sep[2]!);
-    if (gap < 1e-3 || gap > sizeP * 0.25) continue;
-    const d = sep.map((v) => (v === 0 ? 0 : v + Math.sign(v) * Math.min(0.01, sizeI * 0.05)));
-    for (const m of members) shift.set(m, d);
-    noteRepair({ kind: "fixed", id: anchor.id, message: `${members.map((m) => `"${parts[m]!.id}"`).join(", ")} floated ${gap.toFixed(2)} away from "${anchor.parent}", touching nothing: moved onto it` });
-  }
-  if (!shift.size) return parts;
-  return parts.map((p, k) => { const d = shift.get(k); if (!d || !Array.isArray(p.pos)) return p; const c = p.pos as number[]; return { ...p, pos: [c[0]! + d[0]!, c[1]! + d[1]!, c[2]! + d[2]!].map((v) => Math.round(v * 1e5) / 1e5) as [number, number, number] }; });
-}
-
-/**
- * Symmetry completion. A part that is clearly ONE SIDE of a pair (its name says left/right, l/r, fl/fr/rl/rr, port/starboard, or the plan
- * declares a mirror axis and it is a wheel, wing, leg, arm, door, mirror, light, fin, engine...) whose twin is missing gets its exact
- * mirror image, with its children. A twin counts as present when any part of the same shape and size sits at the mirrored position,
- * whatever it is called (a mirror op names copies its own way). Builds only what is provably missing; reported as fixed.
- */
-const SIDE_SWAP: Record<string, string> = { left: "right", right: "left", l: "r", r: "l", port: "starboard", starboard: "port", fl: "fr", fr: "fl", rl: "rr", rr: "rl", bl: "br", br: "bl", ml: "mr", mr: "ml", lf: "rf", rf: "lf", lr: "rr", lb: "rb", rb: "lb" };
-const PAIRED = /\b(wheel|wheels|tyre|tire|wing|wings|leg|legs|arm|arms|door|doors|mirror|headlight|light|lamp|fin|fins|engine|engines|nacelle|intake|ear|eye|hand|foot|feet|shoulder|hip|knee|elbow|track|ski|pontoon|float|stabiliser|stabilizer|aileron|flap|rudder)\b/i;
-function completeSymmetry(parts: Scene3DPart[], plan: unknown): Scene3DPart[] {
-  if (parts.length < 2 || parts.length >= MAX_PARTS) return parts;
-  const planAxis = plan && typeof plan === "object" ? String((plan as { symmetry?: unknown }).symmetry ?? "").toLowerCase().match(/\b([xyz])\b/)?.[1] : undefined;
-  const tokens = (id: string) => id.toLowerCase().split(/[-_]/);
-  const sideOf = (id: string) => tokens(id).some((t) => SIDE_SWAP[t]);
-  const swapName = (id: string) => id.split(/([-_])/).map((t) => SIDE_SWAP[t.toLowerCase()] ?? t).join("");
-  const byId = new Map(parts.map((p) => [p.id, p]));
-  const kids = new Map<string, Scene3DPart[]>();
-  for (const p of parts) if (p.parent) kids.set(p.parent, [...(kids.get(p.parent) ?? []), p]);
-  const pos = (p: Scene3DPart) => (Array.isArray(p.pos) ? (p.pos as number[]) : [0, 0, 0]);
-  const size = Math.max(...[0, 1, 2].map((k) => { const v = parts.map((p) => pos(p)[k]!); return Math.max(...v) - Math.min(...v); }), 0.1);
-  const extent = (k: number) => { const v = parts.map((p) => pos(p)[k]!); return Math.max(...v) - Math.min(...v); };
-  const lateral = extent(0) >= extent(2) ? 2 : 0;
-  const same = (a: Scene3DPart, b: Scene3DPart) => a.type === b.type && JSON.stringify(a.size ?? null) === JSON.stringify(b.size ?? null);
-  const added: Scene3DPart[] = [], notes: string[] = [];
-  const taken = new Set(parts.map((p) => p.id));
-  for (const p of parts) {
-    // roots of a side only (a child of a sided part is copied with it)
-    if (p.parent && (sideOf(p.parent) || PAIRED.test(`${byId.get(p.parent)?.id ?? ""} ${byId.get(p.parent)?.group ?? ""}`))) continue;
-    const sided = sideOf(p.id), paired = !!planAxis && PAIRED.test(`${p.id} ${p.group ?? ""} ${p.label ?? ""}`.replace(/[-_]/g, " "));
-    if (!sided && !paired) continue;
-    if (p.anim && p.anim.type !== "spin") continue;
-    // the mirror plane is the OBJECT's (the centre of the assembly this part belongs to), never the scene's: two tables side by side
-    // each have their own. A loose part with no parent is not one side of anything.
-    if (!p.parent) continue;
-    let top = p, guard = 0;
-    while (top.parent && byId.get(top.parent) && guard++ < 64) top = byId.get(top.parent)!;
-    const members = parts.filter((q) => { let c: Scene3DPart | undefined = q, g2 = 0; while (c && c.parent && g2++ < 64) c = byId.get(c.parent); return (c ?? q).id === top.id; });
-    const centre = [0, 1, 2].map((k) => { const v = members.map((q) => pos(q)[k]!); return (Math.min(...v) + Math.max(...v)) / 2; });
-    const P = pos(p);
-    // left/right pairs mirror across the LATERAL axis: the horizontal axis across the object's length (z for a car or plane along x)
-    const k = planAxis ? { x: 0, y: 1, z: 2 }[planAxis as "x" | "y" | "z"] : lateral;
-    const off = P[k]! - centre[k]!;
-    if (Math.abs(off) < 0.04 * size) continue; // on the plane of symmetry: its own twin
-    const mirrorPos = P.slice(); mirrorPos[k] = 2 * centre[k]! - P[k]!;
-    const tol = 0.03 * size + 0.01;
-    const swapped = sided ? swapName(p.id) : "";
-    const unsided = sided ? p.id.split(/([-_])/).filter((seg) => !SIDE_SWAP[seg.toLowerCase()]).join("").replace(/^[-_]+|[-_]+$/g, "").replace(/[-_]{2,}/g, "-") : "";
-    const exists = parts.concat(added).some((o) => {
-      if (o === p || !same(o, p)) return false;
-      if (Math.hypot(...[0, 1, 2].map((j) => pos(o)[j]! - mirrorPos[j]!)) < tol) return true;
-      // An opposite-sided counterpart already exists on the other side of the plane (even if phased 180 deg, like bicycle cranks or walking limbs).
-      if (sided && (o.id === swapped || (unsided && o.id === unsided))) {
-        const oOff = pos(o)[k]! - centre[k]!;
-        if (oOff * off < 0) return true;
-      }
-      return false;
-    });
-    if (exists) continue;
-    const reflect = (q: Scene3DPart, nid: string, parent?: string): Scene3DPart => {
-      const qp = pos(q).slice(); qp[k] = 2 * centre[k]! - qp[k]!;
-      const qq = (q.quat && q.quat.length === 4 ? q.quat : eulerToQuat((q.rot ?? [0, 0, 0]) as [number, number, number])) as [number, number, number, number];
-      const rq: [number, number, number, number] = [k === 0 ? qq[0] : -qq[0], k === 1 ? qq[1] : -qq[1], k === 2 ? qq[2] : -qq[2], qq[3]];
-      const sc = Array.isArray(q.scale) ? [...(q.scale as number[])] : typeof q.scale === "number" ? [q.scale, q.scale, q.scale] : [1, 1, 1];
-      sc[k] = -(sc[k] ?? 1);
-      const out: Scene3DPart = { ...q, id: nid, pos: qp.map((v) => Math.round(v * 1e5) / 1e5) as [number, number, number], quat: rq.map((v) => Math.round(v * 1e5) / 1e5) as [number, number, number, number], scale: sc as [number, number, number] };
-      delete out.rot; delete out.label;
-      if (parent !== undefined) out.parent = parent;
-      if (q.anim?.pivot) { const pv = (q.anim.pivot as number[]).slice(); pv[k] = 2 * centre[k]! - pv[k]!; out.anim = { ...q.anim, pivot: pv as [number, number, number] }; }
-      return out;
-    };
-    const unique = (base: string) => { let id = base, n = 2; while (taken.has(id)) id = `${base}-${n++}`; taken.add(id); return id; };
-    const twinId = unique(sided ? swapName(p.id) : `${p.id}-mirror`);
-    const twinParent = p.parent && byId.has(swapName(p.parent)) ? swapName(p.parent) : p.parent;
-    added.push(reflect(p, twinId, twinParent));
-    const walk = (src: Scene3DPart, dst: string) => { for (const c of kids.get(src.id) ?? []) { const cid = unique(sideOf(c.id) ? swapName(c.id) : `${c.id}-mirror`); added.push(reflect(c, cid, dst)); walk(c, cid); } };
-    walk(p, twinId);
-    notes.push(`"${p.id}" had no mirror twin: added "${twinId}" (mirrored across ${"xyz"[k]})`);
-    if (parts.length + added.length >= MAX_PARTS) break;
-  }
-  if (!added.length) return parts;
-  noteRepair({ kind: "fixed", message: notes.slice(0, 6).join("; ") + (notes.length > 6 ? `; and ${notes.length - 6} more` : "") });
-  return [...parts, ...added];
 }
 
 /**
@@ -1367,34 +1227,6 @@ function resolveLinks(parts: Scene3DPart[]): Scene3DPart[] {
 }
 const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
 
-function referencedIds(raw: Record<string, unknown>): Set<string> {
-  const out = new Set<string>();
-  const tl = raw.timeline as { tracks?: Array<{ target?: unknown }> } | undefined;
-  for (const t of Array.isArray(tl?.tracks) ? tl!.tracks : []) if (typeof t?.target === "string") out.add(slug(t.target));
-  for (const st of Array.isArray(raw.steps) ? (raw.steps as Array<{ focus?: unknown }>) : []) for (const f of Array.isArray(st?.focus) ? st.focus : [st?.focus]) if (typeof f === "string") out.add(slug(f));
-  return out;
-}
-
-/** Copies that landed exactly on an existing part (a mirror of parts already on both sides) are dropped: same type, size, place and look. */
-function dropDuplicates(parts: Scene3DPart[], referenced: Set<string> = new Set()): Scene3DPart[] {
-  // Everything that defines the part except who it is: same shape, size, profile, place, turn and look.
-  const key = (p: Scene3DPart) => { const { id: _i, group: _g, label: _l, desc: _d, parent: _p, level: _v, ...rest } = p; return JSON.stringify(rest, (k, v) => (typeof v === "number" ? Math.round(v * 1000) / 1000 : v)); };
-  const seen = new Map<string, string>(), out: Scene3DPart[] = [], keptFor = new Map<string, string>();
-  for (const p of parts) {
-    // a part that is named by the timeline or a step (a particle with its own track) is never merged away
-    if (p.label || p.anim || referenced.has(p.id) || (p.group && referenced.has(p.group))) { out.push(p); continue; }
-    const k = key(p), first = seen.get(k);
-    if (first) { keptFor.set(p.id, first); continue; }
-    seen.set(k, p.id);
-    out.push(p);
-  }
-  if (!keptFor.size) return parts;
-  const dropped = [...keptFor.keys()];
-  noteRepair({ kind: "fixed", message: `${dropped.length} part${dropped.length === 1 ? "" : "s"} (${dropped.slice(0, 4).join(", ")}) landed exactly on existing parts (a mirror or copy of parts already there) and were removed` });
-  // children of a removed copy hang on the part it duplicated
-  return out.map((p) => (p.parent && keptFor.has(p.parent) ? { ...p, parent: keptFor.get(p.parent) } : p));
-}
-
 function finishMotion(keepComputed: boolean, parts: Scene3DPart[]): Scene3DPart[] {
   const frames = worldFrames(parts, new Set(), true); // after the hierarchy pass: pos / quat are world
   const byId = new Map(parts.map((p) => [p.id, p]));
@@ -1435,11 +1267,20 @@ export function normalizeScene3DReport(input: unknown): { spec: Scene3DSpec | nu
 
 /** Clamp, repair and bound an untrusted scene spec. Returns null when there is nothing to draw. Never throws. */
 export function normalizeScene3D(input: unknown): Scene3DSpec | null {
+  if (typeof input === "string") {
+    try { input = JSON.parse(input); } catch { return null; }
+  }
+  return normalizeScene(input);
+}
+
+function normalizeScene(input: unknown): Scene3DSpec | null {
   try {
     const raw = (typeof input === "string" ? JSON.parse(input) : input) as Record<string, unknown> | null;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
 
     const asset = raw.asset !== undefined ? predictAsset(raw.asset) : undefined;
+    if (raw.asset !== undefined && !asset) noteRepair({ kind: "lost", message: `"${text(raw.asset, 40)}" is not a catalogue asset: use one of the listed ids, or build it from parts` });
+    if (raw.space !== undefined && raw.space !== "world" && raw.space !== "local") noteRepair({ kind: "lost", message: `"space" must be "world" or "local"; read as "local"` });
     // A scene that carries its authoring graph is rebuilt from the graph (so normalising a normalised scene gives the same scene).
     const graphIn = raw.graph && typeof raw.graph === "object" && !Array.isArray(raw.graph) ? (raw.graph as Record<string, unknown>) : null;
     const partsIn = Array.isArray(graphIn?.parts) ? (graphIn?.parts as unknown[]) : Array.isArray(raw.parts) ? raw.parts : [];
@@ -1473,18 +1314,11 @@ export function normalizeScene3D(input: unknown): Scene3DSpec | null {
     addMaterials(raw.materials, true);
     const makePart = (part: unknown, index: number) => normalizePart(part, index, customMaterials);
     const madeParts = partsIn.slice(0, MAX_PARTS).map(makePart).filter((p): p is Scene3DPart => p !== null);
-    // "space":"world" (how a modeller works: Blender's "parent, keep transform"): every number is where the part really is in the world;
-    // "parent" only says what moves with what. Converted here to the parent's frame, so the rest of the pipeline is unchanged.
-    // "space":"world" says it; when the scene does not say, the frame the model meant is MEASURED: the reading in which children touch their
-    // parents wins (models write either way, and the wrong reading puts a forearm under the floor or a radius above the shoulder)
-    // only a freshly authored scene is inferred: a stored graph or an already-resolved scene is in a settled frame
-    // (a stored graph is already parent-local: converting it again would move every child by its parent's offset a second time)
-    const fresh = !graphIn && !madeParts.some((q) => q.level !== undefined);
-    const framed = fresh ? resolveAuthoredFrames(madeParts, raw.space === "world" ? "world" : raw.space === "local" ? "local" : undefined) : null;
-    // ops are read in world frames only when the scene's own children were (a recipe's parts follow the recipe's own "space")
-    const userWorld = raw.space === "world" || (framed?.prior === "world" && framed.converted > 0);
-    const userParts = framed ? framed.parts : madeParts;
-    if (framed?.flipped.length) noteRepair({ kind: "fixed", id: framed.flipped[0], message: `${framed.flipped.slice(0, 6).map((id) => `"${id}"`).join(", ")}${framed.flipped.length > 6 ? ` and ${framed.flipped.length - 6} more` : ""} ${framed.flipped.length > 1 ? "were" : "was"} written as ${framed.prior === "world" ? "an offset from the parent" : "a world position"}, unlike the rest of the scene: read that way so ${framed.flipped.length > 1 ? "they sit" : "it sits"} on ${framed.flipped.length > 1 ? "their parents" : "its parent"}` });
+    // The scene's declared "space" is the only thing that decides how a child's numbers are read (see resolveAttachments):
+    // "local" (default, as in three.js) = offsets in the parent's frame; "world" = where the part is in the scene.
+    const userParts = madeParts;
+    // A stored authoring graph is already parent-local (see toLocalAuthoring): only fresh parts are read by the declared space.
+    const userWorld = !graphIn && raw.space === "world";
     if (!asset && !userParts.length && !hasSystem && !rawOps.length) {
       // A live scene starts empty: the stream fills it in.
       return raw.live === true ? { height: Math.round(num(raw.height, 240, 560, 380)), live: true } : null;
@@ -1504,18 +1338,21 @@ export function normalizeScene3D(input: unknown): Scene3DSpec | null {
     if (recipe?.materials) { addMaterials(recipe.materials, false); if (Object.keys(defs).length) spec.materials = defs; }
     const descs = finalAsset ? RECIPE_DESCS[finalAsset] : undefined;
     const recipeMade = recipe ? recipe.parts.map(makePart).filter((p): p is Scene3DPart => p !== null).map((p) => (p.label && !p.desc && descs?.[p.group ?? p.id] ? { ...p, desc: descs[p.group ?? p.id] } : p)) : [];
-    const recipeParts = (recipe as { space?: string } | undefined)?.space === "world" ? worldToLocal(recipeMade) : recipeMade;
+    const recipeWorld = (recipe as { space?: string } | undefined)?.space === "world";
     const uniqueParts = (list: Scene3DPart[]): Scene3DPart[] => {
       const seen = new Set<string>();
       return list.map((p) => {
         let id = p.id, k = 1;
         while (seen.has(id)) id = `${p.id}-${++k}`;
         seen.add(id);
-        if (id !== p.id) noteRepair({ kind: "fixed", id, message: `two parts were both called "${p.id}": the second is now "${id}"` });
+        if (id !== p.id) noteRepair({ kind: "lost", id, message: `two parts were both called "${p.id}": the second is now "${id}", so references to "${p.id}" mean the first` });
         return id === p.id ? p : { ...p, id };
       });
     };
-    const preOps = uniqueParts([...recipeParts, ...userParts]);
+    // One coordinate convention from here on: parts written in scene coordinates (a "world" scene or recipe) are rewritten parent-local.
+    const named = uniqueParts([...recipeMade, ...userParts]);
+    const worldIds = new Set(named.filter((_, i) => (i < recipeMade.length ? recipeWorld : userWorld)).map((p) => p.id));
+    const preOps = toLocalAuthoring(named, worldIds);
     const allOps = [...(recipe?.ops ?? []), ...rawOps];
     // 1. attachments (anchors, spans, axes) become plain numbers, 2. ops expand and combine (copying whole subtrees),
     // 3. local transforms compose into world transforms, 4. motion axes and rigid-body motion inheritance.
@@ -1524,18 +1361,19 @@ export function normalizeScene3D(input: unknown): Scene3DSpec | null {
     const alreadyResolved = !graphIn && preOps.some((q) => q.parent && q.level !== undefined) && !preOps.some((q) => q.at || q.span || q.axis !== undefined || q.pivotAt);
     // An authored scene is rebuilt from its stored graph (rounded parts) on the next pass: build from the same rounded parts now, so the
     // second pass computes from identical numbers (idempotence to the last digit).
-    const storesGraph = !alreadyResolved && (allOps.length > 0 || preOps.some((q) => q.parent || q.at || q.span || q.axis !== undefined || q.roll !== undefined || q.pivotAt));
+    const storesGraph = !alreadyResolved && (allOps.length > 0 || preOps.some((q) => q.parent || q.mate || q.at || q.span || q.axis !== undefined || q.roll !== undefined || q.pivotAt));
+    if (allOps.length > 40) noteRepair({ kind: "lost", message: `${allOps.length} ops were written; only the first 40 run` });
     const attached = alreadyResolved ? preOps : attachAll(storesGraph ? preOps.map(canonPart) : preOps);
     const compose = (list: Scene3DPart[]) => (alreadyResolved ? list : resolveHierarchy(list));
     // Ops on a world-space scene (a recipe or parts written in world coordinates) place copies in world frames; the stored graph says so.
-    const worldOps = !alreadyResolved && (userWorld || (recipe as { space?: string } | undefined)?.space === "world" || graphIn?.world === true);
-    const composed = resolveOwnership(compose(uniqueParts(applyOps(attached, allOps, { resolved: alreadyResolved, makePart, world: worldOps }).slice(0, MAX_PARTS))));
+    const worldOps = !alreadyResolved && (userWorld || recipeWorld || graphIn?.world === true);
+    const composed = resolveOwnership(compose(uniqueParts(applyOps(attached, allOps.slice(0, 40), { resolved: alreadyResolved, makePart, world: worldOps }).slice(0, MAX_PARTS))));
     const rawTl = raw.timeline ?? (recipe as { timeline?: unknown } | undefined)?.timeline;
     const tlTargets = new Set<string>(((rawTl as { tracks?: Array<{ target?: unknown }> } | undefined)?.tracks ?? []).map((t) => (typeof t?.target === "string" ? slug(t.target) : "")).filter(Boolean));
     const rig = normalizeRig(raw.rig ?? (recipe as { rig?: unknown } | undefined)?.rig);
-    const parts = finishMotion(alreadyResolved, fixRotors(applyRig(dropDuplicates(alreadyResolved ? composed : resolveLinks(snapDetails(arrowsFromCones(completeSymmetry(composed, raw.plan)), tlTargets)), referencedIds(raw)), rig))).map(stripAuthoring).map(canonPart);
+    const parts = finishMotion(alreadyResolved, applyRig(alreadyResolved ? composed : resolveLinks(composed), rig)).map(stripAuthoring).map(canonPart);
     const authoredOps = allOps.slice(0, 40).map((o) => cleanJson(o, 0)).filter((o): o is Record<string, unknown> => !!o && typeof o === "object" && !Array.isArray(o));
-    if (!alreadyResolved && (authoredOps.length || preOps.some((q) => q.parent || q.at || q.span || q.axis !== undefined || q.roll !== undefined || q.pivotAt))) spec.graph = { parts: preOps.map(canonPart), ops: authoredOps, ...(worldOps ? { world: true } : {}) };
+    if (!alreadyResolved && (authoredOps.length || preOps.some((q) => q.parent || q.mate || q.at || q.span || q.axis !== undefined || q.roll !== undefined || q.pivotAt))) spec.graph = { parts: preOps.map(canonPart), ops: authoredOps, ...(worldOps ? { world: true } : {}) };
     // Ops that produced nothing (and no asset) leave nothing to draw: say so instead of returning an empty scene.
     if (!finalAsset && !parts.length) return null;
     if (recipe) {
@@ -1655,7 +1493,6 @@ export function normalizeScene3D(input: unknown): Scene3DSpec | null {
       }
     }
     if (tl && spec.parts?.length) resolveTrackPaths(spec.parts, tl);
-    if (spec.parts?.length && !alreadyResolved && !raw.drivers && (tl || spec.parts.some((p) => p.anim?.type === "swing"))) spec.parts = attachRiders(spec.parts, tl ?? ({ duration: 0, tracks: [] } as unknown as Scene3DTimeline));
     if(raw.drivers!==undefined){
       try{
         const links=resolveDrivers(raw.drivers,spec.parts??[]);
@@ -1678,7 +1515,11 @@ export function normalizeScene3D(input: unknown): Scene3DSpec | null {
       const v = (spec as unknown as Record<string, unknown>)[key];
       if (v !== undefined) ordered[key] = v;
     }
-    if (JSON.stringify(ordered).length > SCENE_MAX_CHARS) { delete ordered.graph; if (JSON.stringify(ordered).length > SCENE_MAX_CHARS) return null; }
+    if (JSON.stringify(ordered).length > SCENE_MAX_CHARS) {
+      delete ordered.graph;
+      if (JSON.stringify(ordered).length > SCENE_MAX_CHARS) { noteRepair({ kind: "lost", message: `the scene is larger than ${SCENE_MAX_CHARS} characters` }); return null; }
+      noteRepair({ kind: "lost", message: "the authoring graph was too large to keep, so later edits rebuild from the expanded parts" });
+    }
     return ordered as unknown as Scene3DSpec;
   } catch {
     return null;
@@ -1690,207 +1531,4 @@ export function buildSceneCatalog(): string {
   return Object.entries(SCENE3D_ASSETS)
     .map(([id, a]) => `- ${id}: ${a.summary} Groups: ${a.groups.join(", ")}.${a.params ? ` params ${a.params}` : ""}`)
     .join("\n");
-}
-
-/**
- * A verified catalogue model as a PATTERN for the modeler: how such a thing is rigged (the root, what attaches where, in what order) and
- * proportioned, as compact world-space lines (one per group; repeats counted). The modeler builds its own model procedurally from it.
- * Only recipes (built from the same parts language); simulations and engine-drawn assets are not patterns.
- */
-/** Built-in models tested to build right every time; when the subject names one exactly, the modeler uses it instead of rebuilding it. */
-export const VERIFIED_MODELS = ["jet-engine", "heart", "falcon-9", "tesla-roadster", "fighter-jet", "bullet-train", "human-arm", "bicycle", "brain", "neuron", "mitochondria"] as const;
-
-/**
- * The verified model a subject names exactly ("jet engine", "turbofan", "human heart", "Falcon 9"), or undefined. Exact names and aliases
- * only (longest phrase first), never a loose guess: "a car engine" must not become a car body.
- */
-export function verifiedModel(subject: string): string | undefined {
-  const words = slug(subject).split("-").filter(Boolean);
-  for (let n = Math.min(3, words.length); n >= 1; n--) for (let i = 0; i + n <= words.length; i++) {
-    const k = words.slice(i, i + n).join("-"), c = SCENE3D_ASSETS[k] ? k : ASSET_ALIASES[k];
-    if (c && (VERIFIED_MODELS as readonly string[]).includes(c)) return c;
-  }
-  return undefined;
-}
-
-/** Words in a question that switch on a verified model's options (the ramp stunt, the X-ray view). */
-const PARAM_CUES: Record<string, Record<string, RegExp>> = {
-  "tesla-roadster": { ramp: /\b(ramp|stunt|flip|upside|loop|half-?pipe)\b/i, xray: /\b(x-?ray|inside|internal|internals|battery|motors?|suspension|chassis|under the (skin|body))\b/i },
-};
-
-/** The modeler's instruction when a verified model exists: use the asset, write the title, labels and steps around its groups. */
-export function verifiedModelNote(id: string, question = ""): string {
-  const a = SCENE3D_ASSETS[id];
-  const cues = PARAM_CUES[id], on = cues ? Object.keys(cues).filter((k) => cues[k]!.test(question)) : [];
-  if (on.length) return `VERIFIED MODEL: a tested "${id}" model exists (${a?.summary ?? ""}). USE IT, do not rebuild it from parts: {"asset":"${id}","params":{${on.map((k) => `"${k}":true`).join(",")}},"title":"..."${on.includes("ramp") ? "}. Leave \"steps\" out: the model brings narration timed to its own motion." : `,"labels":"all","steps":[3 to 5 narrated steps whose focus is from: ${(a?.groups ?? []).join(", ")}]}.`} Only if the question names something it lacks, add those few parts in "parts" (world space, attached to what carries them).`;
-  return `VERIFIED MODEL: a tested "${id}" model exists (${a?.summary ?? ""}). USE IT, do not rebuild it from parts: {"asset":"${id}",${a?.params ? `"params":${a.params} (set only what the question asks for),` : ""}"title":"...","labels":"all","steps":[3 to 5 narrated steps whose focus is from: ${(a?.groups ?? []).join(", ")}]}. Only if the question names something it lacks, add those few parts in "parts" (world space, attached to what carries them).`;
-}
-
-export function rigPattern(subject: string): string | undefined {
-  const words = slug(subject).split("-").filter(Boolean);
-  let id: string | undefined;
-  const isRecipe = (c: string | undefined) => !!c && !!SCENE3D_ASSETS[c]?.recipe;
-  // exact names and aliases first, longest phrase first ("human arm" is the arm, not a person); then word-by-word guesses
-  for (let n = Math.min(3, words.length); n >= 1 && !id; n--) for (let i = 0; i + n <= words.length && !id; i++) { const k = words.slice(i, i + n).join("-"), c = SCENE3D_ASSETS[k] ? k : ASSET_ALIASES[k]; if (isRecipe(c)) id = c; }
-  for (let n = Math.min(3, words.length); n >= 1 && !id; n--) for (let i = 0; i + n <= words.length && !id; i++) { const c = predictAsset(words.slice(i, i + n).join("-")); if (isRecipe(c)) id = c; }
-  if (!id) return undefined;
-  const spec = normalizeScene3D({ asset: id });
-  const parts = spec?.parts ?? [];
-  if (!parts.length) return undefined;
-  const r = (v: unknown) => (Array.isArray(v) ? `[${(v as number[]).map((x) => +Number(x).toFixed(2)).join(",")}]` : "");
-  const groups = new Map<string, Scene3DPart[]>();
-  // small rigs list every part (each joint matters); larger ones one line per group
-  for (const p of parts) { const key = parts.length <= 14 ? p.id : p.group ?? p.id; groups.set(key, [...(groups.get(key) ?? []), p]); }
-  const lines: string[] = [];
-  for (const [g, list] of groups) {
-    const p = list[0]!;
-    const lk = p.link && !Array.isArray(p.link) ? (p.link as { a: { id: string }; b: { id: string }; bulge?: boolean }) : null;
-    lines.push(`${g}${list.length > 1 ? ` x${list.length}` : ""}: ${p.type}${lk ? ` LINK ${lk.a.id} -> ${lk.b.id}${lk.bulge ? " (bulge)" : ""}` : p.parent ? ` on ${p.parent}` : " (root)"} at ${r(p.pos)}${p.size ? ` size ${r(p.size)}` : ""}${p.pivotLocal ? ` hinge pivot ${r(p.pivotLocal)}` : ""}${p.type === "loft" && p.stations ? ` stations ${p.stations.length}` : ""}`);
-    if (lines.length >= 28) break;
-  }
-  const motion = spec?.timeline?.tracks?.length ? `\nmotion: ${spec.timeline.tracks.map((t) => `${t.target} ${(t.keys ?? []).map((k) => (k.rot ? `rot ${r(k.rot)}` : k.pos ? `pos ${r(k.pos)}` : "")).filter(Boolean).slice(0, 3).join(" -> ")}`).join("; ")}` : "";
-  return `PATTERN (a verified ${id} rig, world space, y up, metres-ish: follow its structure and proportions, build your own for this request):\n${lines.join("\n")}${motion}`;
-}
-
-/**
- * A request that pins a hinge or pivot to the origin ("hinge at local origin", "pivot at the origin") is an acceptance criterion, not a
- * suggestion: models tend to stand the object on a floor, which moves the pivot up by half its height. The finished scene is moved as a
- * whole (parts, pivots, path waypoints, camera keys and the authoring graph's roots, so later edits keep it) until that pivot point is
- * exactly (0,0,0). Returns the move made, or null when nothing was asked or it is already there.
- */
-export function honourRequestedOrigin(spec: Scene3DSpec, request: string | undefined): { spec: Scene3DSpec; moved: number[] } | null {
-  if (!request || !spec.parts?.length) return null;
-  const asks = /\b(hinge|hinged|pivot|pivots|axle|joint)\b[^.;]{0,60}?\b(at|on|about|through)\s+(the\s+)?(local\s+|world\s+)?origin\b|\b(at|on|about)\s+(the\s+)?(local\s+)?origin\b[^.;]{0,30}?\b(hinge|pivot)\b|\b(hinge|pivot)\b[^.;]{0,30}?\(0\s*,\s*0\s*,\s*0\)/i.test(request);
-  if (!asks) return null;
-  const quatOf = (p: Scene3DPart) => (p.quat && p.quat.length === 4 ? p.quat : eulerToQuat((p.rot ?? [0, 0, 0]) as [number, number, number])) as [number, number, number, number];
-  let P: number[] | undefined;
-  const hinged = spec.parts.find((p) => Array.isArray(p.pivotLocal) && Array.isArray(p.pos));
-  if (hinged) { const o = rotateVec(quatOf(hinged), hinged.pivotLocal as [number, number, number]); P = [0, 1, 2].map((k) => (hinged.pos as number[])[k]! + o[k]!); }
-  else { const a = spec.parts.find((p) => p.anim && !p.anim.inherited && (p.anim.type === "swing" || p.anim.type === "spin") && Array.isArray(p.anim.pivot)); if (a) P = (a.anim!.pivot as number[]).slice(0, 3); }
-  if (!P || Math.hypot(P[0]!, P[1]!, P[2]!) < 1e-3) return null;
-  const d = P.map((v) => -v);
-  const mv = (v: unknown) => (Array.isArray(v) && v.length >= 3 && v.every((x) => typeof x === "number") ? (v as number[]).map((x, k) => (k < 3 ? Math.round((x + d[k]!) * 1e5) / 1e5 : x)) : v);
-  const out: Scene3DSpec = { ...spec, parts: spec.parts.map((p) => ({ ...p, ...(Array.isArray(p.pos) ? { pos: mv(p.pos) as [number, number, number] } : {}), ...(p.anim?.pivot ? { anim: { ...p.anim, pivot: mv(p.anim.pivot) as [number, number, number] } } : {}) })) };
-  if (spec.timeline?.tracks?.length) out.timeline = { ...spec.timeline, tracks: spec.timeline.tracks.map((t) => ({ ...t, ...(Array.isArray(t.path) ? { path: (t.path as unknown[]).map(mv) as typeof t.path } : {}), ...(t.target === "camera" && t.keys ? { keys: t.keys.map((k) => ({ ...k, ...(k.pos ? { pos: mv(k.pos) as [number, number, number] } : {}) })) } : {}) })) };
-  const g = spec.graph as { parts?: Scene3DPart[]; ops?: unknown[] } | undefined;
-  if (g?.parts) out.graph = { ...g, parts: g.parts.map((p) => (p.parent || !Array.isArray(p.pos) ? p : { ...p, pos: mv(p.pos) as [number, number, number] })) } as typeof spec.graph;
-  return { spec: out, moved: d.map((v) => Math.round(v * 1e4) / 1e4) };
-}
-
-/**
- * A clean stage (transparent background, no floor) unless the request asks for a place. Removes floors, ground slabs and backdrops nobody
- * asked for (large, flat, named like a floor, with nothing attached), drops an unrequested sky / environment, and lays a requested ground
- * plane flat when it was left standing on edge (a plane faces +z, so an unrotated "floor" plane is a wall). Returns what changed.
- */
-export function cleanStage(spec: Scene3DSpec, request: string | undefined): { spec: Scene3DSpec; notes: string[] } | null {
-  if (!spec.parts?.length) return null;
-  const req = String(request ?? "");
-  const setting = /\b(floor|ground|road|street|track|rail|runway|terrain|landscape|field|room|table|desk|garden|lawn|park|farm|city|town|village|scene|environment|world|sky|space|night|sunset|sunrise|ocean|sea|river|lake|beach|mountain|forest|launch|launchpad|pad|flight|fly|flying|drive|driving|journey|orbit|race|stadium|stage|house|building)\b/i.test(req);
-  const notes: string[] = [];
-  const FLOORY = /\b(floor|ground|terrain|lawn|grass|backdrop|plinth|ground-plane|base-plane|floorplane|groundplane|platform-floor)\b/i;
-  const wordsOf = (p: Scene3DPart) => `${p.id} ${p.group ?? ""} ${p.label ?? ""}`.replace(/[-_]/g, " ");
-  const boxes = new Map(spec.parts.map((p) => [p.id, worldBox(p)]));
-  const hasKids = new Set(spec.parts.map((p) => p.parent).filter(Boolean) as string[]);
-  const others = spec.parts.filter((p) => !FLOORY.test(wordsOf(p)) && boxes.get(p.id));
-  const span = (k: number) => { const bs = others.map((p) => boxes.get(p.id)!); return bs.length ? Math.max(...bs.map((b) => b.hi[k]!)) - Math.min(...bs.map((b) => b.lo[k]!)) : 0; };
-  const footX = span(0), footZ = span(2);
-  let parts = spec.parts.slice();
-  const upright: string[] = [];
-  parts = parts.filter((p) => {
-    if (!FLOORY.test(wordsOf(p)) || hasKids.has(p.id)) return true;
-    const b = boxes.get(p.id);
-    const flat = p.type === "plane" || (b && Math.min(b.hi[1]! - b.lo[1]!, 1e9) < 0.15 * Math.max(b.hi[0]! - b.lo[0]!, b.hi[2]! - b.lo[2]!));
-    const big = b ? (b.hi[0]! - b.lo[0]!) >= 1.1 * footX || (b.hi[2]! - b.lo[2]!) >= 1.1 * footZ : p.type === "plane";
-    if (!setting && flat && big) { notes.push(`removed "${p.id}": a floor nobody asked for (the stage stays transparent)`); return false; }
-    if (p.type === "plane") {
-      const q = (p.quat && p.quat.length === 4 ? p.quat : eulerToQuat((p.rot ?? [0, 0, 0]) as [number, number, number])) as [number, number, number, number];
-      const n = rotateVec(q, [0, 0, 1]);
-      if (Math.abs(n[1]) < 0.5) upright.push(p.id);
-    }
-    return true;
-  });
-  if (upright.length) {
-    // lay it flat: its normal (+z) turned to +y, keeping its position
-    const flatQ = eulerToQuat([-90, 0, 0]);
-    parts = parts.map((p) => (upright.includes(p.id) ? { ...p, quat: [flatQ[0], flatQ[1], flatQ[2], flatQ[3]].map((v) => Math.round(v * 1e5) / 1e5) as [number, number, number, number], rot: undefined } : p));
-    notes.push(`laid ${upright.map((u) => `"${u}"`).join(", ")} flat (a ground plane was standing on edge)`);
-  }
-  const out: Scene3DSpec = { ...spec, parts };
-  if (!setting && spec.environment) { delete (out as { environment?: unknown }).environment; notes.push("dropped the sky and ground nobody asked for (transparent background)"); }
-  if (!setting && out.floor === true) { out.floor = false; }
-  return notes.length ? { spec: out, notes } : null;
-}
-
-/**
- * Exact fixes for the review loop: real coordinates, not advice. Every group of parts that touches nothing in the main model (an
- * "island") gets the minimal translation that makes its box touch what it belongs to (its parent, else the nearest part of the main
- * model), written as ready-to-apply patches that place each of its roots by an anchor on that part plus an exact world offset (so the
- * fix is right in any frame, however the parent is rotated). Moving parts, arrows, flames and planes are left to the model.
- */
-export function exactFixes(spec: Scene3DSpec): Array<{ ids: string[]; to: string; move: number[]; patches: Array<Record<string, unknown>> }> {
-  const parts = spec.parts ?? [];
-  if (parts.length < 2 || parts.length > MAX_PARTS) return [];
-  return [...orientationFixes(parts), ...islandFixes(spec, parts)];
-}
-
-/**
- * Orientation, exactly: a vehicle's wheel lying flat (its axle pointing up, among several wheels near the ground) is stood on edge with
- * its axle across the vehicle: the horizontal axis perpendicular to the vehicle's length.
- */
-function orientationFixes(parts: Scene3DPart[]): Array<{ ids: string[]; to: string; move: number[]; patches: Array<Record<string, unknown>> }> {
-  const WHEEL = /\b(wheel|wheels|tyre|tire|tyres|tires|rim|rims)\b/i, NOT = /\b(steering|gear|fly|turntable|ferris|potter|spinning|water|mill|roulette|helm)\b/i;
-  const words = (p: Scene3DPart) => `${p.id} ${p.group ?? ""} ${p.label ?? ""}`.replace(/[-_]/g, " ");
-  const wheels = parts.filter((p) => /^(cylinder|torus|lathe|ring)$/.test(p.type) && WHEEL.test(words(p)) && !NOT.test(words(p)) && Array.isArray(p.pos));
-  if (wheels.length < 2) return [];
-  const pos = (p: Scene3DPart) => p.pos as number[];
-  const minY = Math.min(...parts.map((p) => (Array.isArray(p.pos) ? (p.pos as number[])[1]! : 0)));
-  const ext = (k: number) => { const v = parts.filter((p) => Array.isArray(p.pos)).map((p) => pos(p)[k]!); return Math.max(...v) - Math.min(...v); };
-  const lateral = ext(0) >= ext(2) ? "z" : "x";
-  const flat = wheels.filter((p) => {
-    if (pos(p)[1]! - minY > 1.5 * Math.max(0.2, Number(p.size?.[0] ?? 0.4))) return false;
-    const q = (p.quat && p.quat.length === 4 ? p.quat : eulerToQuat((p.rot ?? [0, 0, 0]) as [number, number, number])) as [number, number, number, number];
-    return Math.abs(rotateVec(q, p.type === "torus" || p.type === "ring" ? [0, 0, 1] : [0, 1, 0])[1]) > 0.8;
-  });
-  return flat.length ? [{ ids: flat.map((p) => p.id), to: `axis ${lateral}`, move: [0, 0, 0], patches: flat.map((p) => ({ op: "update", id: p.id, set: { axis: lateral }, unset: ["rot", "quat"] })) }] : [];
-}
-
-function islandFixes(spec: Scene3DSpec, parts: Scene3DPart[]): Array<{ ids: string[]; to: string; move: number[]; patches: Array<Record<string, unknown>> }> {
-  const moving = new Set<string>((spec.timeline?.tracks ?? []).map((t) => t.target));
-  const boxes = parts.map((p) => worldBox(p));
-  const idx = parts.map((_, i) => i).filter((i) => boxes[i]);
-  if (idx.length < 2) return [];
-  const size = Math.max(...[0, 1, 2].map((k) => Math.max(...idx.map((i) => boxes[i]!.hi[k]!)) - Math.min(...idx.map((i) => boxes[i]!.lo[k]!))), 0.1);
-  const eps = Math.max(0.01, size * 0.005);
-  const root = parts.map((_, i) => i), find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i]!)));
-  const touch = (a: { lo: number[]; hi: number[] }, b: { lo: number[]; hi: number[] }) => [0, 1, 2].every((k) => a.lo[k]! <= b.hi[k]! + eps && b.lo[k]! <= a.hi[k]! + eps);
-  for (const a of idx) for (const b of idx) if (a < b && touch(boxes[a]!, boxes[b]!)) root[find(a)] = find(b);
-  const vol = (b: { lo: number[]; hi: number[] }) => [0, 1, 2].reduce((v, k) => v * Math.max(1e-6, b.hi[k]! - b.lo[k]!), 1);
-  const comps = new Map<number, number[]>();
-  for (const i of idx) comps.set(find(i), [...(comps.get(find(i)) ?? []), i]);
-  if (comps.size < 2) return [];
-  const mainRoot = [...comps.entries()].sort((x, y) => y[1].reduce((n, i) => n + vol(boxes[i]!), 0) - x[1].reduce((n, i) => n + vol(boxes[i]!), 0))[0]![0];
-  const byId = new Map(parts.map((p, i) => [p.id, i]));
-  const centreOf = (b: { lo: number[]; hi: number[] }) => [0, 1, 2].map((k) => (b.lo[k]! + b.hi[k]!) / 2);
-  const gapBetween = (a: { lo: number[]; hi: number[] }, b: { lo: number[]; hi: number[] }) => Math.hypot(...[0, 1, 2].map((k) => Math.max(0, b.lo[k]! - a.hi[k]!, a.lo[k]! - b.hi[k]!)));
-  const out: Array<{ ids: string[]; to: string; move: number[]; patches: Array<Record<string, unknown>> }> = [];
-  for (const [r, members] of comps) {
-    if (r === mainRoot) continue;
-    const ms = members.map((i) => parts[i]!);
-    if (ms.some((m) => m.anim || moving.has(m.id) || moving.has(m.group ?? "") || m.type === "arrow" || m.shader || m.type === "plane")) continue;
-    const rootsOf = ms.filter((m) => !m.parent || !members.includes(byId.get(m.parent) ?? -1));
-    // what it belongs to: a root's parent outside the island, else the nearest part of the main model
-    let anchor = rootsOf.map((m) => m.parent).find((pid) => pid && byId.has(pid) && !members.includes(byId.get(pid)!) && boxes[byId.get(pid)!]);
-    const ib = { lo: [0, 1, 2].map((k) => Math.min(...members.map((i) => boxes[i]!.lo[k]!))), hi: [0, 1, 2].map((k) => Math.max(...members.map((i) => boxes[i]!.hi[k]!))) };
-    if (!anchor) { const main = comps.get(mainRoot)!; const near = main.slice().sort((a, b) => gapBetween(ib, boxes[a]!) - gapBetween(ib, boxes[b]!))[0]; if (near === undefined) continue; anchor = parts[near]!.id; }
-    const tb = boxes[byId.get(anchor)!]!;
-    const isz = Math.max(...[0, 1, 2].map((k) => ib.hi[k]! - ib.lo[k]!));
-    const sep = [0, 1, 2].map((k) => (tb.lo[k]! > ib.hi[k]! ? tb.lo[k]! - ib.hi[k]! : ib.lo[k]! > tb.hi[k]! ? -(ib.lo[k]! - tb.hi[k]!) : 0));
-    if (Math.hypot(sep[0]!, sep[1]!, sep[2]!) < 1e-4) continue;
-    const d = sep.map((v) => (v === 0 ? 0 : v + Math.sign(v) * Math.min(0.01, isz * 0.05)));
-    const tc = centreOf(tb), r5 = (v: number) => Math.round(v * 1e4) / 1e4;
-    const patches = rootsOf.map((m) => { const c = (Array.isArray(m.pos) ? (m.pos as number[]) : [0, 0, 0]).map((v, k) => v + d[k]!); return { op: "update", id: m.id, set: { pos: { at: `${anchor}.center`, offset: [0, 1, 2].map((k) => r5(c[k]! - tc[k]!)) } } }; });
-    out.push({ ids: ms.map((m) => m.id), to: anchor, move: d.map(r5), patches });
-    if (out.length >= 8) break;
-  }
-  return out;
 }

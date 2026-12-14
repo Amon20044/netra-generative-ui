@@ -62,14 +62,20 @@ test("grid: at most three per row, balanced rows, small items keep their columns
   assert.doesNotMatch(grid(3, "Card"), /data-keep/);
 });
 
-test("tables: numbers align right and sort as numbers, status words become toned badges, change columns are coloured by sign", () => {
-  const html = renderUi({ type: "Table", columns: ["Account", "MRR", "Growth", "Status"], rows: [["Northwind", "₹182,000", "18%", "Healthy"], ["Acme", "₹94,000", "-6%", "At risk"], ["Umbrella", "₹38,000", "-21%", "Critical"], ["Globex", "₹61,000", "2%", "Pending"]] });
-  assert.match(html, /<td style="text-align:right" class="nxk-num" data-v="182000"/);
+test("tables: a column's type comes from its values; badge tones and sign colours are declared, never read from words or headers", () => {
+  const rows = [["Northwind", "₹182,000", "18%", "Healthy"], ["Acme", "₹94,000", "-6%", "At risk"], ["Umbrella", "₹38,000", "-21%", "Critical"], ["Globex", "₹61,000", "2%", "Pending"]];
+  const plain = renderUi({ type: "Table", columns: ["Account", "MRR", "Growth", "Status"], rows });
+  assert.match(plain, /<td style="text-align:right" class="nxk-num" data-v="182000"/, "numbers align right and sort as numbers");
+  assert.doesNotMatch(plain, /data-tone=/, "a header called Status or Growth colours nothing by itself");
+  const html = renderUi({ type: "Table", columns: ["Account", "MRR", { label: "Growth", signed: true }, { label: "Status", format: "badge", tones: { Healthy: "good", "At risk": "warn", Critical: "bad" } }], rows });
   assert.match(html, /data-tone="good">Healthy/);
   assert.match(html, /data-tone="warn">At risk/);
   assert.match(html, /data-tone="bad">Critical/);
+  assert.match(html, /data-variant="soft">Pending/, "a value with no declared tone is a neutral badge");
   assert.match(html, /nxk-delta" data-tone="bad">-6%/);
   assert.match(html, /nxk-delta" data-tone="good">\+18%/);
+  const other = renderUi({ type: "Table", columns: ["Cuenta", { label: "Estado", format: "badge", tones: { Fallido: "bad" } }], rows: [["A", "Fallido"]] });
+  assert.match(other, /data-tone="bad">Fallido/, "any language, because the author says it");
   const big = renderUi({ type: "Table", columns: ["n"], rows: Array.from({ length: 23 }, (_, i) => [i]) });
   assert.match(big, /type="search"/);
   assert.equal((big.match(/data-page-hidden/g) ?? []).length, 13, "10 rows per page");

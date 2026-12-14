@@ -51,32 +51,30 @@ test("tracks: two tracks on one part are merged into one (a path ride plus a sep
   assert.ok(r.repairs.some((x) => x.kind === "fixed" && /merged into one/.test(x.message)));
 });
 
-test("rigs: parts sitting on a moving vehicle without a parent are attached to it; the ramp it drives on is not; exact duplicates go", async () => {
-  const { normalizeScene3DReport } = await import("../dist/index.js");
+test("rigs: what rides a moving vehicle is what the hierarchy or the moved group says; proximity picks up nothing; duplicates are flagged, not deleted", async () => {
+  const { normalizeScene3DReport, inspectScene } = await import("../dist/index.js");
   const r = normalizeScene3DReport({
     parts: [
       { id: "ramp", type: "ribbon", size: [3, 0.2], points: [[-8, 0, 0], [8, 0, 0]] },
-      { id: "floor", type: "box", size: [30, 0.2, 10], pos: [0, -0.2, 0] },
       { id: "body", type: "box", group: "car", size: [4, 0.6, 1.9], pos: [0, 0.7, 0] },
-      { id: "wheel", type: "cylinder", group: "wheels", size: [0.4, 0.4, 0.25], axis: "z", pos: [1.3, 0.4, 0.95] },
-      { id: "wheel-b", type: "cylinder", group: "wheels", size: [0.4, 0.4, 0.25], axis: "z", pos: [1.3, 0.4, 0.95] },
-      { id: "fan", type: "cylinder", size: [0.3, 0.3, 0.1], pos: [-1.6, 1.05, 0], anim: { type: "spin", axis: "y" } },
+      { id: "wheel", type: "cylinder", group: "wheels", parent: "body", size: [0.4, 0.4, 0.25], axis: "z", pos: [1.3, -0.3, 0.95] },
+      { id: "fan", type: "cylinder", group: "car", size: [0.3, 0.3, 0.1], pos: [-1.6, 1.05, 0], anim: { type: "spin", axis: "y" } },
       { id: "tree", type: "cone", size: [0.6, 2], pos: [6, 1, 3] },
-      { id: "plume", type: "cone", size: [0.3, 1], pos: [-2.3, 0.5, 0] },
+      { id: "sticker", type: "box", size: [0.3, 0.3, 0.01], pos: [0, 1.01, 0] },
     ],
-    timeline: { duration: 6, tracks: [{ target: "car", keys: [{ t: 0, pos: [0, 0, 0] }, { t: 6, pos: [6, 0, 0] }] }, { target: "plume", keys: [{ t: 0, opacity: 0 }, { t: 3, opacity: 1 }] }] },
+    timeline: { duration: 6, tracks: [{ target: "car", keys: [{ t: 0, pos: [0, 0, 0] }, { t: 6, pos: [6, 0, 0] }] }] },
   });
   const by = Object.fromEntries(r.spec.parts.map((p) => [p.id, p]));
-  assert.equal(by.wheel.parent, "body", "the wheel rides with the car");
-  assert.equal(by.fan.parent, "body", "a spinning fan on the car still rides with it (its own spin stays)");
-  assert.equal(by.plume.parent, "body", "a part that is only faded still rides along");
-  assert.equal(by.ramp.parent, undefined, "the ramp under it is not picked up");
-  assert.equal(by.floor.parent, undefined, "the ground is bigger than the car: never picked up");
-  assert.equal(by.tree.parent, undefined, "scenery away from the car stays put");
-  assert.equal(by["wheel-b"], undefined, "an exact duplicate of a part is removed");
-  assert.ok(r.repairs.some((x) => /sat on the moving "car"/.test(x.message)) && r.repairs.some((x) => /landed exactly on existing parts/.test(x.message)));
-  const tracked = normalizeScene3DReport({ parts: [{ id: "spark-1", type: "sphere", size: [0.05] }, { id: "spark-2", type: "sphere", size: [0.05] }], timeline: { tracks: [{ target: "spark-1", keys: [{ t: 0, pos: [0, 0, 0] }, { t: 1, pos: [1, 1, 0] }] }, { target: "spark-2", keys: [{ t: 0, pos: [0, 0, 0] }, { t: 1, pos: [-1, 1, 0] }] }] } });
-  assert.equal(tracked.spec.parts.length, 2, "identical parts with their own tracks are kept");
+  assert.equal(by.wheel.parent, "body", "the wheel rides with the car because it says so");
+  assert.equal(by.fan.group, "car", "the fan is in the moved group");
+  assert.equal(by.sticker.parent, undefined, "a part merely resting on the car is not picked up");
+  assert.equal(by.ramp.parent, undefined);
+  assert.equal(by.tree.parent, undefined);
+  const twice = { parts: [{ id: "wheel", type: "cylinder", size: [0.4, 0.4, 0.25], pos: [1, 0.4, 0] }, { id: "wheel-b", type: "cylinder", size: [0.4, 0.4, 0.25], pos: [1, 0.4, 0] }] };
+  assert.equal(normalizeScene3DReport(twice).spec.parts.length, 2, "what is written twice is kept: the model decides which one goes");
+  assert.ok(inspectScene(twice).issues.some((i) => i.rule === "coincident-copies" && i.id === "wheel-b"), "and the review is told");
+  const tracked = { parts: [{ id: "spark-1", type: "sphere", size: [0.05] }, { id: "spark-2", type: "sphere", size: [0.05] }], timeline: { tracks: [{ target: "spark-1", keys: [{ t: 0, pos: [0, 0, 0] }, { t: 1, pos: [1, 1, 0] }] }, { target: "spark-2", keys: [{ t: 0, pos: [0, 0, 0] }, { t: 1, pos: [-1, 1, 0] }] }] } };
+  assert.ok(!inspectScene(tracked).issues.some((i) => i.rule === "coincident-copies"), "parts a track moves apart are not duplicates");
 });
 
 test("paths: a chain of pieces (entry ribbon, a torus loop, an exit) becomes one continuous ride; bare names work", async () => {

@@ -28,6 +28,8 @@ export interface CustomUiComponentProps {
 export type UiComponentMap = Record<string, React.ComponentType<CustomUiComponentProps>>;
 
 export interface NetraUiProps {
+  /** Key built-in layout children individually during and after a progressive stream. */
+  incremental?: boolean;
   bindings?: UiBindings;
   /** Parse and project model props before invoking a trusted component. Throw to omit invalid input. */
   parseProps?: Readonly<Record<string, (props: Readonly<Record<string, unknown>>) => Record<string, unknown>>>;
@@ -70,6 +72,10 @@ function hasCustomNode(node: UiNode | null, customNames: ReadonlySet<string>): b
   return false;
 }
 
+const StableMarkup = React.memo(React.forwardRef<HTMLDivElement, {html: string}>(
+  ({html}, ref) => <div ref={ref} dangerouslySetInnerHTML={{__html: html}} />
+));
+
 function BuiltinLeaf({ node, vars, idPrefix, nonce }: { node: UiNode; vars?: Record<string, string>; idPrefix: string; nonce?: string }) {
   const ref = useRef<HTMLDivElement | null>(null);
   const html = useMemo(() => renderUi(node, { mode: "inline", vars, idPrefix }), [node, vars, idPrefix]);
@@ -77,7 +83,8 @@ function BuiltinLeaf({ node, vars, idPrefix, nonce }: { node: UiNode; vars?: Rec
     ensureUiKit(document, { nonce });
     (window as Window & { NXK?: { init(root?: ParentNode): void } }).NXK?.init(ref.current ?? undefined);
   }, [html, nonce]);
-  return <div ref={ref} dangerouslySetInnerHTML={{ __html: html }} />;
+  // React may replace a live input whenever the HTML prop object changes.
+  return <StableMarkup ref={ref} html={html} />;
 }
 
 function HybridTabs({
@@ -130,7 +137,7 @@ function HybridTabs({
  * Netra UI in React. Predefined components and custom React components render natively in your page; custom HTML runs in a
  * sandboxed frame. Supports streaming incremental deltas without remounting custom React components.
  */
-export function NetraUi({ spec, bindings, parseProps, deltas, components, catalog, streaming = false, theme, onAction, onAsk, className, style, nonce }: NetraUiProps) {
+export function NetraUi({ incremental = false, spec, bindings, parseProps, deltas, components, catalog, streaming = false, theme, onAction, onAsk, className, style, nonce }: NetraUiProps) {
   const prefix = useId();
   const ref = useRef<HTMLDivElement | null>(null);
   const vars = useMemo(() => (theme ? themeVars(theme) : undefined), [theme]);
@@ -152,16 +159,16 @@ export function NetraUi({ spec, bindings, parseProps, deltas, components, catalo
   }, [catalog, components]);
 
   const tree = useMemo<UiNode | null>(() => {
-    const normOpts = customNames.size ? { catalog, customTypes: customNames } : undefined;
+    const normOpts = { catalog, customTypes: customNames, preserveContainers: incremental };
     const base = spec ? normalizeUi(spec, normOpts) : null;
     if (!deltas?.length) return base;
     return applyUiDeltas(base, deltas, {
       catalog,
       normalizeNode: (raw) => normalizeUi(raw, normOpts),
     });
-  }, [spec, deltas, catalog, customNames]);
+  }, [spec, deltas, catalog, customNames, incremental]);
 
-  const needsHybridReact = useMemo(() => Boolean(components && tree && hasCustomNode(tree, customNames)), [components, tree, customNames]);
+  const needsHybridReact = incremental || Boolean(components && tree && hasCustomNode(tree, customNames));
 
   const html = useMemo(() => {
     if (needsHybridReact || !tree) return "";
@@ -200,9 +207,9 @@ export function NetraUi({ spec, bindings, parseProps, deltas, components, catalo
     handlers.current.onAction?.({ action: "ask", payload: { text } });
   }, []);
 
-  if (needsHybridReact && tree && components) {
+  if (needsHybridReact && tree) {
     const renderNode = (node: UiNode, key: string): ReactNode => {
-      const Custom = Object.prototype.hasOwnProperty.call(components,node.type) ? components[node.type] : undefined;
+      const Custom = components && Object.prototype.hasOwnProperty.call(components,node.type) ? components[node.type] : undefined;
       if (Custom) {
         const { type: _t, children: rawKids, ...rest } = node;
         void _t;
@@ -235,7 +242,7 @@ export function NetraUi({ spec, bindings, parseProps, deltas, components, catalo
         );
       }
 
-      if (!hasCustomNode(node, customNames)) {
+      if (!(incremental && ["Stack","Row","Grid","Card","Split","Tabs"].includes(node.type)) && !hasCustomNode(node, customNames)) {
         return <BuiltinLeaf key={key} node={node} vars={vars} idPrefix={`${prefix}-${key}`} nonce={nonce} />;
       }
 

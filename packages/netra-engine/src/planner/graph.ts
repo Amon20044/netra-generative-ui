@@ -360,14 +360,37 @@ function applyRules(rules: Rule[], ctx: PlanContext, signals: Signals, initial: 
 }
 
 /** Reapply exactly the graph's final veto and preference rules to a planner proposal. */
-export function enforcePlanPolicy(ctx: PlanContext, features: FeatureFlags): FeatureFlags {
+export function enforcePlanPolicy(ctx: PlanContext, features: FeatureFlags, read?: Partial<Signals>): FeatureFlags {
   const policy = DECISION_RULES.filter((r) => r.priority >= 90).sort((a, b) => a.priority - b.priority);
-  return applyRules(policy, ctx, readSignals(ctx), features, []);
+  return applyRules(policy, ctx, { ...readSignals(ctx), ...read }, features, []);
 }
 
-/** Evaluate the graph. Pure and deterministic. */
-export function decide(ctx: PlanContext): Decision {
-  const signals = readSignals(ctx);
+/** What a user can decline for an answer. A model planner reports these, read from the conversation in any language. */
+export type Refusal = "visuals" | "3d" | "animation" | "narration" | "followUps" | "quiz" | "research";
+export const REFUSALS: readonly Refusal[] = ["visuals", "3d", "animation", "narration", "followUps", "quiz", "research"];
+
+/**
+ * The refusal signals as a model planner read them. They replace the English keyword reading (and its greeting guess, which the
+ * model's own medium choice covers), so the same vetoes apply to what the model understood, in any language. Host preferences and
+ * capabilities are not signals and are applied as before.
+ */
+export function refusalSignals(declined: readonly string[] = []): Partial<Signals> {
+  const no = new Set(declined);
+  return {
+    greeting: false,
+    optOutVisual: no.has("visuals"),
+    optOut3d: no.has("3d"),
+    optOutMotion: no.has("animation"),
+    optOutNarrate: no.has("narration"),
+    optOutFollowUps: no.has("followUps"),
+    optOutQuiz: no.has("quiz"),
+    optOutResearch: no.has("research"),
+  };
+}
+
+/** Evaluate the graph. Pure and deterministic. `read` replaces signals another reader (a model planner) supplied. */
+export function decide(ctx: PlanContext, read?: Partial<Signals>): Decision {
+  const signals = { ...readSignals(ctx), ...read };
   const trace: string[] = [];
   const ordered = [...DECISION_RULES].sort((a, b) => a.priority - b.priority);
   let features = applyRules(ordered, ctx, signals, { ...OFF }, trace);

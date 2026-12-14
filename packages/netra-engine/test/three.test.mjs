@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  normalizeScene3D, predictAsset, SCENE3D_ASSETS, THREE_VERSION, threeImportMap, configureThree, getThreeConfig,
+  normalizeScene3D, normalizeScene3DReport, predictAsset, SCENE3D_ASSETS, THREE_VERSION, threeImportMap, configureThree, getThreeConfig,
   uses3D, build3dHead, THREE_ENGINE_SOURCE, THREE_CSS, registerEngineExtension,
   planByRules, buildFlowPrompt, TemplateRegistry, builtinSources, sanitizeHtml,
 } from "../dist/index.js";
@@ -45,7 +45,8 @@ test("normalizeScene3D: predicts assets, clamps numbers, drops junk, bounds ever
   assert.equal(predictAsset("spaceship"), "rocket");
   assert.equal(predictAsset("Solar System"), "solar-system");
   assert.equal(predictAsset("gears"), "gear-train");
-  assert.equal(predictAsset("system design diagram"), "system");
+  assert.equal(predictAsset("system design"), "system");
+  assert.equal(predictAsset("system design diagram"), undefined, "an asset is an id or a listed alias, never a guess from words");
   assert.equal(predictAsset("zzz"), undefined);
   const s = normalizeScene3D({ asset: "spaceship", height: 9999, labels: "all", view: "weird", steps: [{ text: "go", focus: "Engine", explode: 5, ms: 1 }, { nope: true }] });
   assert.equal(s.asset, "rocket");
@@ -53,7 +54,11 @@ test("normalizeScene3D: predicts assets, clamps numbers, drops junk, bounds ever
   assert.equal(s.view, undefined);
   assert.equal(s.labels, "all");
   assert.deepEqual(s.steps, [{ text: "go", focus: ["engine"], explode: 1, ms: 1500 }]);
-  const parts = normalizeScene3D({ parts: [{ id: "A B!", type: "teapot", size: [1e9, "x", -4], pos: [1, 2], color: "javascript:alert(1)", shader: "evil", material: "metal", anim: { type: "spin", speed: 999 } }, null, 5] });
+  assert.equal(normalizeScene3D({ parts: [{ id: "A B!", type: "teapot" }, null, 5] }), null, "an unknown shape is dropped, never drawn as a sphere");
+  const junk = normalizeScene3DReport({ parts: [{ id: "A B!", type: "sphere", size: [1e9, "x", -4], pos: [1, 2], color: "javascript:alert(1)", shader: "evil", material: "metal", position: [1, 2, 3], anim: { type: "spin", speed: 999 } }, null, 5] });
+  const said = junk.repairs.map((r) => r.message).join("\n");
+  for (const re of [/"pos" must be/, /"size" must be/, /"color": "javascript:alert\(1\)" is not a colour/, /"shader": "evil" is not a shader/, /"position" is not a part property/, /"anim.speed": 999 is outside its range, so 20 was used/, /part #2 is not an object/]) assert.match(said, re);
+  const parts = junk.spec;
   assert.equal(parts.parts.length, 1);
   assert.equal(parts.parts[0].id, "a-b");
   assert.equal(parts.parts[0].type, "sphere");
@@ -65,7 +70,7 @@ test("normalizeScene3D: predicts assets, clamps numbers, drops junk, bounds ever
   assert.equal(normalizeScene3D({}), null);
   assert.equal(normalizeScene3D("not json"), null);
   assert.equal(normalizeScene3D({ parts: Array.from({ length: 500 }, (_, i) => ({ id: "p" + i, type: "box", pos: [i * 0.5, 0, 0] })) }).parts.length, 320);
-  assert.equal(normalizeScene3D({ parts: Array.from({ length: 5 }, (_, i) => ({ id: "p" + i, type: "box" })) }).parts.length, 1, "identical parts in the same place are one part");
+  assert.equal(normalizeScene3D({ parts: Array.from({ length: 5 }, (_, i) => ({ id: "p" + i, type: "box" })) }).parts.length, 5, "what is written is built: identical parts are flagged by the inspector, not merged");
   const sys = normalizeScene3D({ asset: "system", params: { nodes: [{ id: "A", label: "<b>Client</b>", kind: "client" }, { id: "B", kind: "nope" }], edges: [["a", "b"], ["a", "ghost"]] } });
   assert.deepEqual(sys.params.edges, [["a", "b"]]);
   assert.equal(sys.params.nodes[1].kind, "service");
@@ -167,23 +172,26 @@ test("everyday assets exist, resolve from synonyms, and the director sends them 
   for (const q of ["make me a 3D robot", "create a 3D car", "explain how an airplane flies", "3D model of a house"]) assert.equal(planByRules(ctx(q)).features.scene3d, true, q);
 });
 
-test("an unusable 3D scene does not vanish: it falls back to the closest asset, or says so", async () => {
+test("an unusable 3D scene is never replaced by a guessed asset: it says so", async () => {
   const run = async (model, query) => collect(createArtifactStreamResponse({ messages: [{ role: "user", content: query }], ensureVisual: false, allowScripts: true, generateTextStream: async () => chunks(model, 11) }));
   const a = await run('Sure. <netra-ui title="A car" use="scene3d">{"parts":"junk"}</netra-ui> Done.', "create a 3D car");
-  const startA = a.find((e) => e.type === "artifact_start");
-  assert.equal(startA.template, "scene3d");
-  assert.equal(finalSceneData(a).parts.some((p) => p.group === "wheels"), true, "the car asset was substituted");
+  assert.match(a.find((e) => e.type === "artifact_done").html, /could not build that 3D model/, "the request says car, but no car is substituted");
+  assert.ok(!a.some((e) => e.type === "artifact_done" && /data-spec="[^"]*wheels/.test(e.html)));
   const b = await run('Hello <netra-ui title="Qwertyuiop" use="scene3d">{"nothing":true}</netra-ui>', "show me a 3D qwertyuiop");
   assert.match(b.find((e) => e.type === "artifact_done").html, /could not build that 3D model/);
   assertWellFormed(a, assert); assertWellFormed(b, assert);
 });
 
 test("3D load path: preloads in parallel, WebGL on phones, a deadline with fallback, a visible loading state, and a retry", () => {
-  const html = '<div class="nx3d" data-nx3d="1" data-spec="{&quot;asset&quot;:&quot;rocket&quot;}"></div>';
+  const html = '<div class="nx3d" data-nx3d="1" data-spec="{&quot;parts&quot;:[{&quot;type&quot;:&quot;sphere&quot;,&quot;shader&quot;:&quot;atmosphere&quot;}]}"></div>';
   const doc = buildSrcDoc(html, { sanitizeOptions: { allowScripts: true } });
   assert.match(doc, /<link rel="modulepreload" href="https:\/\/cdn\.jsdelivr\.net\/npm\/three@[\d.]+\/build\/three\.webgpu\.js" crossorigin>/);
   assert.match(doc, /three\.core\.js/, "core is preloaded so webgpu -> core is not serial");
-  assert.match(doc, /modulepreload[^>]*three\.tsl\.js/, "an asset that uses shaders preloads TSL");
+  assert.match(doc, /modulepreload[^>]*three\.tsl\.js/, "a scene that names a shader preloads TSL");
+  // No list of asset names decides the preload: an asset that uses a shader inside loads TSL on demand.
+  const named = buildSrcDoc('<div class="nx3d" data-nx3d="1" data-spec="{&quot;asset&quot;:&quot;rocket&quot;}"></div>', { sanitizeOptions: { allowScripts: true } });
+  assert.ok(!/modulepreload[^>]*three\.tsl\.js/.test(named), "an asset name alone does not preload TSL");
+  assert.match(THREE_ENGINE_SOURCE, /q\.shader && NX3D\.shaders\[q\.shader\]\)\) await ensureTSL\(\)/, "parts with a shader load TSL before they are built");
   assert.ok(doc.indexOf("modulepreload") < doc.indexOf('type="importmap"'), "hints come before the import map so downloads start immediately");
   const plain = buildSrcDoc('<div class="nx3d" data-nx3d="1" data-spec="{&quot;asset&quot;:&quot;pendulum&quot;}"></div>', { sanitizeOptions: { allowScripts: true } });
   assert.ok(!/modulepreload[^>]*three\.tsl\.js/.test(plain), "a scene without shaders never preloads TSL");
@@ -212,4 +220,12 @@ test("heart and car-collision assets: catalogued, resolvable from synonyms, plan
   assert.match(THREE_ENGINE_SOURCE, /isOutline/);
   assert.match(THREE_ENGINE_SOURCE, /A\.collision/);
   assert.match(THREE_ENGINE_SOURCE, /nx-reduce/);
+});
+
+test("a dropped modifier list says why: edit wins, the type takes none, or the list was not valid", () => {
+  const why = (part) => normalizeScene3DReport({ parts: [part] }).repairs.filter((r) => /"modifiers"/.test(r.message)).map((r) => r.message);
+  assert.match(why({ id: "tray", type: "box", size: [1, 0.5, 1], modifiers: [{ mod: "round", r: 0.05 }], edit: [{ op: "inset", faces: { normal: "+y" }, amount: 0.1 }] })[0], /do not combine with "edit"/);
+  assert.match(why({ id: "pot", type: "lathe", points: [[0, 0], [1, 0], [1, 1], [0, 1]], modifiers: [{ mod: "round", r: 0.05 }] })[0], /do not apply to a lathe/);
+  assert.match(why({ id: "cube", type: "box", size: [1, 1, 1], modifiers: [{ mod: "melt" }, { mod: "round", r: 0.05 }] })[0], /1 of 2 were not valid/);
+  assert.deepEqual(why({ id: "cube", type: "box", size: [1, 1, 1], modifiers: [{ mod: "round", r: 0.05 }] }), []);
 });

@@ -44,8 +44,9 @@ test("cancelling the response body aborts the running model without waiting for 
 });
 
 test("vetoes survive model suggestions and reversals survive later neutral turns", async () => {
+  // the planner read the earlier refusals ("no animations", "2d only") and reports them; host preferences hold on their own
   const plan = await resolvePlan({ ...ctx, history: ["no animations", "2d only"], preferences: { research: "off", followUps: "off" } },
-    () => ({ features: { scene3d: true, motion: "step-through", visual: "animated", narrate: true, followUps: true, research: true } }));
+    () => ({ features: { scene3d: true, motion: "step-through", visual: "animated", narrate: true, followUps: true, research: true }, declined: ["animation", "3d"] }));
   assert.equal(plan.medium, "ui");
   assert.equal(plan.motion, "none");
   assert.equal(plan.features.narrate || plan.features.research || plan.features.followUps, false);

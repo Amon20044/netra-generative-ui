@@ -52,15 +52,46 @@ Characters, not tokens; divide by roughly 3.6 for an English-and-JSON estimate.
 
 ## 4. Correctness suites (what "tested" means here)
 
-`npm test` runs 2,300+ tests in about 20 seconds (sequentially, so timing budgets are stable): a generated matrix of ~1,900 named cases, seeded fuzzers (`FUZZ_N=2000 npm run test:fuzz`), adversarial model-output tests (truncation at every offset, malformed JSON, prompt injection, hanging search tools), a security corpus (20 XSS payloads against every component and sanitizer option set), algebraic properties of the 3D operator stack and quaternion maths, grading tests for the quiz engine. `npm run test:browser` runs 127 real-Chrome checks. The fuzzers have found and fixed real bugs (see the changelog).
+`npm test` runs about 2,980 tests in about 20 seconds (sequentially, so timing budgets are stable): a generated matrix of ~1,900 named cases, seeded fuzzers (`FUZZ_N=2000 npm run test:fuzz`), adversarial model-output tests (truncation at every offset, malformed JSON, prompt injection, hanging search tools), a security corpus (20 XSS payloads against every component and sanitizer option set), algebraic properties of the 3D operator stack and quaternion maths, grading tests for the quiz engine. `npm run test:browser` runs 127 real-Chrome checks. The fuzzers have found and fixed real bugs (see the changelog).
 
 ## 5. Model latency (single observations, not a benchmark)
 
 Through OpenCode Go with `deepseek-v4.1-flash` and reasoning disabled, measured once per prompt from a laptop on 2026-11-17: time to first byte 1.2 to 3.0 s for ordinary prompts (up to ~10 s when research runs first), total 5 to 14 s for answers with one visual. Reasoning models are slower to start. Treat these as indicative only; they depend on provider load, region and prompt length.
 
-## 6. What we do not claim
+## 6. 3D generation: Netra PartStream
 
-This document makes no ranking claims. A small head-to-head with json-render and OpenUI (8 prompts, 3 models, one run each) is published with its raw data and limits in [`benchmarks/headtohead`](../../../benchmarks/headtohead/README.md). It measures validity, tokens, timing and rendering, not visual quality.
+[Netra PartStream](https://github.com/Amon20044/netra-generative-ui/tree/main/benchmarks/partstream) sends 3D requests through the full chat pipeline and records, from the moment the request is sent: first words, the scene placeholder, the **first part on screen**, the whole scene, the end of the answer, model calls, prompt and completion tokens, how many problems the scene checker measures before and after its review, and whether each scene draws and moves. The baseline asks the same model for one complete three.js page. It runs against any OpenAI-compatible endpoint.
+
+Reference run, 20 holdout prompts, `deepseek-v4.1-flash` via OpenCode Go, temperature 0, reasoning off, 2026-12-14, one run per format:
+
+| median / p90 | three.js page | Netra |
+|---|---:|---:|
+| First part on screen | 21.4 s / 24.9 s | 4.2 s / 6.1 s |
+| Whole scene | 21.4 s / 24.9 s | 12.3 s / 15.0 s |
+| Answer done | 21.4 s / 24.9 s | 15.4 s / 24.1 s |
+| Model calls | 1 / 1 | 3 / 4 |
+| Prompt tokens | 172 / 175 | 25,604 / 32,429 |
+| Completion tokens | 3,409 / 3,825 | 2,691 / 3,674 |
+| Problems measured, before → after review | n/a | 25 → 23 |
+| Checklist score, 87 items, one grader who knew which system drew each picture | 73 (83.9%) | 67.5 (77.6%) |
+
+The three.js pages scored higher on the checklist and use far fewer prompt tokens. Netra shows the first part about five times sooner and finishes the scene sooner.
+
+## 7. Leaderboard
+
+The [leaderboard](https://github.com/Amon20044/netra-generative-ui/blob/main/benchmarks/leaderboard/LEADERBOARD.md) is built from the committed results of the head-to-head run, OpenUI's benchmark and PartStream, all on `deepseek-v4.1-flash`. It scores each entry from 0 to 100 per area (valid, draws, has what was asked, speed, tokens, renderer size for 2D; draws, has what was asked, motion, speed, tokens for 3D), takes the mean of the areas, and combines 2D and 3D for an engine that does both. Validity counts only strict checks. An area that was not measured is named, not guessed. Method and limits: [benchmarks/leaderboard](https://github.com/Amon20044/netra-generative-ui/blob/main/benchmarks/leaderboard/README.md).
+
+| | 2D | 3D | Combined |
+|---|---:|---:|---:|
+| Netra (component prompt, parts format) | 82.6 | 75.6 | 79.1 |
+| OpenUI Lang | 82.1 | no 3D | not ranked |
+| json-render (shadcn) | 73.0 | no 3D | not ranked |
+| Raw code, no engine | 68.0 | 75.8 | 71.9 |
+| Netra chat pipeline (2D) | 55.2 | 75.6 | 65.4 |
+
+## 8. What we do not claim
+
+The leaderboard is one model, one call per prompt and small prompt sets (8, 7 and 20). Netra's 2D lead is half a point, inside what another run could change, and appeared only after a streaming fix found on the same prompts. The checklist grader was not blind. Visual quality is not scored. The head-to-head run, its raw-data policy and limits are in [`benchmarks/headtohead`](https://github.com/Amon20044/netra-generative-ui/tree/main/benchmarks/headtohead).
 
 ## Standards and references
 

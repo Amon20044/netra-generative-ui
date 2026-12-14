@@ -11,10 +11,13 @@ import type { Scene3DPart } from "./spec.js";
 type V3 = [number, number, number];
 type Q4 = [number, number, number, number];
 
-export const MAX_DEPTH = 8;
+import { MAX_PARTS } from "./limits.js";
+export const MAX_DEPTH = MAX_PARTS - 1;
 const round = (v: number) => Math.round(v * 1e5) / 1e5;
 
 const quatOf = (p: Scene3DPart): Q4 => (p.quat && p.quat.length === 4 ? (p.quat as Q4) : eulerToQuat((p.rot ?? [0, 0, 0]) as V3));
+/** A rotation is a UNIT quaternion: stored values are rounded, so a product down a deep chain is renormalised, or its length drifts. */
+const unit = (q: Q4): Q4 => { const n = Math.hypot(q[0], q[1], q[2], q[3]) || 1; return [q[0] / n, q[1] / n, q[2] / n, q[3] / n]; };
 
 /** The ids of every descendant of `rootIds` (children, grandchildren...), cycle-safe. */
 export function descendants(parts: Scene3DPart[], rootIds: Iterable<string>): Scene3DPart[] {
@@ -71,10 +74,10 @@ export function resolveHierarchy(parts: Scene3DPart[]): Scene3DPart[] {
     if (hit) return hit;
     const lp = (p.pos ?? [0, 0, 0]) as V3, lq = quatOf(p);
     let out: { pos: V3; quat: Q4; level: number };
-    const parent = p.parent && guard < 16 ? byId.get(p.parent) : undefined;
+    const parent = p.parent && guard < MAX_DEPTH ? byId.get(p.parent) : undefined;
     if (parent) {
       const pw = visit(parent, guard + 1), off = rotateVec(pw.quat, lp);
-      out = { pos: [pw.pos[0] + off[0], pw.pos[1] + off[1], pw.pos[2] + off[2]], quat: qMul(pw.quat, lq), level: pw.level + 1 };
+      out = { pos: [pw.pos[0] + off[0], pw.pos[1] + off[1], pw.pos[2] + off[2]], quat: unit(qMul(pw.quat, lq)), level: pw.level + 1 };
     } else out = { pos: lp, quat: lq, level: 0 };
     world.set(p.id, out);
     return out;

@@ -25,6 +25,7 @@ import { nxkCalc, nxkCalcPath, nxkFormat } from "./calc.js";
 export interface UiNode { type: string; id?: string; children?: UiNode[]; [prop: string]: unknown }
 
 export interface NormalizeUiOptions {
+  preserveContainers?: boolean;
   /** Custom React components registered in the host catalogue, preserved as first-class nodes. */
   catalog?: UiCatalog;
   /** Shortcut: a list or set of custom component names (PascalCase) to preserve. */
@@ -48,15 +49,9 @@ const TONES: Record<string, string> = {
   muted: "muted", neutral: "muted", gray: "muted", grey: "muted", default: "", none: "",
 };
 const tone = (v: unknown): string => TONES[s(v, 20).toLowerCase()] ?? "";
-// Status words in tables and lists: read the meaning, not just the exact word.
-const STATUS_RULES: [RegExp, string][] = [
-  [/\b(at[\s-]?risk|risky|overdue|late|delayed|blocked|stuck|warning|degraded|slow|pending|waiting|review|in[\s-]?review|draft|paused|on[\s-]?hold|partial|medium|amber|due)\b/i, "warn"],
-  [/\b(critical|fail(ed|ing|ure)?|error|down|outage|broken|rejected|declined|cancel(l)?ed|churn(ed)?|lost|expired|high|urgent|p0|sev[\s-]?1|bad|red|off[\s-]?track)\b/i, "bad"],
-  [/\b(healthy|ok(ay)?|good|great|live|active|online|up|done|complete(d)?|shipped|resolved|approved|paid|passed|pass|success(ful)?|won|on[\s-]?track|green|ready|enabled|yes|low|stable|merged|closed[\s-]?won)\b/i, "good"],
-  [/\b(in[\s-]?progress|running|building|open|new|planned|scheduled|started|beta|preview|info|trial|queued)\b/i, "info"],
-  [/\b(archived|inactive|disabled|n\/?a|none|unknown|skipped|no|todo|to[\s-]?do|backlog|idle)\b/i, "muted"],
-];
-const statusTone = (v: unknown): string => { const word = s(v, 40).trim(); const exact = tone(word.replace(/\s+/g, "")); if (exact) return exact; for (const [re, t] of STATUS_RULES) if (re.test(word)) return t; return ""; };
+// A tone is declared ("tone": "good" | "warn" | "bad" | "info" | "muted", or one of its listed aliases). Words in the content never pick a
+// colour: "Overdue" or "Fallido" is shown as written, coloured only when the author gives it a tone.
+const statusTone = (v: unknown): string => tone(s(v, 40).trim().replace(/\s+/g, ""));
 const toneAttr = (v: unknown) => { const t = tone(v); return t ? ` data-tone="${t}"` : ""; };
 const GAP: Record<string, number> = { none: 0, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, "2xl": 32 };
 const gap = (v: unknown, d: number) => { if (typeof v === "number") return Math.max(0, Math.min(48, v <= 12 ? v * 4 : v)); return GAP[s(v, 4).toLowerCase()] ?? d; };
@@ -179,7 +174,7 @@ export function normalizeUi(raw: unknown, options?: NormalizeUiOptions): UiNode 
     return node;
   };
   const actionsOf = (v: unknown, depth: number): UiNode[] => arr(v).slice(0, 6).map((a) => walk(typeof a === "string" ? { type: "Button", label: a } : a && typeof a === "object" && !Array.isArray(a) && !(a as { type?: unknown }).type ? { type: "Button", ...(a as object) } : a, depth)).filter((x): x is UiNode => !!x);
-  return prune(walk(raw, 0));
+  return prune(walk(raw, 0), options?.preserveContainers);
 }
 
 // ---------------------------------------------------------------- empty pruning
@@ -225,23 +220,23 @@ const NEEDS: Record<string, (o: UiNode) => boolean> = {
   ...Object.fromEntries(Object.keys(FIELD_KINDS).map((k) => [k, (o: UiNode) => anyOf(o, "label", "name", "title")])),
 };
 
-function prune(n: UiNode | null): UiNode | null {
+function prune(n: UiNode | null, preserve = false): UiNode | null {
   if (!n) return null;
-  if (Array.isArray(n.actions)) { const kept = (n.actions as UiNode[]).map(prune).filter((x): x is UiNode => !!x); if (kept.length) n.actions = kept; else delete n.actions; }
+  if (Array.isArray(n.actions)) { const kept = (n.actions as UiNode[]).map(child => prune(child, preserve)).filter((x): x is UiNode => !!x); if (kept.length) n.actions = kept; else delete n.actions; }
   for (const k of ["items", "steps", "events", "rows"]) if (ITEM_TYPES.has(n.type) && Array.isArray(n[k])) n[k] = (n[k] as unknown[]).map((it) => {
     if (!it || typeof it !== "object" || Array.isArray(it)) return it;
     const io = it as Record<string, unknown>;
-    if (Array.isArray(io.children)) { const kept = (io.children as UiNode[]).map(prune).filter(Boolean); if (kept.length) io.children = kept; else delete io.children; }
-    if (Array.isArray(io.actions)) { const kept = (io.actions as UiNode[]).map(prune).filter(Boolean); if (kept.length) io.actions = kept; else delete io.actions; }
+    if (Array.isArray(io.children)) { const kept = (io.children as UiNode[]).map(child => prune(child, preserve)).filter(Boolean); if (kept.length) io.children = kept; else delete io.children; }
+    if (Array.isArray(io.actions)) { const kept = (io.actions as UiNode[]).map(child => prune(child, preserve)).filter(Boolean); if (kept.length) io.actions = kept; else delete io.actions; }
     return io;
   });
-  if (n.children) { const kept = n.children.map(prune).filter((x): x is UiNode => !!x); if (kept.length) n.children = kept; else delete n.children; }
-  if (n.type === "Tabs") n.tabs = arr(n.tabs).map(obj).map((t): Record<string, unknown> => ({ ...t, children: arr(t.children).map((c) => prune(c as UiNode)).filter(Boolean) })).filter((t) => (t.children as unknown[]).length > 0 || filled(t.text));
-  if (n.type === "Accordion") n.items = arr(n.items).map(obj).map((t): Record<string, unknown> => ({ ...t, children: arr(t.children).map((c) => prune(c as UiNode)).filter(Boolean) })).filter((t) => filled(t.title ?? t.question ?? t.label) && (filled(t.text ?? t.answer) || arr(t.children).length > 0));
+  if (n.children) { const kept = n.children.map(child => prune(child, preserve)).filter((x): x is UiNode => !!x); if (kept.length) n.children = kept; else delete n.children; }
+  if (n.type === "Tabs") n.tabs = arr(n.tabs).map(obj).map((t): Record<string, unknown> => ({ ...t, children: arr(t.children).map((c) => prune(c as UiNode, preserve)).filter(Boolean) })).filter((t) => (t.children as unknown[]).length > 0 || filled(t.text));
+  if (n.type === "Accordion") n.items = arr(n.items).map(obj).map((t): Record<string, unknown> => ({ ...t, children: arr(t.children).map((c) => prune(c as UiNode, preserve)).filter(Boolean) })).filter((t) => filled(t.title ?? t.question ?? t.label) && (filled(t.text ?? t.answer) || arr(t.children).length > 0));
   if (CONTAINERS.has(n.type)) {
     if (!n.children?.length) return null;
     // A lone child needs no wrapper, unless the container carries a title or an explicit delta-addressable id.
-    if ((n.type === "Stack" || n.type === "Row" || n.type === "Split") && n.children.length === 1 && !n.title && !n.id) return n.children[0]!;
+    if (!preserve && (n.type === "Stack" || n.type === "Row" || n.type === "Split") && n.children.length === 1 && !n.title && !n.id) return n.children[0]!;
   }
   const need = NEEDS[n.type];
   return need && !need(n) ? null : n;
@@ -418,13 +413,14 @@ const RENDER: Record<string, (o: UiNode) => string> = {
   Quote: (o) => `<blockquote class="nxk-quote"><p>${inline(o.text ?? o.quote)}</p>${o.cite || o.author ? `<cite>${esc(s(o.cite ?? o.author, 120))}</cite>` : ""}</blockquote>`,
   Kbd: (o) => `<span class="nxk-kbds">${arr(o.keys ?? o.text).slice(0, 6).map((k) => `<kbd class="nxk-kbd">${esc(s(k, 16))}</kbd>`).join("<span>+</span>")}</span>`,
 
-  Badge: (o) => `<span class="nxk-badge" data-variant="${["outline", "solid"].includes(s(o.variant, 10)) ? s(o.variant, 10) : "soft"}"${(tone(o.tone ?? o.color) ? ` data-tone="${tone(o.tone ?? o.color)}"` : o.status ? (statusTone(o.status) ? ` data-tone="${statusTone(o.status)}"` : "") : "")}>${o.icon ? icon(o.icon, 12) : ""}${esc(s(o.text ?? o.label ?? o.value, 60))}</span>`,
+  Badge: (o) => `<span class="nxk-badge" data-variant="${["outline", "solid"].includes(s(o.variant, 10)) ? s(o.variant, 10) : "soft"}"${(tone(o.tone ?? o.color) ? ` data-tone="${tone(o.tone ?? o.color)}"` : "")}>${o.icon ? icon(o.icon, 12) : ""}${esc(s(o.text ?? o.label ?? o.value, 60))}</span>`,
   Alert: (o) => { const t = tone(o.tone ?? o.kind2 ?? o.variant) || "info"; const ic = o.icon ?? ({ info: "info", good: "circle-check", warn: "triangle-alert", bad: "octagon-alert", primary: "sparkles", muted: "info" } as Record<string, string>)[t]; return `<div class="nxk-alert" role="note" data-tone="${t}"><span class="nxk-alert-ico">${icon(ic, 18)}</span><div class="nxk-grow">${o.title ? `<p class="nxk-alert-title">${inline(o.title)}</p>` : ""}<p class="nxk-alert-text">${inline(o.text ?? o.description ?? o.message)}</p></div></div>`; },
   Stat: (o) => {
     let delta = "";
     if (o.delta !== undefined && o.delta !== null && o.delta !== "") {
       const raw = o.delta, val = typeof raw === "number" ? raw : n(String(raw).replace(/^\+/, ""));
-      const up = typeof raw === "string" ? !/^\s*-|↓|down/i.test(raw) : (val ?? 0) >= 0;
+      // direction from the number itself (its sign, or a ↓ / ↑ written with it), or an explicit "direction"
+      const up = o.direction === "down" ? false : o.direction === "up" ? true : typeof raw === "string" ? !/^\s*[-−↓]/.test(raw) : (val ?? 0) >= 0;
       const label = typeof raw === "number" ? `${raw >= 0 ? "+" : ""}${Math.abs(raw) <= 1.5 ? (raw * 100).toFixed(Math.abs(raw) < 0.1 ? 1 : 0) + "%" : raw.toLocaleString("en-US")}` : esc(s(raw, 20));
       const good = o.invert ? !up : up;
       delta = `<span class="nxk-delta" data-tone="${good ? "good" : "bad"}">${icon(up ? "trending-up" : "trending-down", 14)}${label}</span>`;
@@ -454,7 +450,7 @@ const RENDER: Record<string, (o: UiNode) => string> = {
   },
   KeyValue: (o) => `<dl class="nxk-kv">${arr(o.items ?? o.rows).slice(0, LIMITS.items).map((it) => { const io = obj(it); return `<div><dt>${io.icon ? icon(io.icon, 14) : ""}${esc(s(io.key ?? io.label ?? io.name, 80))}</dt><dd>${inline(io.value)}${itemSlot(io)}</dd></div>`; }).join("")}</dl>`,
   Timeline: (o) => `<ol class="nxk-timeline">${arr(o.items ?? o.events).slice(0, LIMITS.items).map((it) => { const io = obj(it); return `<li${toneAttr(io.tone)}><span class="nxk-tl-dot"></span><div>${io.when || io.date ? `<div class="nxk-eyebrow">${esc(s(io.when ?? io.date, 40))}</div>` : ""}<div class="nxk-tl-title">${inline(io.title)}</div>${io.text ? `<p class="nxk-muted">${inline(io.text)}</p>` : ""}${itemSlot(io)}</div></li>`; }).join("")}</ol>`,
-  Steps: (o) => `<ol class="nxk-steps">${arr(o.items ?? o.steps).slice(0, LIMITS.items).map((it, i) => { const io = typeof it === "object" ? obj(it) : { title: it }; const st = /done|complete/i.test(s(io.status, 12)) ? "done" : /current|active|now/i.test(s(io.status, 12)) ? "current" : "todo"; return `<li data-status="${st}"><span class="nxk-step-n">${st === "done" ? icon("check", 14) : i + 1}</span><div><div class="nxk-step-title">${inline(io.title ?? io.text)}</div>${io.text && io.title ? `<p class="nxk-muted">${inline(io.text)}</p>` : ""}${itemSlot(io)}</div></li>`; }).join("")}</ol>`,
+  Steps: (o) => `<ol class="nxk-steps">${arr(o.items ?? o.steps).slice(0, LIMITS.items).map((it, i) => { const io = typeof it === "object" ? obj(it) : { title: it }; const st = (({ done: "done", complete: "done", completed: "done", current: "current", active: "current", now: "current" } as Record<string, string>)[s(io.status, 12).trim().toLowerCase()]) ?? "todo"; return `<li data-status="${st}"><span class="nxk-step-n">${st === "done" ? icon("check", 14) : i + 1}</span><div><div class="nxk-step-title">${inline(io.title ?? io.text)}</div>${io.text && io.title ? `<p class="nxk-muted">${inline(io.text)}</p>` : ""}${itemSlot(io)}</div></li>`; }).join("")}</ol>`,
   Empty: (o) => `<div class="nxk-empty"><span class="nxk-ibox">${icon(o.icon ?? "inbox", 20)}</span><p class="nxk-alert-title">${inline(o.title ?? "Nothing here yet")}</p>${o.text ? `<p class="nxk-muted">${inline(o.text)}</p>` : ""}</div>`,
 
   Button: (o) => {
@@ -540,14 +536,19 @@ function sameTitleChart(o: UiNode): UiNode {
   return { ...o, children: o.children.map((c) => (c.type === "Chart" && s(c.title, 90).trim().toLowerCase() === t ? { ...c, title: undefined } : c)) };
 }
 
-/** One labelled control. Every kind shares the field shell (label above, one height, one radius), so mixed forms line up. */
-function fieldHtml(fdIn: Record<string, unknown>, i: number, kindIn?: string): string {
+/**
+ * One labelled control. Every kind shares the field shell (label above, one height, one radius), so mixed forms line up.
+ * `computed` is true when a live formula on the form reads this field: a choice it reads starts on its first option, so
+ * the result shown matches a visible choice. A choice no formula reads starts with nothing chosen,
+ * so a quiz or a survey never shows an answer the person did not pick.
+ */
+function fieldHtml(fdIn: Record<string, unknown>, i: number, kindIn?: string, computed = false): string {
   let fd = fdIn;
   const nm = esc(fieldName(fd, i)), label = esc(s(fd.label ?? fd.title ?? fd.name, 80)), kind = kindIn ?? kindOf(fd), fid = id("f");
   const val = s(fd.value ?? fd.default, 200), hint = fd.hint || fd.description ? `<small class="nxk-field-hint">${inline(fd.hint ?? fd.description)}</small>` : "";
   const rules = ruleAttrs(fd), ph = s(fd.placeholder, 120);
   if (kind === "select" || kind === "combobox") { const ops = optionsOf(fd), picked = ops.some((op) => op.value === val || op.label === val); return `<label class="nxk-field" for="${fid}"><span>${label}</span><select id="${fid}" name="${nm}"${rules.attrs}>${ph && !picked ? `<option value="" disabled selected hidden>${esc(ph)}</option>` : ""}${ops.map((op) => `<option value="${esc(op.value)}"${op.value === val || op.label === val ? " selected" : ""}>${esc(op.label)}</option>`).join("")}</select>${hint}</label>`; }
-  if (kind === "radio" || kind === "choice") { const ops = optionsOf(fd); return `<fieldset class="nxk-field nxk-radios"><legend>${label}</legend><div class="nxk-choices"${ops.length <= 4 && ops.every((op) => !op.hint) ? ' data-inline=""' : ""}>${ops.map((op, k) => `<label class="nxk-choice"><input type="radio" name="${nm}" value="${esc(op.value)}"${(val ? op.value === val || op.label === val : k === 0) ? " checked" : ""}${k === 0 ? rules.attrs.replace(/ (minlength|maxlength)="\d+"/g, "") : ""}><span class="nxk-choice-text"><b>${esc(op.label)}</b>${op.hint ? `<small>${esc(op.hint)}</small>` : ""}</span></label>`).join("")}</div>${hint}</fieldset>`; }
+  if (kind === "radio" || kind === "choice") { const ops = optionsOf(fd); return `<fieldset class="nxk-field nxk-radios"><legend>${label}</legend><div class="nxk-choices"${ops.length <= 4 && ops.every((op) => !op.hint) ? ' data-inline=""' : ""}>${ops.map((op, k) => `<label class="nxk-choice"><input type="radio" name="${nm}" value="${esc(op.value)}"${(val ? op.value === val || op.label === val : computed && k === 0) ? " checked" : ""}${k === 0 ? rules.attrs.replace(/ (minlength|maxlength)="\d+"/g, "") : ""}><span class="nxk-choice-text"><b>${esc(op.label)}</b>${op.hint ? `<small>${esc(op.hint)}</small>` : ""}</span></label>`).join("")}</div>${hint}</fieldset>`; }
   if (kind === "switch" || kind === "toggle") return `<label class="nxk-switch" for="${fid}"><span class="nxk-switch-text"><b>${label}</b>${fd.hint || fd.description ? `<small>${inline(fd.hint ?? fd.description)}</small>` : ""}</span><input id="${fid}" type="checkbox" role="switch" name="${nm}"${fd.value === true || /^(true|on|yes|1)$/i.test(val) ? " checked" : ""}><span class="nxk-switch-track" aria-hidden="true"></span></label>`;
   if (kind === "checkbox") return `<label class="nxk-check" for="${fid}"><input id="${fid}" type="checkbox" name="${nm}"${fd.value === true || /^(true|on|yes|1)$/i.test(val) ? " checked" : ""}><span>${label}</span></label>`;
   if (kind === "slider" || kind === "range") {
@@ -608,14 +609,17 @@ function renderForm(o: UiNode): string {
   }
   const live = outs || plot;
   // Extra buttons beside submit (Cancel, Save draft): each sends its own ask and never submits the form.
-  // An extra "Submit" with no ask of its own repeats the submit button, so it is dropped.
-  const subLabel = s(submit.label, 40).trim().toLowerCase(), hasSubmit = !!(ask || !live);
-  const extra = arr(o.buttons ?? o.actions).slice(0, 4).map((b) => (typeof b === "string" ? { label: b } : obj(b))).filter((b) => s(b.label ?? b.text, 40)).filter((b) => { const l = s(b.label ?? b.text, 40).trim().toLowerCase(); return !(hasSubmit && !b.ask && !b.prompt && (l === subLabel || /^(submit|send)$/.test(l))); }).map((b) => {
+  // An extra button that repeats the submit button exactly (same label, no ask of its own) would be a second submit, so it is not drawn.
+  const hasSubmit = !!(ask || !live), subLabel = s(submit.label ?? (live ? "Ask about this" : "Continue"), 40).trim().toLowerCase();
+  const extra = arr(o.buttons ?? o.actions).slice(0, 4).map((b) => (typeof b === "string" ? { label: b } : obj(b))).filter((b) => s(b.label ?? b.text, 40)).filter((b) => { const l = s(b.label ?? b.text, 40).trim().toLowerCase(); return !(hasSubmit && !b.ask && !b.prompt && l === subLabel); }).map((b) => {
     const v = s(b.variant, 12), variant = ["primary", "secondary", "outline", "ghost", "tertiary", "soft", "danger"].includes(v) ? v : "secondary";
     return `<button type="button" class="nxk-btn" data-variant="${variant}" data-nx-action="ask" data-nx-text="${esc(s(b.ask ?? b.prompt ?? b.label ?? b.text, 600))}"><span>${esc(s(b.label ?? b.text, 40))}</span></button>`;
   }).join("");
   const btn = ask || !live || extra ? `<div class="nxk-row" style="--g:8px">${ask || !live ? `<button type="submit" class="nxk-btn" data-variant="${live ? "secondary" : "primary"}">${esc(s(submit.label ?? (live ? "Ask about this" : "Continue"), 40))}</button>` : ""}${extra}</div>` : "";
-  const controls = `${o.title ? `<p class="nxk-alert-title">${inline(o.title)}</p>` : ""}${o.description ? `<p class="nxk-muted">${inline(o.description)}</p>` : ""}${fields.map((fd, i) => fieldHtml(fd, i)).join("")}`;
+  // the field names the form's formulas read (results and the chart), as whole words (names hold only letters, digits, _ and -)
+  const exprs = [...results.map((r) => s(r.expr ?? r.formula, 400)), chartExpr, s(chart.from, 120), s(chart.to, 120)].join(" ");
+  const reads = (fd: Record<string, unknown>, i: number) => new RegExp(`(^|[^\\w])${fieldName(fd, i)}($|[^\\w])`).test(exprs);
+  const controls = `${o.title ? `<p class="nxk-alert-title">${inline(o.title)}</p>` : ""}${o.description ? `<p class="nxk-muted">${inline(o.description)}</p>` : ""}${fields.map((fd, i) => fieldHtml(fd, i, undefined, reads(fd, i))).join("")}`;
   if (!live) return `<form class="nxk-form" data-nxk-form data-ask="${esc(ask)}">${controls}${btn}</form>`;
   return `<form class="nxk-form nxk-calc" data-nxk-form data-ask="${esc(ask)}"><div class="nxk-calc-in">${controls}${btn}</div><div class="nxk-calc-out">${outs ? `<div class="nxk-results">${outs}</div>` : ""}${plot}</div></form>`;
 }
@@ -628,14 +632,15 @@ function soloField(o: UiNode, kind: string): string {
 
 // ---------------------------------------------------------------- table
 
-type Col = { key: string; label: string; align: "left" | "right" | "center"; format: string; signed?: boolean; invert?: boolean };
+type Col = { key: string; label: string; align: "left" | "right" | "center"; format: string; signed?: boolean; invert?: boolean; tones?: Record<string, string> };
 
 function renderTable(o: UiNode): string {
   const rawCols = arr(o.columns ?? o.headers ?? o.head).slice(0, LIMITS.cols);
   let cols: Col[] = rawCols.map((c, i) => {
     const co = typeof c === "object" ? obj(c) : { label: c };
     const label = s(co.label ?? co.title ?? co.header ?? co.name ?? co.key, 80);
-    return { key: s(co.key ?? co.accessor ?? co.field ?? label, 80) || `c${i}`, label, align: (["left", "right", "center"].includes(s(co.align, 8)) ? s(co.align, 8) : "") as Col["align"], format: s(co.format ?? co.kind2 ?? co.type2, 12).toLowerCase(), invert: Boolean(co.invert) };
+    const tones = co.tones && typeof co.tones === "object" ? Object.fromEntries(Object.entries(obj(co.tones)).slice(0, 24).map(([k, v]) => [k.trim().toLowerCase(), tone(v)]).filter(([, t]) => t)) : undefined;
+    return { key: s(co.key ?? co.accessor ?? co.field ?? label, 80) || `c${i}`, label, align: (["left", "right", "center"].includes(s(co.align, 8)) ? s(co.align, 8) : "") as Col["align"], format: s(co.format ?? co.kind2 ?? co.type2, 12).toLowerCase(), invert: Boolean(co.invert), ...(co.signed === true ? { signed: true } : {}), ...(tones ? { tones } : {}) };
   });
   const rawRows = arr(o.rows ?? o.data ?? o.body).slice(0, LIMITS.rows);
   if (!cols.length && rawRows.length && typeof rawRows[0] === "object" && !Array.isArray(rawRows[0])) cols = Object.keys(obj(rawRows[0])).slice(0, LIMITS.cols).map((k) => ({ key: k, label: k.charAt(0).toUpperCase() + k.slice(1), align: "" as Col["align"], format: "" }));
@@ -646,15 +651,13 @@ function renderTable(o: UiNode): string {
   }
   if (!cols.length) return "";
   const rows = rawRows.map((r) => (Array.isArray(r) ? cols.map((_, i) => r[i]) : cols.map((c) => { const ro = obj(r); return ro[c.key] ?? ro[c.label]; })));
-  // Columns that are numbers align right and sort numerically; status-like words become badges.
+  // A column's type comes from its values (all numbers: right-aligned, numeric sort), never from what its header says. Badges ("format":
+  // "badge", with "tones": {value: tone}) and sign colouring ("signed": true) are declared on the column.
   cols.forEach((c, i) => {
     const vals = rows.map((r) => r[i]).filter((v) => v !== undefined && v !== null && v !== "");
     const numeric = vals.length > 0 && vals.every((v) => typeof v === "number" || /^[\s$€£₹+-]*[\d,.]+\s*(%|[kKmMbB])?$/.test(String(v)));
     if (!c.format && numeric) c.format = vals.some((v) => /%$/.test(String(v))) ? "text-num" : "number";
-    if (!c.format && /status|state|stage|priority|result|health|level/i.test(c.label) && vals.length && vals.every((v) => String(v).length <= 18)) c.format = "badge";
     if (!c.align) c.align = numeric || ["number", "currency", "percent"].includes(c.format) ? "right" : "left";
-    // Change columns (growth, delta, vs last month) read better colored by sign.
-    if (numeric && /growth|change|delta|diff|trend|yoy|mom|wow|gain|variance|\bvs\b/i.test(c.label) && vals.some((v) => (n(String(v).replace(/[^\d.+-]/g, "")) ?? 0) < 0)) c.signed = true;
   });
   const currency = s(o.currency, 3).toUpperCase() || "USD";
   const cell = (v: unknown, c: Col): { html: string; sort: string } => {
@@ -665,7 +668,7 @@ function renderTable(o: UiNode): string {
     if (c.format === "percent" && num !== undefined) { const p = Math.abs(num) <= 1.5 && !String(v).includes("%") ? num * 100 : num; return { html: `${p.toLocaleString("en-US", { maximumFractionDigits: 1 })}%`, sort: String(p) }; }
     if (c.format === "number" && typeof v === "number") return { html: esc(v.toLocaleString("en-US", { maximumFractionDigits: 2 })), sort: String(v) };
     if (c.format === "date") { const d = new Date(String(v)); if (!Number.isNaN(d.getTime())) return { html: esc(d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })), sort: String(d.getTime()) }; }
-    if (c.format === "badge") return { html: `<span class="nxk-badge" data-variant="soft"${(statusTone(v) ? ` data-tone="${statusTone(v)}"` : "")}>${esc(s(v, 60))}</span>`, sort: s(v, 60) };
+    if (c.format === "badge") { const t = c.tones?.[s(v, 60).trim().toLowerCase()]; return { html: `<span class="nxk-badge" data-variant="soft"${t ? ` data-tone="${t}"` : ""}>${esc(s(v, 60))}</span>`, sort: s(v, 60) }; }
     if (typeof v === "boolean") return { html: v ? `<span class="nxk-bool" data-tone="good">${icon("check", 14)}</span>` : `<span class="nxk-bool" data-tone="muted">${icon("minus", 14)}</span>`, sort: v ? "1" : "0" };
     return { html: inline(v), sort: num !== undefined && c.align === "right" ? String(num) : s(v, 200).toLowerCase() };
   };

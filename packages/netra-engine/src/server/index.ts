@@ -1,5 +1,5 @@
 export { createArtifactStreamResponse } from "./createArtifactStreamResponse.js";
-export { createModelAdapter, ModelStalledError, type ModelTimeouts } from "./modelAdapter.js";
+export { createModelAdapter, textOfModelEvent, textOfModelResponse, ModelStalledError, type ModelTimeouts } from "./modelAdapter.js";
 export {
   createArtifactRoute,
   type ArtifactRouteConfig,
@@ -45,12 +45,14 @@ export {
   effortForPlan,
   decide,
   readSignals,
+  refusalSignals,
+  REFUSALS,
   DECISION_RULES,
   decisionGraphMermaid,
   decisionRulesMarkdown,
   PLAIN_PLAN,
 } from "../planner/plan.js";
-export type { Planner, PlannerProposal, ResponsePlan } from "../planner/plan.js";
+export type { Planner, PlannerProposal, ResponsePlan, Refusal } from "../planner/plan.js";
 export type { PlanContext } from "../planner/graph.js";
 export { createModelPlanner } from "../planner/modelPlanner.js";
 export {
@@ -93,6 +95,7 @@ export {
   buildFlowPrompt,
   buildFlowContext,
   buildVisualOnlyPrompt,
+  buildScene3dRule,
   type FlowPromptOptions,
   type FlowVisuals,
 } from "../prompts/flowPrompt.js";

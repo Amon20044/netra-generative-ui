@@ -172,6 +172,7 @@ test("director: a host planner is merged with rules and cannot break the turn", 
   assert.equal(merged.visual, "animated");
   const forced = await resolvePlan(ctx, () => ({ visual: "none" }));
   assert.notEqual(forced.visual, "none", "always policy overrides a none from the planner");
+  assert.equal((await resolvePlan(ctx, () => ({ visual: "none", intent: "chat" }))).visual, "none", "unless the planner called the message conversation");
   const thrown = await resolvePlan(ctx, () => { throw new Error("boom"); });
   assert.equal(thrown.source, "rules");
 });

@@ -1,0 +1,104 @@
+{
+  "about": "Which committed results feed the leaderboard, which entry each benchmark format belongs to, and which entries stand for one engine on the combined board. Paths are relative to this file. To score your own runs, point these at your results and run node build.mjs.",
+  "entries": {
+    "netra-ui": {
+      "2d": "Netra, component prompt"
+    },
+    "netra-chat": {
+      "2d": "Netra, chat pipeline"
+    },
+    "netra-3d": {
+      "3d": "Netra, parts format"
+    },
+    "openui": {
+      "2d": "OpenUI Lang"
+    },
+    "json-render": {
+      "2d": "json-render (shadcn catalog)"
+    },
+    "raw-code": {
+      "2d": "Plain HTML, no framework",
+      "3d": "three.js code, no engine"
+    }
+  },
+  "combined": [
+    {
+      "id": "netra",
+      "label": "Netra, component prompt (2D) and parts format (3D)",
+      "from": {
+        "2d": "netra-ui",
+        "3d": "netra-3d"
+      }
+    },
+    {
+      "id": "netra-chat",
+      "label": "Netra, chat pipeline (2D) and parts format (3D)",
+      "from": {
+        "2d": "netra-chat",
+        "3d": "netra-3d"
+      }
+    },
+    {
+      "id": "raw-code",
+      "label": "Raw code, no engine (plain HTML, three.js)",
+      "from": {
+        "2d": "raw-code",
+        "3d": "raw-code"
+      }
+    }
+  ],
+  "sources": [
+    {
+      "reader": "headtohead",
+      "dir": "../headtohead/runs/2026-12-13-flash",
+      "label": "head-to-head, 8 app prompts",
+      "formats": {
+        "netra-ui": "netra-ui",
+        "netra-flow": "netra-chat",
+        "openui-lang": "openui",
+        "jsonrender-shadcn": "json-render",
+        "html-control": "raw-code"
+      },
+      "packages": {
+        "netra-artifacts (flow runtime)": [
+          "netra-chat",
+          "netra-ui"
+        ],
+        "@openuidev/react-lang": "openui",
+        "@json-render/react": "json-render"
+      },
+      "noRenderer": {
+        "html-control": "ships no renderer, the page is the model's own HTML, and zero cannot be scored as a ratio"
+      }
+    },
+    {
+      "reader": "openui-live",
+      "file": "../openui-official/results/live.json",
+      "label": "OpenUI's 7 prompts, live",
+      "formats": {
+        "openui": "openui",
+        "netra-ui": "netra-ui",
+        "netra": "netra-chat"
+      }
+    },
+    {
+      "reader": "openui-offline",
+      "file": "../openui-official/results/results.json",
+      "label": "OpenUI's 7 samples, offline",
+      "formats": {
+        "openui": "openui",
+        "vercel": "json-render",
+        "netra": "netra-ui"
+      }
+    },
+    {
+      "reader": "partstream",
+      "file": "../partstream/results/holdout3-deepseek-v4.1-flash.json",
+      "label": "PartStream holdout3, 20 objects",
+      "formats": {
+        "threejs": "raw-code",
+        "netra": "netra-3d"
+      }
+    }
+  ]
+}

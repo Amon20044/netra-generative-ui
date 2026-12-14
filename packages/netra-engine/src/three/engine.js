@@ -23,6 +23,7 @@ function ensureTSL() {
   }));
 }
 
+/*@inline limits.ts*/
 /*@inline math.js*/
 /*@inline sdf.js*/
 
@@ -57,7 +58,17 @@ NX3D.presets = PRESETS;
 const THEME = (() => {
   const cs = getComputedStyle(document.documentElement);
   const get = (name, d) => { const v = cs.getPropertyValue(name).trim(); try { return new THREE.Color(v || d); } catch (e) { return new THREE.Color(d); } };
-  return { primary: get("--primary", "#d97757"), accent: get("--accent", "#6a9bcc") };
+  // Is the page behind the transparent stage light or dark? Read from the page's own background, else the colour-scheme preference.
+  const lum = (node) => {
+    if (!node) return null;
+    const m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(node).backgroundColor || "");
+    if (!m) return null;
+    const [r, g, b, a = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+    return a > 0.05 ? (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 : null;
+  };
+  const l = lum(document.body) ?? lum(document.documentElement);
+  const light = l !== null ? l > 0.5 : !(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  return { primary: get("--primary", "#d97757"), accent: get("--accent", "#6a9bcc"), light };
 })();
 NX3D.theme = THEME;
 // Playback speed is the frame's virtual clock (see controlRuntime): performance.now() and rAF timestamps are already scaled by the host's speed slider.
@@ -70,7 +81,7 @@ const toonRamp = (() => {
   t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true;
   return t;
 })();
-const TOON_CACHE = new Map();
+const TOON_CACHE = new WeakMap();
 /** Toon twin of a lit material. Unlit and additive effect materials (glows, trails, labels) are left alone: they are light, not surfaces. */
 function toonOf(m) {
   if (!m || m.userData.toon) return m;
@@ -455,9 +466,10 @@ function procMesh(code) {
 }
 NX3D.kit = KIT;
 
+const geomKeyOf = (ps) => JSON.stringify([ps.type, ps.size, ps.points, ps.depth, ps.closed, ps.up, ps.noise, ps.bevel, ps.edit, ps.base, ps.sdf, ps.res, ps.smooth, ps.extent, ps.holes, ps.svg, ps.stations, ps.sections, ps.bands, ps.arches, ps.caps, ps.crease, ps.mono, ps.steps, ps.code, ps.obj, ps.vertices, ps.faces, ps.type === "arrow" ? ps.dir && Math.hypot(ps.dir[0], ps.dir[1], ps.dir[2]) : 0, quality]);
 function geometryOf(ps) {
   // Everything that shapes the geometry is in the key (two lofts, generators or custom meshes must never share one shape).
-  const key = JSON.stringify([ps.type, ps.size, ps.points, ps.depth, ps.closed, ps.up, ps.noise, ps.bevel, ps.edit, ps.base, ps.sdf, ps.res, ps.smooth, ps.extent, ps.holes, ps.svg, ps.stations, ps.sections, ps.bands, ps.arches, ps.caps, ps.crease, ps.mono, ps.steps, ps.code, ps.obj && ps.obj.length > 4000 ? ps.obj.length + ":" + ps.obj.slice(0, 2000) + ps.obj.slice(-2000) : ps.obj, ps.vertices, ps.faces, ps.type === "arrow" ? ps.dir && Math.hypot(ps.dir[0], ps.dir[1], ps.dir[2]) : 0, quality]);
+  const key = geomKeyOf(ps);
   // a generator still loading gets a marker that is never cached (the real shape replaces it once loaded)
   if (ps.type === "proc" && typeof PROC_FNS.get(String(ps.code || "").slice(0, 48000)) !== "function") return buildGeometry(ps);
   let g = GEOS.get(key);
@@ -681,7 +693,8 @@ function buildGeometry(ps) {
     case "loft": return ps.sections ? meshGeometry(creasedNormals(sectionLoft(ps.sections, ps), ps.crease === undefined ? 28 : ps.crease)) : meshGeometry(KIT.loft(ps.stations, { seg: 40, smooth: 6 }));
     case "obj": return meshGeometry(KIT.obj(ps.obj));
     case "proc": {
-      try { return meshGeometry(procMesh(ps.code)); } catch (e) { console.warn("[nx3d] generator for " + ps.id + " failed: " + (e && e.message)); const g = new THREE.SphereGeometry(0.06, 8, 6); g.userData = { procError: String(e && e.message || e).slice(0, 160) }; return g; }
+      // A failed generator draws nothing (never a stand-in shape); the failure is reported on the scene's error channel.
+      try { return meshGeometry(procMesh(ps.code)); } catch (e) { const g = new THREE.BufferGeometry(); g.userData = { error: { code: "generator-failed", id: ps.id, message: String(e && e.message || e).slice(0, 160) } }; return g; }
     }
     case "polymesh": {
       // A custom mesh written point by point: vertices and faces (quads are split into two triangles).
@@ -895,7 +908,7 @@ A.surface = (p) => {
   };
   refresh({});
   const label = p.label || "z = f(x, y)";
-  return { objects: [{ id: "surface", group: "surface", label, object: mesh }, { id: "grid", group: "surface", object: wire }, ...axesObjects(R, p.axes || ["x", "y", "f(x, y)"])], onVars: refresh, view: "iso", always: false };
+  return { floor: false, objects: [{ id: "surface", group: "surface", label, object: mesh }, { id: "grid", group: "surface", object: wire }, ...axesObjects(R, p.axes || ["x", "y", "f(x, y)"])], onVars: refresh, view: "iso", always: false };
 };
 
 A.curve = (p) => {
@@ -914,7 +927,7 @@ A.curve = (p) => {
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 16), new THREE.MeshBasicNodeMaterial({ color: 0xffffff }));
   const objs = [{ id: "curve", group: "curve", label: p.label || "Curve", object: mesh }, { id: "head", group: "head", label: "Moving point", object: head }, ...(p.axes === false ? [] : axesObjects(R, p.axisLabels || ["x", "z", "y"]))];
   const place = (u) => { const q = catmullRom(pts, u); head.position.set(q[0], q[1], q[2]); };
-  return {
+  return { floor: false,
     objects: objs,
     onVars: (scope) => { pts = build(scope); const old = mesh.geometry; mesh.geometry = tubeMesh(pts, clamp(p.radius || 0.07, 0.01, 0.4), 0, false).geometry; old.dispose(); },
     frame: (t) => { const u = Math.min(1, ((t * 0.28) % 1.5) / 1.2); mesh.geometry.setDrawRange(0, Math.floor(mesh.geometry.index.count * Math.max(0.02, u))); place(u); },
@@ -936,7 +949,7 @@ A.scatter = (p) => {
     inst.instanceMatrix.needsUpdate = true;
     objs.push({ id: "cluster-" + (i + 1), group: "cluster-" + (i + 1), label: c.label || "Cluster " + (i + 1), object: inst });
   });
-  return { objects: [...objs, ...axesObjects(4, p.axes || ["PC1", "PC2", "PC3"])], view: "iso", always: false, callouts: true };
+  return { floor: false, objects: [...objs, ...axesObjects(4, p.axes || ["PC1", "PC2", "PC3"])], view: "iso", always: false, callouts: true };
 };
 
 A["loss-landscape"] = (p) => {
@@ -954,7 +967,7 @@ A["loss-landscape"] = (p) => {
   ball = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), new THREE.MeshBasicNodeMaterial({ color: 0xffffff }));
   ball.position.set(pts[0][0], pts[0][1], pts[0][2]);
   const objs = [...base.objects, { id: "path", group: "path", label: "Descent path", object: tube }, { id: "optimizer", group: "optimizer", label: "Optimizer", object: ball }];
-  return {
+  return { floor: false,
     objects: objs, view: "iso", always: true, callouts: true,
     vars: [{ name: "lr", label: "Learning rate", min: 0.02, max: 0.45, step: 0.01, value: 0.12 }],
     onVars: (scope) => { base.onVars(scope); pts = make(clamp(scope.lr === undefined ? 0.12 : scope.lr, 0.01, 0.6)); const old = tube.geometry; tube.geometry = tubeMesh(pts, 0.06, 0, false).geometry; old.dispose(); step = 0; },
@@ -981,7 +994,7 @@ A["neural-net"] = (p) => {
   const wires = new THREE.LineSegments(lg, new THREE.LineBasicNodeMaterial({ color: 0x8892b0, transparent: true, opacity: 0.4 }));
   const pulses = new THREE.InstancedMesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshBasicNodeMaterial({ color: 0xfde047 }), conn.length);
   const m = new THREE.Matrix4(), hide = new THREE.Matrix4().makeScale(0, 0, 0);
-  return {
+  return { floor: false,
     parts, view: "front", always: true, callouts: true,
     objects: [{ id: "weights", group: "weights", label: "Weights", object: wires }, { id: "signals", group: "signals", label: "Signal", object: pulses }],
     frame: (t) => {
@@ -1273,7 +1286,11 @@ async function createRenderer(spec) {
     const r = new THREE.WebGPURenderer({ antialias: true, alpha: true, forceWebGL });
     r.setClearColor(0x000000, 0);
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobileOrWebKit ? 1.75 : 2));
-    r.toneMapping = THREE.ACESFilmicToneMapping;
+    // Khronos PBR Neutral: authored base colours come out as written (ACES shifts hues and darkens mid-tones), highlights still roll off.
+    r.toneMapping = THREE.NeutralToneMapping;
+    // Real shadow maps from the key light: parts shade each other and the model sits on its ground.
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFShadowMap;
     return r;
   };
   let renderer = make(want === "webgl");
@@ -1285,6 +1302,15 @@ async function createRenderer(spec) {
     await renderer.init();
   }
   return { renderer, mobileOrWebKit };
+}
+
+// One light rig for every viewer (static, live build, edit overlay): a sky/ground fill, a key light (the shadow caster) and a cool rim.
+function addStageLights(scene, look) {
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x3a4468, look === "toon" ? 1.05 : 1.6);
+  const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(4, 7, 5);
+  const rim = new THREE.DirectionalLight(0x8aa8ff, 1.1); rim.position.set(-5, 3, -4);
+  scene.add(hemi, key, rim);
+  return { hemi, key, rim };
 }
 
 async function mountStatic(host) {
@@ -1317,8 +1343,7 @@ async function mountStatic(host) {
 
     const scene = new THREE.Scene();
     // A soft studio environment gives metals and clearcoats something to reflect. It loads AFTER the first frame, so the model is on screen first.
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x3a4468, spec.look === "toon" ? 1.05 : 1.6);
-    scene.add(hemi);
+    const { hemi, key } = addStageLights(scene, spec.look);
     const attachEnvironment = async () => {
       try {
         const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
@@ -1329,13 +1354,12 @@ async function mountStatic(host) {
         wake();
       } catch (e) { /* no environment: the direct lights still light everything */ }
     };
-    const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(4, 7, 5); scene.add(key);
-    const rim = new THREE.DirectionalLight(0x8aa8ff, 1.1); rim.position.set(-5, 3, -4); scene.add(rim);
 
     const root = new THREE.Group();
     scene.add(root);
     const nodes = Object.create(null), order = [];
-    partsSpec.slice(0, 160).forEach((ps, i) => { const node = buildPart(ps, i, spec.materials); root.add(node); nodes[node.userData.id] = node; order.push(node); if (ps.label) labelsList.push(ps.label); });
+    if (partsSpec.length > MAX_PARTS) throw new RangeError("Scene part budget exceeded");
+    partsSpec.forEach((ps, i) => { const node = buildPart(ps, i, spec.materials); root.add(node); nodes[node.userData.id] = node; order.push(node); if (ps.label) labelsList.push(ps.label); });
     // Live objects made by an asset (surfaces, instanced clouds, tubes): wrapped like parts so labels, highlight and explode treat them the same.
     (built.objects || []).forEach((o) => {
       const node = new THREE.Group(); node.add(o.object);
@@ -1375,7 +1399,10 @@ async function mountStatic(host) {
 
     root.updateMatrixWorld(true);
     // Precise (per-vertex) bounds: a rotated part's loose box is the box of its rotated local box, which adds empty space and frames the model off-centre.
-    const box = new THREE.Box3().setFromObject(root, true);
+    // The camera frames the subject: a part the author declared the ground (role "ground") is the stage it stands on, so a wide floor
+    // does not shrink the model to a speck. A scene that is only ground is framed whole.
+    const subject = order.filter((n) => !n.userData.fixed), framed = subject.length && subject.length < order.length ? subject : [root], box = new THREE.Box3();
+    framed.forEach((n) => box.expandByObject(n, true));
     if (built.bounds) { box.expandByPoint(new THREE.Vector3(...built.bounds[0])); box.expandByPoint(new THREE.Vector3(...built.bounds[1])); }
     const center = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
     const radius = Math.max(0.5, size.length() / 2);
@@ -1385,46 +1412,19 @@ async function mountStatic(host) {
     const toon = spec.look === "toon";
     finishSurfaces(root, radius, toon);
 
-    // A long object is never shown end-on by default (a jet engine seen down its axis is just a disc): if the chosen view looks within
-    // 35 degrees of the longest axis of an elongated model, the home view becomes iso. "view":"end" asks for end-on on purpose.
-    {
-      const dims = [size.x, size.y, size.z], sorted = dims.slice().sort((a, b) => b - a), li = dims.indexOf(sorted[0]);
-      const vName = spec.view || built.view || "iso";
-      if (vName !== "end" && VIEWS[vName] && sorted[0] > 1.8 * Math.max(1e-6, sorted[1])) {
-        const v = new THREE.Vector3(...VIEWS[vName]).normalize();
-        if (Math.abs([v.x, v.y, v.z][li]) > Math.cos(35 * DEG)) spec.view = "iso";
-      }
-    }
 
-    // See-through enclosures: an opaque part that wholly contains two or more labelled parts (a casing, a housing, a body shell) is drawn
-    // as light glass at rest, so what it encloses can be seen, labelled and explained. Its outline is dropped so the inside reads clearly.
-    if (!spec.recipe && !spec.asset) {
-      const optOut = new Set((spec.parts || []).filter((p) => p && p.seeThrough === false).map((p) => p.id));
-      const enclosures = new Set((spec.parts || []).filter((p) => p && p.role === "enclosure" && p.seeThrough !== false).map((p) => p.id));
-      const labelled = new Set((spec.parts || []).filter((p) => p && p.label).map((p) => p.group || p.id));
-      const boxes = order.map((n) => ({ n, b: new THREE.Box3().setFromObject(n.userData.mesh) })).filter((x) => !x.b.isEmpty());
-      const vol = (b) => { const s = b.getSize(new THREE.Vector3()); return Math.max(1e-9, s.x * s.y * s.z); };
-      for (const E of boxes) {
-        const mesh = E.n.userData.mesh, g = E.n.userData.group || E.n.userData.id;
-        if (!mesh || !mesh.material || mesh.material.transparent || optOut.has(E.n.userData.id)) continue;
-        const declared = enclosures.has(E.n.userData.id);
-        // A lofted or generated body is a hull seen from outside (windows and stripes sit ON it): only an explicit enclosure turns clear.
-        if (!declared && /^(loft|proc|obj)$/.test(E.n.userData.type || "")) continue;
-        const grown = E.b.clone().expandByScalar(0.02), es = E.b.getSize(new THREE.Vector3()), margin = Math.min(es.x, es.y, es.z) * 0.06;
-        // parts deep inside count; details touching the casing's surface (windows, panels, stripes) do not
-        const deep = (b) => b.min.x - E.b.min.x > margin && E.b.max.x - b.max.x > margin && b.min.y - E.b.min.y > margin && E.b.max.y - b.max.y > margin && b.min.z - E.b.min.z > margin && E.b.max.z - b.max.z > margin;
-        // a part that travels (blood, packets, orbiting bodies) only passes through: where it starts says nothing about what encloses it
-        const moving = (o) => { const a = o.n.userData.anim; return !!a && /^(travel|orbit)$/.test(a.type); };
-        const inside = boxes.filter((o) => o !== E && !moving(o) && (o.n.userData.group || o.n.userData.id) !== g && labelled.has(o.n.userData.group || o.n.userData.id) && grown.containsBox(o.b) && (declared || deep(o.b)));
-        const groupsInside = new Set(inside.map((o) => o.n.userData.group || o.n.userData.id));
-        if (!declared && (groupsInside.size < 2 || vol(E.b) < 3 * Math.max(...inside.map((o) => vol(o.b))))) continue;
-        const m = mesh.material.clone();
-        m.transparent = true; m.opacity = 0.26; m.depthWrite = false;
-        m.userData = { ...(m.userData || {}), baseOpacity: 0.26, baseTransparent: true, baseDepthWrite: false };
-        mesh.material = m; mesh.renderOrder = 2;
-        if (mesh.userData.outline) mesh.userData.outline.visible = false;
-        E.n.userData.seeThrough = true;
-      }
+    // See-through enclosures are declared, never inferred: a part with role "enclosure" or "seeThrough": true is drawn as light glass at rest,
+    // so what it encloses can be seen, labelled and explained. Its outline is dropped so the inside reads clearly.
+    for (const n of order) {
+      const ps = (spec.parts || []).find((p) => p && p.id === n.userData.id);
+      const mesh = n.userData.mesh;
+      if (!ps || !mesh || !mesh.material || mesh.material.transparent || ps.seeThrough === false || !(ps.role === "enclosure" || ps.seeThrough === true)) continue;
+      const m = mesh.material.clone();
+      m.transparent = true; m.opacity = 0.26; m.depthWrite = false;
+      m.userData = { ...(m.userData || {}), baseOpacity: 0.26, baseTransparent: true, baseDepthWrite: false };
+      mesh.material = m; mesh.renderOrder = 2;
+      if (mesh.userData.outline) mesh.userData.outline.visible = false;
+      n.userData.seeThrough = true;
     }
 
     // groups + explode vectors (hierarchical decomposition: parts move as groups)
@@ -1497,10 +1497,26 @@ async function mountStatic(host) {
       return ocam;
     };
     const dirOf = (v) => new THREE.Vector3(...(VIEWS[v] || VIEWS[built.view] || VIEWS.iso)).normalize();
-    // Fit so EVERY corner of the (centred) bounding box lands inside the frustum from the default viewing direction: tall, wide, and
-    // looked-at-from-above objects (a mug on a saucer) all fit, whatever the aspect ratio.
+    // Fit to the model's real outline: every point of a bounded vertex sample (instanced copies included) lands inside the frustum from the
+    // viewing direction, whatever the aspect ratio. Box corners stand in only for objects without vertices (they enclose the model, so the
+    // fit stays safe); the corners of a box around a round or slender model would add empty space and shrink it in frame.
     const corners = [];
-    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z).sub(center));
+    {
+      let total = 0;
+      const each = (fn) => framed.forEach((n) => n.traverse(fn));
+      each((o) => { if (o.isMesh && !o.userData.isOutline && o.geometry && o.geometry.attributes.position) total += o.geometry.attributes.position.count * (o.isInstancedMesh ? o.count : 1); });
+      const stride = Math.max(1, Math.ceil(total / 6000)), v = new THREE.Vector3(), im = new THREE.Matrix4(), wm = new THREE.Matrix4();
+      each((o) => {
+        if (!o.isMesh || o.userData.isOutline || !o.geometry || !o.geometry.attributes.position) return;
+        const pos = o.geometry.attributes.position, copies = o.isInstancedMesh ? o.count : 1;
+        for (let k = 0; k < copies; k++) {
+          wm.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(k, im); wm.multiply(im); }
+          for (let i = 0; i < pos.count; i += stride) corners.push(v.fromBufferAttribute(pos, i).applyMatrix4(wm).clone());
+        }
+      });
+      if (built.bounds) for (const x of [0, 1]) for (const y of [0, 1]) for (const z of [0, 1]) corners.push(new THREE.Vector3(built.bounds[x][0], built.bounds[y][1], built.bounds[z][2]).sub(center));
+      if (!corners.length) for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) corners.push(new THREE.Vector3(x, y, z).sub(center));
+    }
     const fitDist = (view = spec.view, points = corners) => {
       const th = Math.tan((camera.fov * DEG) / 2), asp = Math.max(0.1, camera.aspect || 1.6);
       const dir = dirOf(view), right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir);
@@ -1511,7 +1527,7 @@ async function mountStatic(host) {
         const depth = ortho ? 0 : c.dot(dir);
         d = Math.max(d, depth + Math.abs(c.dot(up)) / th, depth + Math.abs(c.dot(right)) / (th * asp));
       }
-      return d * 1.12 + 0.2;
+      return d * 1.08 + 0.04 * radius;
     };
     let homeDist = fitDist();
     camera.position.copy(dirOf(spec.view).multiplyScalar(homeDist));
@@ -1528,24 +1544,34 @@ async function mountStatic(host) {
     // Capture phase: this must run BEFORE OrbitControls' own wheel handler (registered at construction), or the gate lags one event behind.
     canvas.addEventListener("wheel", (e) => { controls.enableZoom = interactive || e.ctrlKey || e.metaKey; }, { passive: true, capture: true });
 
-    // Floor shadow (a soft radial disc; no shadow maps, so nearly free), and only where it makes sense: things that STAND on something
-    // (vehicles, buildings, furniture, people, machines on a base). Floating subjects (organs, cells, molecules, planets, graphs, aircraft)
-    // get none, and neither does a scene with its own ground. A model built from parts counts as standing when it was built resting on y=0.
-    const FLOATING_ASSET = /^(heart|brain|neuron|mitochondria|atom|dna|planet|solar-system|surface|curve|scatter|loss-landscape|neural-net|airplane|propeller|gear-train|system|projectile|pendulum|collision)$/;
-    const FLOATING_TOPIC = /\b(heart|brain|cell|organ|molecule|atom|virus|bacteri|protein|planet|galaxy|orbit|neuron|lung|kidney|liver|eye|dna|enzyme|crystal|graph|surface|wave)\b/i;
-    const restsOnGround = Math.abs(box.min.y) <= Math.max(0.03, size.y * 0.06);
-    const topic = String(spec.title || "") + " " + (Array.isArray(spec.parts) ? spec.parts.map((p) => p && p.label || "").join(" ") : "");
-    // Transparent stage by default: a contact shadow only when the scene asks for a floor ("floor": true).
-    void FLOATING_ASSET; void FLOATING_TOPIC; void restsOnGround; void topic;
-    const grounded = spec.floor === true && !(spec.environment && spec.environment.ground);
+    // Shadows. Every opaque lit surface casts and receives (parts shade each other as in any real render); glows, glass and outlines do not.
+    root.traverse((o) => {
+      if (!o.isMesh || o.userData.isOutline) return;
+      const m = o.material;
+      const lit = !!m && !!(m.isMeshStandardMaterial || m.isMeshPhysicalMaterial || m.isMeshToonMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial);
+      o.castShadow = lit && (!m.transparent || m.opacity >= 0.9) && m.blending === THREE.NormalBlending;
+      o.receiveShadow = lit;
+    });
+    // The key light's shadow camera is fitted to the model's bounding sphere (the model is centred on the origin here).
+    key.castShadow = true;
+    key.position.set(4, 7, 5).normalize().multiplyScalar(radius * 4);
+    key.target.position.set(0, 0, 0); scene.add(key.target);
+    {
+      const sc = key.shadow.camera, ext = radius * 1.15, res = mobileOrWebKit || quality < 1 ? 1024 : 2048;
+      sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.near = radius * 0.5; sc.far = radius * 8; sc.updateProjectionMatrix();
+      key.shadow.mapSize.set(res, res);
+      key.shadow.bias = -0.0005;
+      key.shadow.normalBias = radius * 0.004;
+      key.shadow.radius = 3;
+    }
+    // Ground: a shadow catcher under the model (only the shadow is drawn, the stage stays transparent). "floor": false removes it, and a
+    // scene with its own ground receives the shadow on that ground instead.
+    const grounded = spec.floor !== false && built.floor !== false && !(spec.environment && spec.environment.ground);
     if (grounded) {
-      const c = document.createElement("canvas"); c.width = c.height = 128;
-      const g = c.getContext("2d").createRadialGradient(64, 64, 0, 64, 64, 64);
-      g.addColorStop(0, "rgba(0,0,0,0.5)"); g.addColorStop(1, "rgba(0,0,0,0)");
-      const x = c.getContext("2d"); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-      const tex = new THREE.CanvasTexture(c);
-      const disc = new THREE.Mesh(new THREE.PlaneGeometry(radius * 2.4, radius * 2.4), new THREE.MeshBasicNodeMaterial({ map: tex, transparent: true, depthWrite: false }));
-      disc.rotation.x = -Math.PI / 2; disc.position.y = -size.y / 2 - 0.02; scene.add(disc);
+      const catcher = new THREE.Mesh(new THREE.PlaneGeometry(radius * 8, radius * 8), new THREE.ShadowNodeMaterial({ transparent: true, opacity: THEME.light ? 0.2 : 0.38 }));
+      catcher.rotation.x = -Math.PI / 2; catcher.position.y = box.min.y - center.y - radius * 0.002;
+      catcher.receiveShadow = true; catcher.raycast = () => {}; catcher.userData.isGround = true;
+      scene.add(catcher);
     }
 
     // labels (HTML overlay inside the stage, clamped so they can never be clipped or overlap the edge)
@@ -1671,7 +1697,7 @@ async function mountStatic(host) {
       }
       if (env.ground) {
         envObj.ground = new THREE.Mesh(new THREE.CircleGeometry(160, 64), new THREE.MeshStandardNodeMaterial({ color: new THREE.Color(typeof env.ground === "string" ? env.ground : "#3b4a35"), roughness: 1 }));
-        envObj.ground.rotation.x = -Math.PI / 2; envObj.ground.position.y = groundY - 0.002; scene.add(envObj.ground);
+        envObj.ground.rotation.x = -Math.PI / 2; envObj.ground.position.y = groundY - 0.002; envObj.ground.receiveShadow = true; scene.add(envObj.ground);
       }
       if (env.stars) {
         const N = 360, g = new THREE.SphereGeometry(0.6, 6, 4), m = new THREE.MeshBasicNodeMaterial({ color: 0xffffff, transparent: true, opacity: env.sky ? 0 : 1, depthWrite: false });
@@ -2477,11 +2503,25 @@ async function mountStatic(host) {
     // Hold the scene at time t (a scrubber, a test, a "show me the moment it lets go" link). Playback resumes from there on play.
     const seekTo = (t) => { tlDriven = true; tlTime = Math.max(0, Math.min(tlDur, Number(t) || 0)); if (scrub) { setPaused(true); scrub.value = String(tlTime); } followLast = null; applyTimeline(tlTime, true); root.updateMatrixWorld(true); wake(); return tlTime; };
     const timelineApi = TL ? { duration: tlDur, keyTimes, sample: sampleAt, pose: poseAt, seek: seekTo } : null;
-    const api = { destroy: () => { sizing.disconnect(); chromeSizing.disconnect(); releaseRenderer(renderer); }, snapshot, sheet, framing, host, spec, scope, built, renderer, scene, camera, controls, nodes, groups, entities, isolate, root, poseAt, setExplode: (v) => animateExplode(v, 0), highlight, focusOn, home, backend: renderer.backend && renderer.backend.constructor && renderer.backend.constructor.name, story, timeline: timelineApi, grounded, ready: true };
+    const destroy = () => {
+      if (!api.ready) return;
+      api.ready = false;
+      window.removeEventListener("pagehide", onHide);
+      sizing.disconnect(); chromeSizing.disconnect(); controls.dispose();
+      const at = NX3D.scenes.indexOf(api);
+      if (at >= 0) NX3D.scenes.splice(at, 1);
+      host.removeAttribute("data-nx3d-ready");
+      releaseRenderer(renderer);
+    };
+    const onHide = (event) => { if (!event.persisted) destroy(); };
+    // Parts whose geometry could not be built (a failing generator) are listed, never replaced by another shape.
+    const errors = order.map((n) => n.userData.mesh && n.userData.mesh.geometry && n.userData.mesh.geometry.userData && n.userData.mesh.geometry.userData.error).filter(Boolean);
+    const api = { destroy, snapshot, sheet, framing, host, spec, scope, built, renderer, scene, camera, controls, nodes, groups, entities, isolate, root, poseAt, setExplode: (v) => animateExplode(v, 0), highlight, focusOn, home, backend: renderer.backend && renderer.backend.constructor && renderer.backend.constructor.name, story, timeline: timelineApi, grounded, errors, ready: true };
     NX3D.scenes.push(api);
+    for (const detail of errors) host.dispatchEvent(new CustomEvent("nx3d-error", { detail }));
     host.setAttribute("data-nx3d-ready", "1");
     host.dispatchEvent(new CustomEvent("nx3d-ready", { detail: api }));
-    window.addEventListener("pagehide", () => { renderer.setAnimationLoop(null); renderer.dispose(); });
+    window.addEventListener("pagehide", onHide);
     return api;
   } catch (err) {
     return fail(host, err && err.message ? err.message : "3D unavailable", labelsList);
@@ -2510,14 +2550,14 @@ function fail(host, message, labels) {
 // panel that lists each part's stack (primitive, modifiers, edits, booleans). When the build ends, the finished scene is mounted offscreen and
 // crossfaded in, so nothing flashes, reloads or restarts. The same viewer overlays an already-mounted scene for live edits.
 /**
- * Retire a renderer WITHOUT renderer.dispose(): geometries and materials are cached and shared between scenes (a live build and the
- * finished scene that replaces it use the same ones), and dispose() would free them for every renderer. Stop the loop and drop the context.
+ * Release per-view resources. Cached geometry and material templates belong to the module.
  */
 function releaseRenderer(r) {
   try { r.setAnimationLoop(null); } catch (e) { /* stopped */ }
-  try { const gl = r.backend && r.backend.gl; const ext = gl && gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); } catch (e) { /* no context */ }
+  const gl = r.backend && r.backend.gl;
+  const release = () => { try { gl?.getExtension("WEBGL_lose_context")?.loseContext(); } catch (e) { /* gone */ } };
+  try { Promise.resolve(r.dispose()).then(release, release); } catch (e) { release(); }
 }
-const geomKeyOf = (ps) => JSON.stringify([ps.type, ps.size, ps.points, ps.depth, ps.closed, ps.up, ps.noise, ps.bevel, ps.base, ps.edit, ps.sdf, ps.res, ps.smooth, ps.extent, ps.dir]);
 const easeOutBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 
 async function mountLive(host, spec, seed) {
@@ -2538,9 +2578,7 @@ async function mountLive(host, spec, seed) {
     canvas.setAttribute("role", "img"); canvas.setAttribute("aria-label", (spec.title || "3D model") + " being built.");
     stage.insertBefore(canvas, badge);
     const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x3a4468, 1.05));
-    const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(4, 7, 5); scene.add(key);
-    const rim = new THREE.DirectionalLight(0x8aa8ff, 1.1); rim.position.set(-5, 3, -4); scene.add(rim);
+    addStageLights(scene, spec.look);
     const root = new THREE.Group(); scene.add(root);
     if (seed && seed.rootPos) root.position.fromArray(seed.rootPos);
     // an empty stage is a faint grid: the "blank scene" of a modeller
@@ -2596,7 +2634,11 @@ async function mountLive(host, spec, seed) {
     const ops = {
       meta(o) { const set = o.set || {}; for (const k of Object.keys(set)) spec[k] = set[k]; if (set.title) canvas.setAttribute("aria-label", String(set.title)); },
       add(o) {
-        const ps = o.part; if (!ps || !ps.id || entries.has(ps.id) || entries.size >= 160) return;
+        const ps = o.part; if (!ps || !ps.id || entries.has(ps.id)) return;
+        if (entries.size >= MAX_PARTS) {
+          host.dispatchEvent(new CustomEvent("nx3d-error", {detail:{code:"part-limit",id:ps.id,limit:MAX_PARTS}}));
+          return;
+        }
         const node = make(ps, entries.size); root.add(node);
         const e = { node, ps, stack: o.stack }; if (o.stack) e.ps = { ...ps, stack: o.stack };
         entries.set(ps.id, e);
@@ -2621,7 +2663,12 @@ async function mountLive(host, spec, seed) {
           const p0 = m.position.clone(), q0 = m.quaternion.clone(), s0 = m.scale.clone(), c0 = m.material.color ? m.material.color.clone() : null;
           const toColor = t.material && t.material.color ? t.material.color.clone() : null;
           e.ps = next;
-          if (t.material && t.material !== m.material) { m.material = toon ? toonOf(t.material) : t.material; }
+          if (t.material && t.material !== m.material) {
+            const previous = m.material;
+            m.material = toon ? toonOf(t.material) : t.material;
+            if (m.material !== previous) previous.dispose();
+          }
+          if (t.isInstancedMesh) { t.geometry.dispose(); t.dispose(); }
           if (o.instant) { m.position.copy(t.position); m.quaternion.copy(t.quaternion); m.scale.copy(t.scale); }
           else anim(420, (k) => { const u = k * k * (3 - 2 * k); m.position.lerpVectors(p0, t.position, u); m.quaternion.slerpQuaternions(q0, t.quaternion, u); m.scale.lerpVectors(s0, t.scale, u); });
           void c0; void toColor;
@@ -2637,7 +2684,12 @@ async function mountLive(host, spec, seed) {
         dropRow(o.id); refit();
       },
     };
-    const disposeNode = (n) => { n.traverse((o) => { if (o.userData && o.userData.isOutline) return; /* geometry and materials are cached and shared */ }); };
+    const disposeNode = (n) => {
+      const mesh = n.userData.mesh;
+      if (!mesh) return;
+      mesh.material.dispose();
+      if (mesh.isInstancedMesh) { mesh.geometry.dispose(); mesh.dispose(); }
+    };
     // seed (an edit overlay starts as an exact copy of the scene it sits on)
     if (seed) { (seed.parts || []).forEach((ps) => ops.add({ part: ps, instant: true })); }
     if (seed) refit();
@@ -2666,7 +2718,16 @@ async function mountLive(host, spec, seed) {
       renderer.render(scene, camera);
     };
     renderer.setAnimationLoop(loop);
-    const dispose = () => { closed = true; viewer.closed = true; releaseRenderer(renderer); try { ro && ro.disconnect(); } catch (e) { /* gone */ } };
+    const dispose = () => {
+      if (closed) return;
+      closed = true; viewer.closed = true;
+      window.removeEventListener("pagehide", onHide);
+      removeEventListener("resize", size); ro?.disconnect(); controls.dispose();
+      entries.forEach((e) => disposeNode(e.node)); entries.clear(); queue.length = 0;
+      releaseRenderer(renderer);
+    };
+    const onHide = (event) => { if (!event.persisted) dispose(); };
+    window.addEventListener("pagehide", onHide);
     // the finished scene: mount it offscreen in the same frame, wait until it is ready, then crossfade. A failure falls back to a plain mount.
     const finalizeNow = async (finalSpec) => {
       if (viewer.finalizing) return; viewer.finalizing = true;
@@ -2690,6 +2751,7 @@ async function mountLive(host, spec, seed) {
       }, 380);
     };
     viewer.feed = (list) => {
+      if (closed) return;
       const arr = list.slice();
       // A cold GPU can receive a complete build before its first frame. Preserve the build.
       const lastSet = arr.map((o) => o.op).lastIndexOf("set");

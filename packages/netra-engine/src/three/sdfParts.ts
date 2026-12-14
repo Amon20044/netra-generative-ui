@@ -71,11 +71,21 @@ export function partToSdf(p: Scene3DPart): SdfNode | null {
 }
 
 /** Apply a list of modifiers (each `{ mod: "shell", t: 0.05 }`) to a node, in order. Unknown ones are dropped. */
+/** Most modifiers one part takes; later entries are not applied (and are reported). */
+export const MAX_MODIFIERS = 12;
+
+/** Whether one modifier entry is something the kernel can apply (a known "mod" with valid values). */
+export function validModifier(m: unknown): boolean {
+  if (!m || typeof m !== "object") return false;
+  const wrapped = sanitizeSdf({ ...(m as object), of: { prim: "sphere", r: 1 } }) as SdfNode | null;
+  return !!(wrapped && wrapped.mod);
+}
+
 export function applyModifiers(node: SdfNode, mods: unknown): SdfNode {
   let out = node;
   if (!Array.isArray(mods)) return out;
-  for (const m of mods.slice(0, 12)) {
-    if (!m || typeof m !== "object") continue;
+  for (const m of mods.slice(0, MAX_MODIFIERS)) {
+    if (!validModifier(m)) continue;
     const wrapped = sanitizeSdf({ ...(m as object), of: out }) as SdfNode | null;
     if (wrapped && wrapped.mod) out = wrapped;
   }

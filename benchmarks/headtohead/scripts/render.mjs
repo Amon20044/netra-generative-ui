@@ -1,7 +1,8 @@
 // Chrome render harness for the recorded outputs (no key needed). Imports competitor packages to build the page inputs,
 // so run with the key stripped:  env -u OPENCODE_API_KEY node benchmarks/headtohead/scripts/render.mjs
 // Playwright from the repo root, channel "chrome". Every request to http(s) is aborted (network blocked).
-// Viewport 360 px wide (overflow test) for every record. Writes results/render.json and results/screenshots/*.png.
+// Viewport 360 px wide (overflow test) for every record. Writes results/render.json and results/screenshots/*.png
+// (screenshots show model output, so they are git-ignored and stay out of the public repository).
 // Scope: json-render (shadcn) and OpenUI Lang use their official React renderers. Netra flow renders its HTML <netra-ui>
 // blocks through buildSrcDoc. Netra JSON-component blocks (use="compare" etc.) are NOT rendered: the built-in component
 // renderer is app code outside the package, so those records get rendered=null with that reason. The HTML control is
@@ -18,10 +19,13 @@ const flowParser = await import(pathToFileURL(join(REPO, "packages/netra-engine/
 const srcdocMod = await import(pathToFileURL(join(REPO, "packages/netra-engine/dist/iframe/iframeSrcDoc.js")).href);
 const uikit = await import(pathToFileURL(join(REPO, "packages/netra-engine/dist/uikit/index.js")).href);
 const templates = await import(pathToFileURL(join(REPO, "packages/netra-engine/dist/index.js")).href);
+// the reader the app uses for a block body: it repairs what a model gets slightly wrong, and rejects a cut-off body
+const { parseBlockJson } = await import(pathToFileURL(join(REPO, "packages/netra-engine/dist/server/createFlowStream.js")).href);
 const registry = new templates.TemplateRegistry(templates.builtinSources());
 /** A JSON component block drawn by the package itself: use="ui" (or a bare spec with a type) through renderUi, a named template through the registry. */
 function netraJsonBlock(seg) {
-  let data; try { data = JSON.parse(seg.content); } catch { return null; }
+  const data = parseBlockJson(seg.content);
+  if (data === undefined) return null;
   const use = seg.attrs?.use;
   try {
     if (!use || use === "ui") return uikit.renderUi(data);
@@ -33,6 +37,9 @@ const pw = createRequire(join(REPO, "package.json"))("playwright");
 const BUNDLES = join(ROOT, "bundles");
 const SHOTS = join(RESULTS, "screenshots");
 const VIEW = { width: 360, height: 800 };
+// Pictures are taken once the page has settled: every finite CSS animation or transition has finished (capped at
+// SETTLE_CAP_MS), then a short pause. Endless animations (spinners, pulses) are not waited for. Same rule for every format.
+const SETTLE_CAP_MS = 5000, SETTLE_PAUSE_MS = 300;
 const jsonLiteral = (v) => JSON.stringify(v).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028");
 
 /** Returns { html, note } or { html: null, note } when the record cannot be rendered. */
@@ -44,7 +51,7 @@ export function pageFor(rec) {
     const html = /<html|<!doctype/i.test(body) ? body : `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${body}</body></html>`;
     return { html, note: fence ? "fenced html extracted" : "no fence; whole output used" };
   }
-  if (format === "netra-flow") {
+  if (format === "netra-flow" || format === "netra-ui") {
     const segs = flowParser.parseFlow(output).filter((s) => s.type === "ui");
     if (!segs.length) return { html: null, note: "no <netra-ui> block" };
     let unrendered = 0;
@@ -87,7 +94,12 @@ async function renderOne(browser, rec, file) {
   let res = { ...base };
   try {
     await page.setContent(html, { waitUntil: "load", timeout: 20000 });
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(SETTLE_PAUSE_MS);
+    await page.evaluate((cap) => Promise.race([
+      Promise.all(document.getAnimations().filter((a) => Number.isFinite(a.effect?.getComputedTiming?.().endTime ?? Infinity)).map((a) => a.finished.catch(() => null))),
+      new Promise((r) => setTimeout(r, cap)),
+    ]), SETTLE_CAP_MS);
+    await page.waitForTimeout(SETTLE_PAUSE_MS);
     const m = await page.evaluate(() => {
       const vis = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden"; };
       const all = [...document.body.querySelectorAll("*")];
@@ -129,6 +141,6 @@ if (process.argv[1] === new URL(import.meta.url).pathname) {
     }
   } finally { await browser.close(); }
   mkdirSync(RESULTS, { recursive: true });
-  writeFileSync(join(RESULTS, "render.json"), JSON.stringify({ generatedAt: new Date().toISOString(), viewport: VIEW, rows }, null, 2) + "\n");
+  writeFileSync(join(RESULTS, "render.json"), JSON.stringify({ generatedAt: new Date().toISOString(), viewport: VIEW, settle: { capMs: SETTLE_CAP_MS, pauseMs: SETTLE_PAUSE_MS }, rows }, null, 2) + "\n");
   console.log(`rendered ${rows.length} records; rendered ok: ${rows.filter((r) => r.rendered === true).length}`);
 }

@@ -42,7 +42,7 @@ export function buildRecords(raws, evalRows, renderRows = {}) {
       costUsd: u.costUsd ?? null,
       costSource: u.costUsd !== null && u.costUsd !== undefined ? "provider usage.opencode.list_cost (OpenCode Go list price)" : "null: provider sent no cost for this call",
       outputChars: r.outputChars ?? 0,
-      validity: e ? { valid: e.validity?.valid ?? null, reason: e.validity?.reason ?? null } : null,
+      validity: e ? { valid: e.validity?.valid ?? null, reason: e.validity?.reason ?? null, ...(e.validity && "readable" in e.validity ? { readable: e.validity.readable } : {}) } : null,
       renderablePrefixFraction: e && e.streaming?.prefixes ? e.streaming.renderablePrefixes / e.streaming.prefixes : null,
       parse: e?.parse?.runs ? { p50Ms: e.parse.p50Ms, p95Ms: e.parse.p95Ms, runs: e.parse.runs, takenUnderLoad: e.parse.takenUnderLoad } : null,
       render: rendered,
@@ -68,6 +68,7 @@ export function summarize(records) {
       tokensPerSec: minMax(pick((r) => r.tokensPerSec.value)),
       validCount: rs.filter((r) => r.validity?.valid === true).length,
       validDenom: rs.filter((r) => r.validity?.valid !== null && r.validity).length,
+      validNote: rs.find((r) => r.validity?.valid === null)?.validity?.reason ?? null,
     };
   });
 }
@@ -91,7 +92,7 @@ export function renderSummary(records, groups, generatedAt, extra = {}) {
   lines.push(`n = ${records.length} live records: ${LIVE_FORMATS.length} formats x ${MODELS.length} models x ${PROMPT_IDS.length} prompts, one run each. Cells show the median with [min-max] over the prompts of that group (n = ${PROMPT_IDS.length}). Small n: no significance claims.`, "");
   lines.push("## Per format and model", "", "| format | model | ok/n | valid (framework validator) | TTFT ms | first renderable ms | total ms | output tokens | tokens/s |", "|---|---|---|---|---|---|---|---|---|");
   for (const g of groups) {
-    lines.push(`| ${g.format} | ${g.model} | ${g.ok}/${g.n} | ${g.validDenom ? `${g.validCount}/${g.validDenom}` : "n/a (no framework validator)"} | ${rng(g.ttftMs)} | ${g.firstRenderableMs.n ? rng(g.firstRenderableMs) : "n/a"} | ${rng(g.totalMs)} | ${rng(g.outputTokens)} | ${rng(g.tokensPerSec, 1)} |`);
+    lines.push(`| ${g.format} | ${g.model} | ${g.ok}/${g.n} | ${g.validDenom ? `${g.validCount}/${g.validDenom}` : `n/a (${g.validNote ?? "no framework validator"})`} | ${rng(g.ttftMs)} | ${g.firstRenderableMs.n ? rng(g.firstRenderableMs) : "n/a"} | ${rng(g.totalMs)} | ${rng(g.outputTokens)} | ${rng(g.tokensPerSec, 1)} |`);
   }
   lines.push("", "## Streaming and validity (per format)", "", "| format | records | renderable prefixes, median share [min-max] | parse ops/s (median of per-record p50) | render ok (Chrome, 360 px) |", "|---|---|---|---|---|");
   for (const f of LIVE_FORMATS) {

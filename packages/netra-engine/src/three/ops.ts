@@ -12,13 +12,14 @@
 import { noteRepair } from "./repairs.js";
 import type { Scene3DPart } from "./spec.js";
 import { partShape, partToSdf } from "./sdfParts.js";
-import { halfExtents, worldFrames } from "./anchors.js";
+import { worldFrames } from "./anchors.js";
 import { descendants } from "./hierarchy.js";
 
 type Vec3 = [number, number, number];
 type Quat = [number, number, number, number];
 const DEG = Math.PI / 180;
-export const MAX_PARTS = 320;
+import { MAX_PARTS } from "./limits.js";
+export { MAX_PARTS };
 const AXES = { x: 0, y: 1, z: 2 } as const;
 type Axis = keyof typeof AXES;
 
@@ -70,48 +71,7 @@ function partQuat(p: Scene3DPart): Quat {
   return p.quat && p.quat.length === 4 ? (p.quat as Quat) : eulerToQuat((p.rot ?? [0, 0, 0]) as Vec3);
 }
 
-/**
- * A rigid assembly spins as ONE: parts copied around a centre (fan blades, propeller blades, spokes) whose spin is about the pattern's
- * axis turn about that centre, not each about its own middle (which smears them into a "flower"). A spin about the part's own axis
- * ("self": planet gears, rollers) or one with an explicit pivot is left as written.
- */
-function sharePatternSpin(list: Scene3DPart[], axis: Axis, center: Vec3): void {
-  for (const p of list) {
-    const a = p.anim;
-    if (!a || a.axisSpace === "local" || (a.type !== "spin" && a.type !== "swing") || a.pivot) continue;
-    const ax = a.axis;
-    const same = ax === undefined || ax === axis || ax === "-" + axis || ax === "+" + axis || (Array.isArray(ax) && Math.abs((ax as number[])[AXES[axis]] ?? 0) > 0.98 * Math.hypot(...(ax as number[])));
-    if (!same || (ax as unknown) === "self") continue;
-    p.anim = { ...a, axis: ax ?? axis, pivot: roundVec(center) };
-    noteRepair({ kind: "fixed", id: (p.group ?? p.id), message: `"${p.group ?? p.id}" copies spin together about the pattern centre (one rigid assembly), not each about its own middle` });
-  }
-}
 
-const BLADE_LIKE = /blade|vane|fin\b|fins|spoke|petal|paddle|rotor|propell|impeller|sail|tooth|teeth|slat|louver|bristle/i;
-
-/**
- * A blade, vane or spoke repeated around a hub points OUT from it. When a model writes the blade with its long side lying along the
- * circle (dimensions swapped: the copies overlap into a ring), turn it 90 degrees about the pattern axis, in place, so it radiates.
- * A part whose long side runs along the pattern axis (a rocket fin standing up) or already points outward is left alone.
- */
-function radialize(t: Scene3DPart, axis: Axis, center: Vec3): void {
-  if (t.type !== "box" || !Array.isArray(t.size) || t.size.length < 3) return;
-  if (t.role ? t.role !== "blade" : !BLADE_LIKE.test(`${t.id} ${t.group ?? ""} ${t.label ?? ""}`)) return;
-  const s = t.size as number[];
-  const k = (s[0] ?? 0) >= (s[1] ?? 0) && (s[0] ?? 0) >= (s[2] ?? 0) ? 0 : (s[1] ?? 0) >= (s[2] ?? 0) ? 1 : 2;
-  const local: Vec3 = [0, 0, 0]; local[k] = 1;
-  const L = rotateVec(partQuat(t), local);
-  const ai = AXES[axis];
-  const r: Vec3 = sub((t.pos ?? [0, 0, 0]) as Vec3, center); r[ai] = 0;
-  const rl = Math.hypot(r[0], r[1], r[2]);
-  if (rl < 1e-6) return;
-  const dotLR = Math.abs((L[0] * r[0] + L[1] * r[1] + L[2] * r[2]) / rl), dotLA = Math.abs(L[ai] ?? 0);
-  if (dotLR > 0.35 || dotLA > 0.6) return;
-  const nq = qMul(axisAngleQuat(axis, 90), partQuat(t));
-  t.quat = [round(nq[0]), round(nq[1]), round(nq[2]), round(nq[3])];
-  delete t.rot;
-  noteRepair({ kind: "fixed", id: t.id, message: `"${t.id}": its long side lay along the circle, so the copies would overlap into a ring; it was turned to point out from the hub` });
-}
 
 /** Rotate a whole part (position, orientation and animation pivot) about an axis through `center`. */
 function rotatedCopy(p: Scene3DPart, axis: Axis, deg: number, center: Vec3): Scene3DPart {
@@ -153,6 +113,9 @@ function select(parts: Scene3DPart[], of: unknown): Scene3DPart[] {
 }
 
 /** Apply an ordered list of ops to a parts list. Never throws; unknown ops are skipped; total parts are capped. */
+/** What a `set` op may not change: identity, hierarchy and placement are the part's own (write them on the part). */
+const SET_LOCKED: ReadonlySet<string> = new Set(["id", "type", "parent", "level", "attach", "pos", "rot", "quat", "axis", "roll", "up", "at", "span", "mate"]);
+
 export function applyOps(initial: Scene3DPart[], ops: unknown[], ctx: OpContext): Scene3DPart[] {
   let parts = [...initial];
   const taken = new Set(parts.map((p) => p.id));
@@ -294,7 +257,6 @@ export function applyOps(initial: Scene3DPart[], ops: unknown[], ctx: OpContext)
         const worldOf = new Map(targets.map((t) => [t, toWorld(t)] as const));
         targets.forEach((t) => {
           const w = worldOf.get(t)!;
-          radialize(w, axis, center);
           if (w !== t && (w.quat !== undefined)) { const back = toParent(w, t); t.quat = back.quat; delete t.rot; }
         });
         const made: Scene3DPart[] = [];
@@ -305,8 +267,6 @@ export function applyOps(initial: Scene3DPart[], ops: unknown[], ctx: OpContext)
           }
         }
         if (start !== 0) parts = parts.filter((p) => !targets.includes(p));
-        // the shared spin pivot is a world point: only for parts placed in the world (a parented copy rides its parent's spin)
-        sharePatternSpin([...targets, ...made].filter((q) => !inParent(q)), axis, center);
         push(made);
         if (op.group) targets.forEach((t) => { t.group = String(op.group); });
       } else if (kind === "ring") {
@@ -334,7 +294,6 @@ export function applyOps(initial: Scene3DPart[], ops: unknown[], ctx: OpContext)
           }
         }
         parts = parts.filter((p) => !targets.includes(p));
-        sharePatternSpin(made, axis, center);
         push(made);
       } else if (kind === "array") {
         // The selected parts are ONE rigid unit (a base pair with its two beads, a stair step with its rail post): each copy moves AND
@@ -358,30 +317,7 @@ export function applyOps(initial: Scene3DPart[], ops: unknown[], ctx: OpContext)
             made.push(retag(c, t, k));
           }
         }
-        // a row repeated ALONG a support (sleepers on the track, lane marks on the deck, windows along a wall) stops where the support
-        // ends: copies whose centre runs past it are dropped (only for loose units in the scene's frame, with a support they sit on)
-        const supportOf = (u: Scene3DPart) => {
-          if (u.parent) return undefined;
-          const up = (u.pos ?? [0, 0, 0]) as Vec3, uh = halfExtents(u);
-          return parts.filter((o) => o !== u && !o.parent && !targets.includes(o) && !made.includes(o)).map((o) => ({ o, c: (o.pos ?? [0, 0, 0]) as Vec3, h: halfExtents(o) }))
-            .filter(({ c, h }) => [0, 1, 2].every((k) => Math.abs(up[k]! - c[k]!) <= h[k]! + uh[k]! + 0.02))
-            .sort((a, b) => b.h[0]! * b.h[1]! * b.h[2]! - a.h[0]! * a.h[1]! * a.h[2]!)[0];
-        };
-        const dir = Math.hypot(offset[0], offset[1], offset[2]) > 1e-9 ? offset.map((v) => v / Math.hypot(offset[0], offset[1], offset[2])) as Vec3 : null;
-        let trimmed = 0;
-        const kept = dir ? made.filter((c) => {
-          const src = source.get(c), sup = src && supportOf(src);
-          if (!sup || !Array.isArray(c.pos)) return true;
-          const cp = c.pos as Vec3, along = [0, 1, 2].reduce((n, k) => n + Math.abs(dir[k]!) * (sup.h[k]! + 1e-6), 0);
-          // only small repeated details (sleepers, lane marks, rivets, windows): a big unit like a carriage may run past a short track
-          const uh = halfExtents(src!), unit = 2 * Math.max(uh[0], uh[1], uh[2]);
-          if (unit > 0.15 * 2 * along) return true;
-          const d = [0, 1, 2].reduce((n, k) => n + (cp[k]! - sup.c[k]!) * dir[k]!, 0);
-          if (Math.abs(d) <= along * 1.02) return true;
-          trimmed++; return false;
-        }) : made;
-        if (trimmed) noteRepair({ kind: "fixed", message: `array of "${targets.map((t) => t.id).join(", ")}": ${trimmed} cop${trimmed === 1 ? "y" : "ies"} ran past the end of what ${targets.length === 1 ? "it sits" : "they sit"} on and ${trimmed === 1 ? "was" : "were"} dropped` });
-        push(kept);
+        push(made);
       } else if (kind === "grid") {
         const counts = Array.isArray(op.counts) ? op.counts : [3, 3], spacing = Array.isArray(op.spacing) ? op.spacing : [1, 1];
         const nx = Math.round(num(counts[0], 1, 12, 3)), nz = Math.round(num(counts[1], 1, 12, 3)), sx = num(spacing[0], 0.01, 100, 1), sz = num(spacing[1], 0.01, 100, 1);
@@ -417,12 +353,15 @@ export function applyOps(initial: Scene3DPart[], ops: unknown[], ctx: OpContext)
         });
         push(made);
       } else if (kind === "set") {
+        // set changes a part's own fields (look, size, shape, motion), never what it is, whom it belongs to or where it sits
+        const { op: _kind, of: _of, ...fields } = op;
+        const locked = Object.keys(fields).filter((k) => SET_LOCKED.has(k));
+        if (locked.length) noteRepair({ kind: "lost", message: `op set on "${String(op.of ?? "").slice(0, 32)}": ${locked.map((k) => `"${k}"`).join(", ")} cannot be changed by set (it never moves, re-parents or re-types a part; give the part its own placement), so ${locked.length === 1 ? "it was" : "they were"} ignored` });
+        const keys = Object.keys(fields).filter((k) => !SET_LOCKED.has(k) && fields[k] !== undefined);
         for (const t of targets) {
-          const patch = ctx.makePart({ ...t, ...(op as object), id: t.id, type: t.type, op: undefined }, 0);
+          const patch = ctx.makePart({ ...t, ...Object.fromEntries(keys.map((k) => [k, fields[k]])), id: t.id, type: t.type }, 0) as unknown as Record<string, unknown> | null;
           if (!patch) continue;
-          for (const key of ["material", "color", "shader", "label", "group", "anim", "scale"] as const) {
-            if (op[key] !== undefined && (patch as unknown as Record<string, unknown>)[key] !== undefined) (t as unknown as Record<string, unknown>)[key] = (patch as unknown as Record<string, unknown>)[key];
-          }
+          for (const key of keys) if (patch[key] !== undefined) (t as unknown as Record<string, unknown>)[key] = patch[key];
         }
       } else if (kind === "delete") {
         const gone = new Set([...targets, ...descendants(parts, targets.map((t) => t.id))]);

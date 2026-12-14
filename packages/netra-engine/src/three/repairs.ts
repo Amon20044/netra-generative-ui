@@ -18,7 +18,12 @@ let sink: SceneRepair[] | null = null;
 const MAX = 40;
 
 export function noteRepair(r: SceneRepair): void {
-  if (!sink || sink.length >= MAX) return;
+  if (!sink) return;
+  if (sink.length >= MAX) {
+    // A full warning buffer must never hide the first fatal error.
+    if (r.kind === "lost" && !sink.some(x => x.kind === "lost")) sink[MAX - 1] = r;
+    return;
+  }
   if (sink.some((x) => x.message === r.message)) return;
   sink.push(r);
 }

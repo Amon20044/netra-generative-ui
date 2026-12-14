@@ -464,6 +464,7 @@ export function useArtifactStream(
             }
             case "artifact_done": {
               patchArtifact(ev.artifactId, {
+                ...(ev.source ? {source:ev.source} : {}),
                 html: ev.html,
                 snapshot: ev.html,
                 status: "complete",

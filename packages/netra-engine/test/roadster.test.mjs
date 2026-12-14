@@ -4,7 +4,6 @@ import assert from "node:assert/strict";
 import { normalizeScene3D, normalizeScene3DReport } from "../dist/index.js";
 import { measureParts } from "../dist/three/anchors.js";
 import { sectionLoft, creasedNormals } from "../dist/three/math.generated.js";
-import { verifiedModel, verifiedModelNote } from "../dist/three/spec.js";
 import { ROADSTER_SECTIONS } from "../dist/three/roadster.js";
 
 /** Signed volume of a triangle mesh (divergence theorem): positive when every triangle is wound outward. */
@@ -45,10 +44,7 @@ test("section loft: bands split one surface into finishes without gaps or overla
   assert.equal(sum, all, "paint + canopy + two-tone + floor = the whole surface");
 });
 
-test("tesla roadster: verified, nothing floats, every wheel and fan turns on its own axle, idempotent, ramp and x-ray build", () => {
-  assert.equal(verifiedModel("Tesla Roadster's ramp stunt"), "tesla-roadster");
-  assert.equal(verifiedModel("how does a tesla coil work"), undefined);
-  assert.match(verifiedModelNote("tesla-roadster", "show its ramp stunt"), /"params":\{"ramp":true\}/);
+test("tesla roadster: nothing floats, every wheel and fan turns on its own axle, idempotent, ramp and x-ray build", () => {
   for (const params of [{}, { ramp: true }, { xray: true }]) {
     const { spec, repairs } = normalizeScene3DReport({ asset: "tesla-roadster", params });
     assert.deepEqual(repairs, [], JSON.stringify(params));

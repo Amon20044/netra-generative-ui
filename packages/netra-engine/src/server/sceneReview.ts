@@ -1,4 +1,3 @@
-import { exactFixes } from "../three/spec.js";
 import type { GenerateText } from "../types/server.js";
 import type { SceneBuildOp } from "../types/stream.js";
 import { normalizeScene3D, type Scene3DSpec } from "../three/spec.js";
@@ -59,12 +58,11 @@ export async function reviewSceneOnce(input: SceneReviewInput, generateText: Gen
   if (!browser.length && !geometry.length) return { verdict: "ok", spec };
   const rounds = Math.max(1, Math.min(8, Math.round(Number(input.maxIterations) || 3)));
   const round = Math.max(1, Math.min(rounds, Math.round(Number(input.iteration) || 1)));
-  // the browser's contact sheet (validated: an image data URL of bounded size), and the exact fixes the geometry calls for
+  // the browser's contact sheet (validated: an image data URL of bounded size)
   const sheet = (Array.isArray(input.views) ? input.views : []).find((v): v is string => typeof v === "string" && /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v) && v.length <= 900_000);
-  const exact = exactFixes(spec);
   const prompt = `Request: "${String(input.query ?? "").slice(0, 300)}". Review round ${round}.
 ${browser.length ? `The TESTER opened it in a real browser (six angles, interactions) and found:\n${browser.join("\n")}\n` : "The tester found no browser problems.\n"}${geometry.length ? `Geometry checks:\n${geometry.join("\n")}\n` : ""}
-${sheet ? `A CONTACT SHEET is attached: the real render, top rows the six views (iso, front, side, top, back, left), lower rows the animation sampled over time (labels t = ...s). Look at it first: parts that separate or fly apart between frames, rotation about the wrong axis, a missing mirror twin, wheels lying flat, parts inside others, anything that does not look like the real thing.\n` : ""}${exact.length ? `EXACT FIXES computed from the geometry (apply as given): ${exact.map((x) => JSON.stringify(x.patches)).join(" ")}\n` : ""}How it looks (the real geometry drawn as text: letters are parts, see the legend):
+${sheet ? `A CONTACT SHEET is attached: the real render, top rows the six views (iso, front, side, top, back, left), lower rows the animation sampled over time (labels t = ...s). Look at it first: parts that separate or fly apart between frames, rotation about the wrong axis, a missing mirror twin, wheels lying flat, parts inside others, anything that does not look like the real thing.\n` : ""}How it looks (the real geometry drawn as text: letters are parts, see the legend):
 ${textViews(spec, 44).text}
 
 Parts and measurements:
@@ -78,9 +76,8 @@ Otherwise reply ONLY with <netra-ui use="scene3d" edit="${id}">[patches]</netra-
   } catch {
     return { verdict: "unchanged", spec };
   }
-  // "OK" or nothing usable while the geometry still calls for exact fixes: apply those (they are measured, not opinions)
-  let patches: unknown[] | undefined = reply.length > 64_000 ? undefined : (readRepairBlocks(reply, new Map([[id, "scene"]]))[0]?.edits as unknown[] | undefined);
-  if (!patches && exact.length) patches = exact.flatMap((x) => x.patches);
+  // only the model's own patches are applied: the engine never moves parts on its own
+  const patches: unknown[] | undefined = reply.length > 64_000 ? undefined : (readRepairBlocks(reply, new Map([[id, "scene"]]))[0]?.edits as unknown[] | undefined);
   if (!patches) return reply.trim().toUpperCase() === "OK" ? { verdict: "ok", spec } : { verdict: "unchanged", spec };
   const result = applyScenePatch(spec, patches);
   if (!result.changed || !result.spec || result.report.length !== patches.length || result.report.some((r) => !r.ok))

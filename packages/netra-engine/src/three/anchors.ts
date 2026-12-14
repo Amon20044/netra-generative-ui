@@ -215,7 +215,7 @@ export function worldFrames(parts: Scene3DPart[], pending: Set<string> = new Set
   const visit = (p: Scene3DPart, guard: number): WorldFrame | null => {
     const hit = out.get(p.id);
     if (hit) return hit;
-    if (pending.has(p.id) || guard > 16) return null;
+    if (pending.has(p.id) || guard > parts.length) return null;
     const lp = (p.pos ?? [0, 0, 0]) as V3, lq = quatOf(p), sc = scaleOf(p);
     let f: WorldFrame;
     const parent = p.parent ? byId.get(p.parent) : undefined;
@@ -279,7 +279,16 @@ export function parseAxis(v: unknown): V3 | null {
 }
 
 /** The authoring fields this module resolves (kept off the final parts). */
+export interface Mate {
+  target: string;
+  source: AnchorName;
+  /** Translation in the target frame, in scene units. */
+  offset?: V3;
+  /** Orientation in the target frame, xyzw. */
+  rotation?: Q4;
+}
 export interface Attachments {
+  mate?: Mate;
   at?: PointRef;
   span?: [PointRef, PointRef];
   axis?: V3 | string;
@@ -319,59 +328,116 @@ function setLength(p: Scene3DPart, length: number): void {
 export interface AnchorReport { id: string; message: string }
 
 /**
- * Resolve every attachment in authoring order (a part may reference anything resolved before it, in any order; up to 6 passes).
- * Results are written as plain pos / quat / size (in the parent's frame when the part has a parent), so everything downstream (ops, hierarchy,
- * renderer) sees ordinary numbers. Unresolvable references are reported and fall back to the origin; nothing throws.
+ * Placement in dependency order (Kahn's topological sort over parent, "at", "span" and "mate" references), so declaration order never
+ * changes the result. Each part is evaluated once, after everything it depends on has a world frame.
+ *
+ * Coordinate contract (the scene's declared `space`; nothing is inferred from positions, names or geometry):
+ *   world = false ("local", the three.js convention): numeric pos / rot / quat are in the parent's frame.
+ *   world = true:  numeric pos / rot / quat (and anim pivots) are scene coordinates, converted here with the parent's resolved frame:
+ *                  p_local = R(q_P)^-1 (x_w - P_w),  q_local = q_P^-1 q_w.
+ *   world = a set of part ids: those parts are read in world terms, the rest locally.
+ * Anchors, spans, mates and "axis" are world statements in both modes. Results are written as plain parent-local pos / quat / size.
+ * A part whose dependencies never resolve (a cycle, a missing or unresolvable reference) is listed in `unresolved`: it is never
+ * placed at a guessed position.
  */
-export function resolveAttachments(parts: Scene3DPart[], attach: Map<string, Attachments>): { parts: Scene3DPart[]; report: AnchorReport[] } {
-  if (!attach.size) return { parts, report: [] };
+export function resolveAttachments(parts: Scene3DPart[], attach: Map<string, Attachments>, world: boolean | ReadonlySet<string> = false): { parts: Scene3DPart[]; report: AnchorReport[]; unresolved: Set<string>; frames: Map<string, WorldFrame> } {
+  const inWorld = (id: string) => (typeof world === "boolean" ? world : world.has(id));
   const out = parts.map((p) => ({ ...p }));
   const byId = new Map(out.map((p) => [p.id, p]));
-  const pending = new Set([...attach.keys()].filter((id) => byId.has(id)));
   const report: AnchorReport[] = [];
-  for (let pass = 0; pass < 6 && pending.size; pass++) {
-    let progressed = false;
-    for (const p of out) {
-      if (!pending.has(p.id)) continue;
-      const a = attach.get(p.id)!;
-      const frames = worldFrames(out, pending);
+  const frames = new Map<string, WorldFrame>();
+  const waiting = new Map<string, Scene3DPart[]>();
+  const count = new Map<string, number>();
+  const ready: Scene3DPart[] = [];
+  for (const p of out) {
+    const a = attach.get(p.id);
+    const deps = new Set<string>();
+    if (p.parent && byId.has(p.parent)) deps.add(p.parent);
+    for (const ref of [a?.at, a?.mate?.target, ...(a?.span ?? [])]) {
+      const id = parseRef(ref)?.id;
+      if (id && byId.has(id)) deps.add(id);
+    }
+    count.set(p.id, deps.size);
+    if (!deps.size) ready.push(p);
+    for (const id of deps) {
+      const list = waiting.get(id) ?? [];
+      list.push(p);
+      waiting.set(id, list);
+    }
+  }
+  for (const p of ready) {
+      const a = attach.get(p.id) ?? {};
+      if (p.parent && !byId.has(p.parent)) { report.push({ id: p.id, message: `${p.id}: parent "${p.parent}" is not a part, so it and everything attached to it was not placed` }); continue; }
       const parentFrame = p.parent ? frames.get(p.parent) : undefined;
-      if (p.parent && byId.has(p.parent) && !parentFrame) continue; // parent not placed yet
-      let worldPos: V3 | null = null, worldQuat: Q4 | null = null, wait = false;
+      let worldPos: V3 | null = null, worldQuat: Q4 | null = null, wait = false, failed = false;
+      const world = inWorld(p.id);
+      if (world && parentFrame) {
+        worldPos = (p.pos ?? [0, 0, 0]) as V3;
+        worldQuat = quatOf(p);
+        if (p.anim?.pivot) p.anim = { ...p.anim, pivot: rv(rotateVec(qConj(parentFrame.quat), sub(p.anim.pivot as V3, parentFrame.pos))) };
+      }
+      // the part's authored orientation in scene coordinates (what "roll" turns when nothing else orients it)
+      const authoredWorldQuat = world || !parentFrame ? quatOf(p) : qMul(parentFrame.quat, quatOf(p));
       if (a.span) {
         const A = resolvePoint(a.span[0], byId, frames), B = resolvePoint(a.span[1], byId, frames);
         if (A === "wait" || B === "wait") wait = true;
         else if (A && B) {
           const d = sub(B, A), L = len(d);
+          if (L <= 1e-9) report.push({id:p.id,message:"Span endpoints must be distinct"});
           worldPos = mul(add(A, B), 0.5);
           worldQuat = qFromTo(mainAxis(shapeOf(p)), L > 1e-9 ? d : mainAxis(shapeOf(p)));
           setLength(p, L);
-        } else report.push({ id: p.id, message: `${p.id}: span endpoint not found` });
+        } else { report.push({ id: p.id, message: `${p.id}: span endpoint not found` }); failed = true; }
       }
-      if (!wait && a.at !== undefined && !worldPos) {
+      if (!wait && a.at !== undefined && !a.span && !a.mate) {
         const P = resolvePoint(a.at, byId, frames);
         if (P === "wait") wait = true;
         else if (P) worldPos = P;
-        else report.push({ id: p.id, message: `${p.id}: "${typeof a.at === "string" ? a.at : JSON.stringify(a.at)}" is not a known anchor (use "@id.center|start|end|top|bottom|left|right|front|back|rim")` });
+        else { report.push({ id: p.id, message: `${p.id}: "${typeof a.at === "string" ? a.at : JSON.stringify(a.at)}" is not a known anchor (use "@id.center|start|end|top|bottom|left|right|front|back|rim")` }); failed = true; }
       }
-      if (wait) continue;
-      if (a.axis !== undefined && !a.span) {
+      if (wait || failed) continue;
+      if (a.axis !== undefined && !a.span && !a.mate) {
         const ax = parseAxis(a.axis);
         if (ax) worldQuat = qFromTo(mainAxis(shapeOf(p)), ax);
       }
-      if (a.roll && worldQuat) worldQuat = qMul(qAxisAngle(rotateVec(worldQuat, mainAxis(shapeOf(p))), (a.roll * Math.PI) / 180), worldQuat);
-      else if (a.roll && !worldQuat) worldQuat = qMul(qAxisAngle(rotateVec(quatOf(p), mainAxis(shapeOf(p))), (a.roll * Math.PI) / 180), quatOf(p));
+      if (a.roll) {
+        const base = worldQuat ?? authoredWorldQuat;
+        worldQuat = qMul(qAxisAngle(rotateVec(base, mainAxis(shapeOf(p))), (a.roll * Math.PI) / 180), base);
+      }
+      if (a.mate && !a.span) {
+        const ref = parseRef(a.mate.target);
+        const target = ref && byId.get(ref.id), frame = ref && frames.get(ref.id);
+        if (!target || !frame || !ref) {
+          report.push({ id: p.id, message: `${p.id}: mate target "${a.mate.target}" does not exist` });
+          continue;
+        }
+        worldQuat = qMul(frame.quat, a.mate.rotation ?? [0, 0, 0, 1]);
+        const dest = add(anchorPoint(target, frame, ref.anchor), rotateVec(frame.quat, a.mate.offset ?? [0, 0, 0]));
+        const src = anchorPoint(p, {pos: [0,0,0], quat: worldQuat, scale: scaleOf(p)}, a.mate.source);
+        worldPos = sub(dest, src);
+      }
       // axis/span orientations are in WORLD space; express them in the parent's frame
       if (worldPos) p.pos = rv(parentFrame ? rotateVec(qConj(parentFrame.quat), sub(worldPos, parentFrame.pos)) : worldPos);
       if (worldQuat) { const q = parentFrame ? qMul(qConj(parentFrame.quat), worldQuat) : worldQuat; p.quat = [round(q[0]), round(q[1]), round(q[2]), round(q[3])]; delete p.rot; }
-      pending.delete(p.id);
-      progressed = true;
-    }
-    if (!progressed) break;
+      const pos = (p.pos ?? [0,0,0]) as V3;
+      const quat = quatOf(p);
+      const composed = parentFrame ? qMul(parentFrame.quat, quat) : quat, qn = Math.hypot(...composed) || 1;
+      frames.set(p.id, {
+        pos: parentFrame ? add(parentFrame.pos, rotateVec(parentFrame.quat, pos)) : pos,
+        quat: [composed[0] / qn, composed[1] / qn, composed[2] / qn, composed[3] / qn],
+        scale: scaleOf(p)
+      });
+      for (const child of waiting.get(p.id) ?? []) {
+        const left = count.get(child.id)! - 1;
+        count.set(child.id, left);
+        if (!left) ready.push(child);
+      }
   }
-  for (const id of pending) report.push({ id, message: `${id}: its anchor refers to a part that is not placed (a cycle, or a part that does not exist)` });
-  // pivots and spin axes: in the same frame as pos
-  const frames = worldFrames(out);
+  const unresolved = new Set<string>();
+  for (const p of out) if (!frames.has(p.id)) {
+    unresolved.add(p.id);
+    if (!report.some((r) => r.id === p.id)) report.push({ id: p.id, message: `${p.id}: its placement depends on a part that is never placed (a cycle, or a reference that does not resolve)` });
+  }
   for (const p of out) {
     const a = attach.get(p.id);
     if (!a) continue;
@@ -393,7 +459,7 @@ export function resolveAttachments(parts: Scene3DPart[], attach: Map<string, Att
       else report.push({ id: p.id, message: `${p.id}: pivot anchor not found` });
     }
   }
-  return { parts: out, report };
+  return { parts: out, report, unresolved, frames };
 }
 
 /** The world spin axis of a part's anim ("self" = its own main axis), or null when the anim has no axis. */

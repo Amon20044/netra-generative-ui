@@ -114,39 +114,18 @@ test("mirror: the copy is the exact mirror image for any rotation, on every axis
   assert.ok(tip2 && sameSet(cornersOf(P.tip).map((c) => [c[0], c[1], -c[2]]), cornersOf(tip2)), "child of a rotated parent");
 });
 
-test("riders: what is mounted on a moving or swinging part moves with it; a body it merely overlaps never does", () => {
-  const door = byId(normalizeScene3D({ parts: [{ id: "frame", type: "box", size: [2.1, 2.2, 0.12], pos: [1, 0, -0.1] }, { id: "door", type: "box", size: [2, 2, 0.08], pos: [1, 0, 0], pivotLocal: [-1, 0, 0] }, { id: "handle", type: "torus", size: [0.09, 0.03], pos: [1.75, 0, 0.09] }], timeline: { duration: 6, tracks: [{ target: "door", keys: [{ t: 0, rot: [0, 0, 0] }, { t: 6, rot: [0, 0, 90] }] }] } }));
-  assert.equal(door.handle.parent, "door", "the handle on the door's face rides the door");
-  assert.equal(door.frame.parent, undefined, "the bigger frame it touches does not");
-  const lid = byId(normalizeScene3D({ parts: [{ id: "lid", type: "box", size: [1, 0.05, 1], pos: [0, 1, 0], anim: { type: "swing", axis: "x", amp: 60, pivot: [0, 1, -0.5] } }, { id: "knob", type: "sphere", size: [0.05], pos: [0, 1.07, 0.4] }, { id: "box", type: "box", size: [1.2, 1, 1.2], pos: [0, 0.47, 0] }] }));
-  assert.equal(lid.knob.parent, "lid", "a knob rides a swinging lid");
-  assert.equal(lid.box.parent, undefined);
+test("riders: a part moves with a moving part only when it says so (parent or \"at\"); touching or overlapping never makes it a child", () => {
+  const scene = (handle) => byId(normalizeScene3D({ parts: [{ id: "frame", type: "box", size: [2.1, 2.2, 0.12], pos: [1, 0, -0.1] }, { id: "door", type: "box", size: [2, 2, 0.08], pos: [1, 0, 0], pivotLocal: [-1, 0, 0] }, { id: "handle", type: "torus", size: [0.09, 0.03], ...handle }], timeline: { duration: 6, tracks: [{ target: "door", keys: [{ t: 0, rot: [0, 0, 0] }, { t: 6, rot: [0, 0, 90] }] }] } }));
+  const loose = scene({ pos: [1.75, 0, 0.09] });
+  assert.equal(loose.handle.parent, undefined, "a handle that only touches the door is not guessed onto it");
+  assert.equal(loose.frame.parent, undefined);
+  assert.equal(scene({ parent: "door", pos: [0.75, 0, 0.09] }).handle.parent, "door", "an explicit parent");
+  const anchored = scene({ at: "@door.front" });
+  assert.equal(anchored.handle.parent, "door", "\"at\" on a part makes it the owner");
+  assert.deepEqual(anchored.handle.pos, [1, 0, 0.04], "placed on the door's front face");
+  assert.equal(scene({ at: "@door.front", attach: false }).handle.parent, undefined, "\"attach\": false places it without owning it");
   const walker = byId(normalizeScene3D({ asset: "person", params: { walk: true } }));
-  assert.ok(Object.values(walker).every((p) => !/hip/.test(p.id) || !/leg/.test(p.parent ?? "")), "hips never become a child of a swinging leg");
-});
-
-test("orientation: a vehicle wheel lying flat (axle up) is reported; wheels standing on edge are not", async () => {
-  const { inspectScene } = await import("../dist/index.js");
-  const car = (rot) => ({ parts: [{ id: "body", type: "box", size: [3, 0.8, 1.6], pos: [0, 0.8, 0] }, ...[[-1, 0.8], [1, 0.8], [-1, -0.8], [1, -0.8]].map(([x, z], k) => ({ id: `wheel-${k + 1}`, type: "cylinder", size: [0.35, 0.35, 0.25], pos: [x, 0.35, z], rot }))] });
-  const flat = inspectScene(car([0, 0, 0])).issues.filter((i) => i.rule === "lying-wheel");
-  assert.equal(flat.length, 4, "four wheels lying flat");
-  assert.equal(inspectScene(car([90, 0, 0])).issues.filter((i) => i.rule === "lying-wheel").length, 0, "standing wheels pass");
-  const steer = { parts: [{ id: "steering-wheel", type: "torus", size: [0.2, 0.03], pos: [0, 1, 0], rot: [90, 0, 0] }, { id: "steering-wheel-2", type: "torus", size: [0.2, 0.03], pos: [1, 1, 0], rot: [90, 0, 0] }] };
-  assert.equal(inspectScene(steer).issues.filter((i) => i.rule === "lying-wheel").length, 0, "steering wheels are not road wheels");
-});
-
-test("a hinge pinned to the origin by the request lands exactly there (the whole scene moves, edits keep it); nothing else is moved", async () => {
-  const { honourRequestedOrigin } = await import("../dist/three/spec.js");
-  const ask = "Create a rectangular door width 2 along local +X with hinge at local origin; rotate it +90 degrees about local Z.";
-  // what the model writes: the door standing on a floor, so its hinge pivot sits at mid-height
-  const spec = normalizeScene3D({ parts: [{ id: "door", type: "box", size: [2, 2, 0.08], pos: [1, 1, 0], pivotLocal: [-1, 0, 0] }, { id: "knob", type: "sphere", size: [0.06], parent: "door", pos: [0.85, 0, 0.07] }], timeline: { duration: 6, tracks: [{ target: "door", keys: [{ t: 0, rot: [0, 0, 0] }, { t: 6, rot: [0, 0, 90] }] }] } });
-  const r = honourRequestedOrigin(spec, ask);
-  assert.ok(r, "moved");
-  const P = byId(r.spec);
-  assert.deepEqual(P.door.pos.map((v, k) => +(v + P.door.pivotLocal[k]).toFixed(6)), [0, 0, 0], "hinge at the origin");
-  assert.deepEqual(P.knob.pos.map((v, k) => +(v - byId(spec).knob.pos[k]).toFixed(6)), [0, -1, 0], "everything moved together");
-  assert.equal(honourRequestedOrigin(spec, "show a door opening in 3D"), null, "no origin asked: untouched");
-  assert.equal(honourRequestedOrigin(r.spec, ask), null, "already there: untouched");
+  assert.ok(Object.values(walker).every((p) => p.id !== "hips" || !p.parent), "a recipe's hierarchy is exactly as written");
 });
 
 test("a timeline track that names no part or group is reported (it would move nothing), with the ids that exist", async () => {
@@ -157,29 +136,17 @@ test("a timeline track that names no part or group is reported (it would move no
   assert.match(lost[0], /"nothere" names no part or group.*door/);
 });
 
-test("symmetry completion: a one-sided pair gets its exact mirror twin (with children); an existing twin, however named, blocks it", async () => {
+test("nothing is invented: a one-sided pair stays one-sided, a mirror op makes the twin, and its copy is exact", async () => {
   const { normalizeScene3DReport } = await import("../dist/index.js");
-  const car = { space: "world", parts: [{ id: "body", type: "box", size: [4, 1, 1.8], pos: [0, 0.9, 0] }, { id: "wheel-fl", type: "cylinder", size: [0.35, 0.35, 0.25], pos: [1.3, 0.35, 0.9], axis: "z", parent: "body" }, { id: "hub-fl", type: "cylinder", size: [0.12, 0.12, 0.27], pos: [1.3, 0.35, 0.9], axis: "z", parent: "wheel-fl" }, { id: "wheel-rl", type: "cylinder", size: [0.35, 0.35, 0.25], pos: [-1.3, 0.35, 0.9], axis: "z", parent: "body" }, { id: "wheel-rr", type: "cylinder", size: [0.35, 0.35, 0.25], pos: [-1.3, 0.35, -0.9], axis: "z", parent: "body" }, { id: "exhaust", type: "cylinder", size: [0.05, 0.05, 0.4], pos: [-2, 0.36, 0.5], axis: "x", parent: "body" }] };
-  const r = normalizeScene3DReport(car), P = byId(r.spec);
-  assert.ok(P["wheel-fr"] && P["hub-fr"], "the missing front-right wheel and its hub");
-  assert.deepEqual(P["wheel-fr"].pos, [1.3, 0.35, -0.9], "mirrored across the lateral axis (z), not front to back");
-  assert.equal(P["hub-fr"].parent, "wheel-fr");
-  assert.equal(r.spec.parts.filter((p) => /^wheel/.test(p.id)).length, 4, "exactly four wheels: the existing rear pair is not doubled");
-  assert.ok(!r.spec.parts.some((p) => /exhaust-mirror/.test(p.id)), "a one-sided exhaust stays one-sided");
-  const op = normalizeScene3DReport({ parts: [{ id: "wing-r", type: "box", size: [2, 0.1, 1], pos: [0, 1, 1.5] }], ops: [{ op: "mirror", of: "wing-r", axis: "z" }] });
-  assert.equal(op.spec.parts.length, 2, "a mirror op's copy counts as the twin");
-});
-
-test("a clean stage: unrequested floors and skies go, a requested ground plane lies flat, a lamp's base stays", async () => {
-  const { cleanStage } = await import("../dist/three/spec.js");
-  const hut = normalizeScene3D({ parts: [{ id: "walls", type: "box", size: [3, 2, 3], pos: [0, 1, 0] }, { id: "ground", type: "plane", size: [14, 14], pos: [0, 0, 0] }], environment: { sky: "#223" } });
-  const a = cleanStage(hut, "generate Hagrid's hut in a Halloween theme");
-  assert.deepEqual(a.spec.parts.map((p) => p.id), ["walls"]);
-  assert.equal(a.spec.environment, undefined);
-  const b = cleanStage(hut, "the hut standing on the ground in a forest");
-  assert.ok(b.spec.parts.find((p) => p.id === "ground"), "asked for: kept");
-  const lamp = normalizeScene3D({ parts: [{ id: "base", type: "cylinder", size: [0.3, 0.3, 0.05], pos: [0, 0.025, 0] }, { id: "arm", type: "cylinder", size: [0.02, 0.02, 1], pos: [0, 0.55, 0] }] });
-  assert.equal(cleanStage(lamp, "build a desk lamp"), null);
+  const car = { space: "world", parts: [{ id: "body", type: "box", size: [4, 1, 1.8], pos: [0, 0.9, 0] }, { id: "wheel-fl", type: "cylinder", size: [0.35, 0.35, 0.25], pos: [1.3, 0.35, 0.9], axis: "z", parent: "body" }, { id: "wheel-rl", type: "cylinder", size: [0.35, 0.35, 0.25], pos: [-1.3, 0.35, 0.9], axis: "z", parent: "body" }] };
+  const r = normalizeScene3DReport(car);
+  assert.deepEqual(r.spec.parts.map((p) => p.id), ["body", "wheel-fl", "wheel-rl"], "no wheel is added because the names look like a pair");
+  assert.deepEqual(r.repairs, []);
+  const m = normalizeScene3DReport({ ...car, ops: [{ op: "mirror", of: "wheel-fl", axis: "z" }, { op: "mirror", of: "wheel-rl", axis: "z" }] });
+  const P = byId(m.spec), twins = m.spec.parts.filter((p) => p.id.startsWith("wheel")).map((p) => p.pos);
+  assert.equal(twins.length, 4);
+  assert.ok(twins.some((v) => v[0] === 1.3 && v[2] === -0.9) && twins.some((v) => v[0] === -1.3 && v[2] === -0.9), JSON.stringify(twins));
+  assert.ok(P.body);
 });
 
 test("ropes hang (sag), stretch keys are kept, the plan graph is kept for the reviewer", () => {
@@ -190,22 +157,6 @@ test("ropes hang (sag), stretch keys are kept, the plan graph is kept for the re
   const s = normalizeScene3D({ plan: { root: "base", tree: ["base > spring (stretch)"] }, parts: [{ id: "spring", type: "spring" }], timeline: { duration: 2, tracks: [{ target: "spring", keys: [{ t: 0, stretch: 1 }, { t: 2, stretch: 0.5 }] }] } });
   assert.equal(s.timeline.tracks[0].keys[1].stretch, 0.5);
   assert.deepEqual(s.plan, { root: "base", tree: ["base > spring (stretch)"] });
-});
-
-test("exact fixes: a floating group gets the minimal move onto what it belongs to, as anchor patches that work under a rotated parent", async () => {
-  const { exactFixes } = await import("../dist/three/spec.js");
-  const { applyScenePatch, inspectScene } = await import("../dist/index.js");
-  const spec = normalizeScene3D({ space: "world", parts: [{ id: "body", type: "box", size: [4, 1, 2], pos: [0, 1, 0], rot: [0, 30, 0] }, { id: "pipe", type: "cylinder", size: [0.08, 0.08, 0.6], pos: [1, 3.4, 0], parent: "body" }, { id: "cap", type: "cylinder", size: [0.1, 0.1, 0.3], pos: [1, 3.75, 0], parent: "pipe" }] });
-  const f = exactFixes(spec);
-  assert.equal(f.length, 1);
-  assert.deepEqual(f[0].ids.sort(), ["cap", "pipe"]);
-  assert.equal(f[0].to, "body");
-  assert.ok(f[0].move[1] < -1.5 && f[0].move[0] === 0 && f[0].move[2] === 0, JSON.stringify(f[0].move));
-  const r = applyScenePatch(spec, f.flatMap((x) => x.patches));
-  assert.ok(r.report.every((x) => x.ok));
-  assert.equal(inspectScene(r.spec).issues.filter((i) => i.rule === "disconnected").length, 0, "nothing floats after the fix");
-  assert.equal(byId(r.spec).cap.parent, "pipe", "the cap still rides the pipe");
-  assert.deepEqual(exactFixes(r.spec), [], "nothing left to fix");
 });
 
 test("live links: anchors resolve to points in each part's own frame, the part is placed between them; a keyframed hinge turns about pivotAt", () => {
@@ -219,22 +170,9 @@ test("live links: anchors resolve to points in each part's own frame, the part i
   assert.deepEqual(P.forearm.pivotLocal, [0, 0.4, 0], "the timeline hinge is the forearm's top (the elbow), not its centre");
 });
 
-test("orientation exact fix: wheels lying flat are stood on edge across the vehicle; the arm pattern is the arm (not a person)", async () => {
-  const { exactFixes, rigPattern } = await import("../dist/three/spec.js");
-  const { applyScenePatch, inspectScene } = await import("../dist/index.js");
-  const car = normalizeScene3D({ parts: [{ id: "body", type: "box", size: [3, 0.8, 1.6], pos: [0, 0.8, 0] }, ...[[-1, 0.8], [1, 0.8], [-1, -0.8], [1, -0.8]].map(([x, z], k) => ({ id: `wheel-${k + 1}`, type: "cylinder", size: [0.35, 0.35, 0.25], pos: [x, 0.35, z] }))] });
-  const r = applyScenePatch(car, exactFixes(car).flatMap((x) => x.patches));
-  assert.equal(inspectScene(r.spec).issues.filter((i) => i.rule === "lying-wheel").length, 0);
-  assert.deepEqual(byId(r.spec)["wheel-1"].pos, [-1, 0.35, 0.8], "positions kept");
-  const pat = rigPattern("show the human arm and how the biceps bends the elbow");
-  assert.match(pat, /human-arm rig/);
-  assert.match(pat, /biceps: capsule LINK humerus -> radius \(bulge\)/);
-  assert.match(pat, /ulna: .*hinge pivot/);
-});
-
-test("cables through anchors: a rope-like type is a tube whose ends sit on the named anchors and whose middle hangs by its sag", async () => {
+test("cables through anchors: a tube whose ends sit on the named anchors and whose middle hangs by its sag", async () => {
   const { normalizeScene3DReport } = await import("../dist/index.js");
-  const r = normalizeScene3DReport({ space: "world", parts: [{ id: "tower", type: "box", size: [1, 14, 1], pos: [-9, 6.5, 3] }, { id: "tower-2", type: "box", size: [1, 14, 1], pos: [9, 6.5, 3] }, { id: "cable", type: "catenary", size: [0.12], points: ["@tower.top", "@tower-2.top"], sag: 6 }] });
+  const r = normalizeScene3DReport({ space: "world", parts: [{ id: "tower", type: "box", size: [1, 14, 1], pos: [-9, 6.5, 3] }, { id: "tower-2", type: "box", size: [1, 14, 1], pos: [9, 6.5, 3] }, { id: "cable", type: "tube", size: [0.12], points: ["@tower.top", "@tower-2.top"], sag: 6 }] });
   const c = byId(r.spec).cable;
   assert.equal(c.type, "tube");
   assert.deepEqual([c.points[0], c.points[16]], [[-9, 13.5, 3], [9, 13.5, 3]]);
@@ -258,18 +196,18 @@ test("edit tools: duplicate copies a whole object (children too) by a world offs
   assert.equal(r.spec.parts.length, 9, "no phantom mirror twins: each object has its own mirror plane");
 });
 
-test("frames, riders and the bicycle: the frame a model meant is measured; what is mounted on a rider rides too; both pedals exist", () => {
+test("coordinates are what the scene declares: local (default, as three.js) or \"space\":\"world\"; nothing is measured or guessed", () => {
   const plan = { root: "humerus" };
   const local = normalizeScene3D({ plan, parts: [{ id: "humerus", type: "cylinder", size: [0.06, 0.05, 0.9], pos: [0, 1.45, 0] }, { id: "ulna", type: "cylinder", size: [0.04, 0.035, 0.8], parent: "humerus", pos: [0, -0.85, 0] }] });
-  const world = normalizeScene3D({ plan, parts: [{ id: "humerus", type: "cylinder", size: [0.06, 0.05, 0.9], pos: [0, 1.45, 0] }, { id: "ulna", type: "cylinder", size: [0.04, 0.035, 0.8], parent: "humerus", pos: [0, 0.6, 0] }] });
-  assert.deepEqual(byId(local).ulna.pos, [0, 0.6, 0]);
-  assert.deepEqual(byId(world).ulna.pos, [0, 0.6, 0]);
-  const plane = byId(normalizeScene3D({ space: "world", parts: [{ id: "fuselage", type: "capsule", size: [0.7, 7], rot: [0, 0, 90], pos: [0, 1.5, 0] }, { id: "wing", type: "box", size: [1, 0.16, 5.4], pos: [0, 1.32, 2.9] }, { id: "engine", type: "cylinder", size: [0.4, 0.38, 1.3], rot: [0, 0, 90], pos: [0.5, 0.95, 2.6] }], timeline: { duration: 8, tracks: [{ target: "fuselage", keys: [{ t: 0, pos: [0, 0, 0] }, { t: 8, pos: [30, 6, 0] }] }] } }));
-  assert.equal(plane.wing.parent, "fuselage", "the wing rides the moving fuselage");
-  assert.equal(plane.engine.parent, "wing", "the engine rides the wing it hangs from");
+  const world = normalizeScene3D({ plan, space: "world", parts: [{ id: "humerus", type: "cylinder", size: [0.06, 0.05, 0.9], pos: [0, 1.45, 0] }, { id: "ulna", type: "cylinder", size: [0.04, 0.035, 0.8], parent: "humerus", pos: [0, 0.6, 0] }] });
+  assert.deepEqual(byId(local).ulna.pos, [0, 0.6, 0], "local: an offset from the parent");
+  assert.deepEqual(byId(world).ulna.pos, [0, 0.6, 0], "world: where it is");
+  const undeclared = normalizeScene3D({ plan, parts: [{ id: "humerus", type: "cylinder", size: [0.06, 0.05, 0.9], pos: [0, 1.45, 0] }, { id: "ulna", type: "cylinder", size: [0.04, 0.035, 0.8], parent: "humerus", pos: [0, 0.6, 0] }] });
+  assert.deepEqual(byId(undeclared).ulna.pos, [0, 2.05, 0], "no declaration means local, even when the numbers look like world numbers");
+  const plane = byId(normalizeScene3D({ space: "world", parts: [{ id: "fuselage", type: "capsule", size: [0.7, 7], rot: [0, 0, 90], pos: [0, 1.5, 0] }, { id: "wing", type: "box", size: [1, 0.16, 5.4], pos: [0, 1.32, 2.9] }], timeline: { duration: 8, tracks: [{ target: "fuselage", keys: [{ t: 0, pos: [0, 0, 0] }, { t: 8, pos: [30, 6, 0] }] }] } }));
+  assert.equal(plane.wing.parent, undefined, "a wing that only overlaps the fuselage is not made its child");
   const bike = byId(normalizeScene3D({ asset: "bicycle" }));
   assert.ok(bike.crank && bike["crank-l"] && bike.pedal && bike["pedal-l"]);
-  assert.equal(bike["crank-r"], undefined, "symmetry completion must not invent a third crank on the right side");
-  assert.equal(bike["pedal-r"], undefined, "symmetry completion must not invent a third pedal on the right side");
-  assert.ok(bike.crank.pos[2] > 0 && bike["crank-l"].pos[2] < 0 && Math.sign(bike.crank.pos[1] - 0.3) !== Math.sign(bike["crank-l"].pos[1] - 0.3), "the cranks are on opposite sides, 180 degrees apart");
+  assert.ok(bike.crank.pos[2] > 0 && bike["crank-l"].pos[2] < 0, "the recipe's two cranks, one each side");
 });
+

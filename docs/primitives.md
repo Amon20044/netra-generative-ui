@@ -15,7 +15,7 @@ c = Heading("After the last attempt")
 d = Grid("Outcomes",[["Success","Show the result"],["Timeout","Offer a retry"]])
 ```
 
-`netraPromptFor(question)` returns the prompt with 3D and diagram instructions removed when the question does not call for them, which saves tokens.
+`netraPromptFor({ scene3d, series, diagram, meshEdits })` returns the prompt with only the sections you ask for, which saves tokens. Your router decides which sections a turn needs. Called with no argument, or with a question string, it returns the full prompt: the engine never guesses from the wording.
 
 ```ts
 import { netraPromptFor } from "netra-engine/openui";

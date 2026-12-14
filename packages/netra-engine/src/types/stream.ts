@@ -99,6 +99,8 @@ export interface ArtifactSnapshotEvent {
 }
 
 export interface ArtifactDoneEvent {
+  /** Authoritative source when a progressive visual started from a partial tree. */
+  source?: {template: string; data: unknown};
   type: "artifact_done";
   artifactId: string;
   html: string;

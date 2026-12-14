@@ -93,10 +93,10 @@ export class ArtifactLifecycle {
   }
 
   /** Idempotent — emits `artifact_done` at most once. */
-  done(html: string): void {
+  done(html: string, source?: { template: string; data: unknown }): void {
     if (this.finished) return;
     if (!this.started) this.start("Untitled artifact");
     this.finished = true;
-    this.emit(event.artifactDone(this.id, html));
+    this.emit(event.artifactDone(this.id, html, source));
   }
 }

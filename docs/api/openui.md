@@ -7,7 +7,7 @@ description: The lesson catalogue, the reader and the React view.
 | `createOpenUICatalogue({ enabled, extensions })` | Returns `prompt`, `reader()` and `resolve()` |
 | `createNetraOpenUI()` | A reader for the full catalogue |
 | `NETRA_OPENUI_PROMPT` | The full prompt |
-| `netraPromptFor(question)` | A shorter prompt for one question |
+| `netraPromptFor(sections)` | The prompt with only the sections you pass (`scene3d`, `series`, `diagram`, `meshEdits`); full prompt by default |
 | `sceneForBlock(block)` | The 3D scene for `Assembly`, `Gears` or `Model` |
 | `createAssemblyPreview()` | Partial scenes while an `Assembly` streams |
 | `writeOpenUIRun(options)` | Copy a model stream into your storage |

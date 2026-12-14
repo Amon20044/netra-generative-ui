@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeScene3D, measureScene, describeScene, inspectScene, SCENE_TOOL_SCHEMAS, qFromTo, parseRef, parseAxis, buildFlowPrompt, planByRules } from "../dist/index.js";
+import { normalizeScene3D, normalizeScene3DReport, measureScene, describeScene, inspectScene, SCENE_TOOL_SCHEMAS, qFromTo, parseRef, parseAxis, buildFlowPrompt, planByRules } from "../dist/index.js";
 
 const close = (a, b, tol, msg) => { for (let i = 0; i < 3; i++) assert.ok(Math.abs(a[i] - b[i]) <= tol, `${msg}: [${a}] vs [${b}]`); };
 const one = (part, extra = {}) => normalizeScene3D({ parts: [part], ...extra });
@@ -56,10 +56,13 @@ test("anchors: attach to ends and faces, with world offsets, through rotated par
   close(m(s, "arm").start, [0, 1, 0], 1e-3, "arm starts at the post top");
   close(at("cap"), [0, 1.05, 0], 1e-3, "cap above the post");
   close(at("bolt"), [2, 0.5, 0.2], 1e-3, "a child of a rotated parent lands at the WORLD offset");
-  close(at("ghost") ?? [0, 0, 0], [0, 0, 0], 1e-9, "an unknown anchor falls back, never throws");
+  assert.equal(s.parts.find((p) => p.id === "ghost"), undefined, "an unknown anchor is never drawn at a guessed place");
   assert.deepEqual(parseRef("@arm.end"), { id: "arm", anchor: "end", offset: [0, 0, 0] }); assert.equal(parseRef("arm.sideways"), null); assert.equal(parseRef("<script>"), null);
-  const cyc = normalizeScene3D({ parts: [{ id: "a", type: "sphere", pos: "@b.end" }, { id: "b", type: "sphere", pos: "@a.end" }] });
-  assert.equal(cyc.parts.length, 2, "a cycle terminates");
+  const cyc = normalizeScene3DReport({ parts: [{ id: "a", type: "sphere", pos: "@b.end" }, { id: "b", type: "sphere", pos: "@a.end" }, { id: "c", type: "box" }] });
+  assert.deepEqual(cyc.spec.parts.map((p) => p.id), ["c"], "a cycle terminates, and neither part is placed by a guess");
+  assert.deepEqual(cyc.repairs.filter((r) => r.kind === "lost").map((r) => r.id).sort(), ["a", "b"], "both are reported");
+  const ghost = normalizeScene3DReport({ parts: [{ id: "c", type: "box" }, { id: "ghost", type: "sphere", pos: "@nope.end" }] });
+  assert.match(ghost.repairs[0].message, /ghost: "@nope.end" is not a known anchor/);
   assert.equal(JSON.stringify(normalizeScene3D(s)), JSON.stringify(s), "idempotent (rebuilt from the authoring graph)");
   assert.ok(s.graph.parts.some((p) => p.span), "the graph keeps the authoring form, so an edit re-resolves everything");
 });
@@ -113,7 +116,7 @@ async function* chunks(t, n = 11) { for (let i = 0; i < t.length; i += n) yield 
 const collect = async (r) => { const o = []; for await (const e of readArtifactStream(r)) o.push(e); return o; };
 
 test("reuse: a whole catalogue model drops into an existing scene with prefixed ids, rewritten references and correct joints", () => {
-  const r = applyScenePatch(normalizeScene3D({ asset: "bicycle" }), [{ op: "add", asset: "person", at: [1.5, 0, 0], as: "rider", params: { walk: true } }, { op: "add", asset: "person", at: [-1.5, 0, 0] }, { op: "add", asset: "pendulum" }]);
+  const r = applyScenePatch(normalizeScene3D({ asset: "bicycle" }), [{ op: "add", asset: "person", pos: [1.5, 0, 0], as: "rider", params: { walk: true } }, { op: "add", asset: "person", pos: [-1.5, 0, 0] }, { op: "add", asset: "pendulum" }]);
   assert.deepEqual(r.report.map((x) => x.ok), [true, true, false], "engine-built assets cannot be added as parts, and say so");
   assert.match(r.report[2].message, /cannot be added as parts/);
   const by = Object.fromEntries(r.spec.parts.map((p) => [p.id, p]));
@@ -123,7 +126,7 @@ test("reuse: a whole catalogue model drops into an existing scene with prefixed 
     const leg = m(r.spec, `${who}-leg-l`), foot = m(r.spec, `${who}-foot-l`);
     assert.ok(Math.abs(foot.center[0] - leg.end[0]) < 0.02 && Math.abs(foot.center[1] - 0.05) < 0.01, `${who}: the foot is at the end of the leg, on the ground`);
   }
-  close(m(r.spec, "rider-leg-l").start, [1.4, 0.92, 0], 1e-3, "moved to `at`");
+  close(m(r.spec, "rider-leg-l").start, [1.4, 0.92, 0], 1e-3, "moved to `pos`");
   assert.equal(by["rider-leg-l"].anim.type, "swing"); close(by["rider-leg-l"].anim.pivot, [1.4, 0.92, 0], 1e-3, "the hip hinge moved with it");
   assert.deepEqual(inspect2(r.spec).issues, [], "people standing beside the bike are separate objects, not defects");
   const ng = { ...r.spec }; delete ng.graph;
@@ -151,7 +154,7 @@ test("scenes travel by id: the model reads a compact outline, the server applies
   let system = "", seenContent = "";
   const events = await collect(createArtifactStreamResponse({
     messages, scenes: { "art-7": scene }, allowScripts: true, smartIntent: false, review: false,
-    generateTextStream: async (a) => { system = a.system; seenContent = JSON.stringify(a.messages); return chunks('Added.\n\n<netra-ui use="scene3d" edit="art-7">[{"op":"add","asset":"person","at":[1.4,0,0.5],"as":"rider"}]</netra-ui>'); },
+    generateTextStream: async (a) => { system = a.system; seenContent = JSON.stringify(a.messages); return chunks('Added.\n\n<netra-ui use="scene3d" edit="art-7">[{"op":"add","asset":"person","pos":[1.4,0,0.5],"as":"rider"}]</netra-ui>'); },
   }));
   assert.match(system, /scene id=art-7/); assert.ok(!seenContent.includes('"parts"'), "the model never receives the scene JSON");
   const rep = events.find((e) => e.type === "artifact_replace");
@@ -207,45 +210,46 @@ test("falcon-9: everything bolted to the first stage is its child; the fairing r
   assert.deepEqual(by.interstage.pos, [0, 5.17, 0]); assert.deepEqual(by.fairing.pos, [0, 7.55, 0]);
 });
 
-test("a spinning radial pattern is ONE rigid assembly: every copy turns about the pattern centre (no 'flower' of self-spinning blades)", async () => {
-  const { normalizeScene3D } = await import("../dist/index.js");
-  const fan = normalizeScene3D({ parts: [{ id: "hub", type: "cylinder", size: [0.3, 0.3, 0.4], axis: "z" }, { id: "blade", type: "box", size: [0.12, 1.1, 0.03], pos: [0, 0.7, 0], anim: { type: "spin", axis: "z", speed: 3 } }], ops: [{ op: "radial", of: "blade", count: 8, axis: "z" }] });
-  const blades = fan.parts.filter((p) => p.id.startsWith("blade"));
-  assert.equal(blades.length, 8);
-  assert.ok(blades.every((b) => JSON.stringify(b.anim.pivot) === "[0,0,0]" && b.anim.axisVec[2] === 1), "all share the hub's centre and axis");
-  const off = normalizeScene3D({ parts: [{ id: "blade", type: "box", size: [0.1, 1, 0.03], pos: [2, 0.7, 0], anim: { type: "spin", axis: "z" } }], ops: [{ op: "radial", of: "blade", count: 4, axis: "z", center: [2, 0, 0] }] });
-  assert.ok(off.parts.every((b) => JSON.stringify(b.anim.pivot) === "[2,0,0]"), "about the pattern's own centre");
-  const planets = normalizeScene3D({ parts: [{ id: "planet", type: "cylinder", size: [0.3, 0.3, 0.1], pos: [1, 0, 0], anim: { type: "spin", axis: "self" } }], ops: [{ op: "radial", of: "planet", count: 3, axis: "y" }] });
-  assert.ok(planets.parts.every((p) => p.anim.pivot === undefined), "a spin about each part's own axis (planet gears) is kept");
+test("motion is literal: a spin with no pivot turns each copy about its own centre; one pivot (anim.pivot, rig \"at\", a spinning parent) makes one rotor", async () => {
+  const { normalizeScene3D, inspectScene } = await import("../dist/index.js");
+  const blade = { id: "blade", type: "box", size: [0.12, 1.1, 0.03], pos: [0, 0.7, 0] };
+  const each = normalizeScene3D({ parts: [{ ...blade, anim: { type: "spin", axis: "z", speed: 3 } }], ops: [{ op: "radial", of: "blade", count: 8, axis: "z" }] });
+  assert.ok(each.parts.every((b) => b.anim.pivot === undefined), "nothing decides on the author's behalf that the copies form a rotor");
+  assert.ok(inspectScene(each).issues.some((i) => i.rule === "self-spinning-copies"), "but the review is told, with the ring centre");
+  const pivot = normalizeScene3D({ parts: [{ ...blade, anim: { type: "spin", axis: "z", speed: 3, pivot: [0, 0, 0] } }], ops: [{ op: "radial", of: "blade", count: 8, axis: "z" }] });
+  assert.ok(pivot.parts.every((b) => JSON.stringify(b.anim.pivot) === "[0,0,0]" && b.anim.axisVec[2] === 1), "a pivot on the pattern axis is shared by every copy");
+  const rig = normalizeScene3D({ parts: [blade], ops: [{ op: "radial", of: "blade", count: 4, axis: "z" }], rig: [{ turn: "blade", axis: "z", at: [0, 0, 0] }] });
+  assert.ok(rig.parts.every((b) => JSON.stringify(b.anim.pivot) === "[0,0,0]"), "a rig turn with \"at\" is one rotor");
+  const hub = normalizeScene3D({ space: "world", parts: [{ id: "hub", type: "cylinder", size: [0.3, 0.3, 0.4], axis: "z", anim: { type: "spin", axis: "z" } }, { ...blade, parent: "hub" }], ops: [{ op: "radial", of: "blade", count: 4, axis: "z" }] });
+  assert.ok(hub.parts.filter((p) => p.id.startsWith("blade")).every((b) => b.parent === "hub" && JSON.stringify(b.anim.pivot) === "[0,0,0]"), "children of a spinning hub turn about the hub");
+  const own = normalizeScene3D({ parts: [{ id: "planet", type: "cylinder", size: [0.3, 0.3, 0.1], pos: [1, 0, 0], anim: { type: "spin", axis: "self" } }], ops: [{ op: "radial", of: "planet", count: 3, axis: "y" }] });
+  assert.ok(own.parts.every((p) => p.anim.pivot === undefined), "\"axis\": \"self\" is each part on its own axle");
+  assert.ok(!inspectScene(own).issues.some((i) => i.rule === "self-spinning-copies"), "and is not flagged");
 });
 
-test("a thin shell of a cylinder/cone is an exact open lathe (casing, duct, nozzle); a vessel keeps its floor; a thick shell stays solid", async () => {
+test("a shell is what the modifier says (a closed hollow solid, whatever its name or thickness); an open tube is a lathe or a pipe, written as one", async () => {
   const { normalizeScene3D } = await import("../dist/index.js");
   const s = normalizeScene3D({ parts: [
     { id: "nacelle", type: "cylinder", size: [1.5, 1.5, 6], axis: "z", modifiers: [{ mod: "shell", t: 0.06 }] },
-    { id: "nozzle", type: "cone", size: [1.2, 1.4], modifiers: [{ mod: "shell", t: 0.05 }] },
     { id: "glass", type: "cylinder", size: [0.5, 0.45, 1.2], modifiers: [{ mod: "shell", t: 0.03 }] },
-    { id: "plug", type: "cylinder", size: [0.3, 0.3, 2], modifiers: [{ mod: "shell", t: 0.2 }] },
+    { id: "duct", type: "lathe", points: [[1.5, -3], [1.5, 3], [1.44, 3], [1.44, -3]] },
   ] });
   const by = Object.fromEntries(s.parts.map((p) => [p.id, p]));
-  assert.equal(by.nacelle.type, "lathe");
-  assert.ok(by.nacelle.points.every((q) => q[0] > 1.4), "open at both ends: no point on the axis");
+  assert.equal(by.nacelle.type, "sdf", "a shell modifier hollows the solid; it is not turned into something else");
+  assert.equal(by.glass.type, "sdf", "a name does not change what is built");
   assert.ok(by.nacelle.quat, "keeps its authored axis");
-  assert.equal(by.nozzle.type, "lathe");
-  assert.equal(by.glass.type, "lathe");
-  assert.ok(by.glass.points.some((q) => q[0] === 0), "a glass has a floor (a profile point on the axis)");
-  assert.equal(by.plug.type, "sdf", "a thick shell is a solid with a bore, left to the SDF");
+  assert.equal(by.duct.type, "lathe");
+  assert.ok(by.duct.points.every((q) => q[0] > 1.4), "the author's open profile is kept exactly");
 });
 
-test("blades written lying along the circle are turned to radiate from the hub; standing fins and outward blades are left alone", async () => {
+test("a radial pattern copies the part exactly as written: no part is turned because it looks like a blade", async () => {
   const { normalizeScene3D } = await import("../dist/index.js");
-  const fan = normalizeScene3D({ parts: [{ id: "fanblade", type: "box", size: [1.5, 0.5, 0.08], pos: [0, 0.95, -3] }], ops: [{ op: "radial", of: "fanblade", count: 6, axis: "z", center: [0, 0, -3] }] });
-  const b0 = fan.parts.find((p) => p.id === "fanblade");
-  assert.deepEqual(b0.quat, [0, 0, 0.70711, 0.70711], "turned 90 degrees so its long side points out from the hub");
-  const out = normalizeScene3D({ parts: [{ id: "blade", type: "box", size: [0.3, 1.4, 0.05], pos: [0, 0.9, 0] }], ops: [{ op: "radial", of: "blade", count: 4, axis: "z" }] });
-  assert.equal(out.parts.find((p) => p.id === "blade").quat, undefined, "already radiating");
-  const fins = normalizeScene3D({ parts: [{ id: "fin", type: "box", size: [0.05, 1.2, 0.6], pos: [0.6, 0, 0] }], ops: [{ op: "radial", of: "fin", count: 4, axis: "y" }] });
-  assert.equal(fins.parts.find((p) => p.id === "fin").quat, undefined, "a rocket fin standing along the axis");
-  const crate = normalizeScene3D({ parts: [{ id: "crate", type: "box", size: [1.5, 0.5, 0.5], pos: [0, 2, 0] }], ops: [{ op: "radial", of: "crate", count: 4, axis: "z" }] });
-  assert.equal(crate.parts.find((p) => p.id === "crate").quat, undefined, "only blade-like parts");
+  for (const id of ["fanblade", "aube", "crate", "x1"]) {
+    const s = normalizeScene3D({ parts: [{ id, type: "box", size: [1.5, 0.5, 0.08], pos: [0, 0.95, -3] }], ops: [{ op: "radial", of: id, count: 6, axis: "z", center: [0, 0, -3] }] });
+    assert.equal(s.parts.find((p) => p.id === id).quat, undefined, `${id}: kept as written`);
+    assert.equal(s.parts.length, 6);
+  }
+  const turned = normalizeScene3D({ parts: [{ id: "blade", type: "box", size: [1.5, 0.5, 0.08], pos: [0, 0.95, -3], rot: [0, 0, 90] }], ops: [{ op: "radial", of: "blade", count: 6, axis: "z", center: [0, 0, -3] }] });
+  assert.deepEqual(turned.parts.find((p) => p.id === "blade").rot, [0, 0, 90], "the author turns it, explicitly");
 });
+

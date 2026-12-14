@@ -74,12 +74,24 @@ test("greetings and chit-chat stay plain; the always-policy never overrides a re
   assert.equal(decide(ctx("long chat explain bubble sort", { turns: 12 })).features.narrate, false, "deep in a chat: substance over ceremony");
 });
 
-test("a host planner cannot override a refusal, but can switch features", async () => {
+test("a model planner decides, refusals included; the keyword reading is only the offline fallback; host preferences still win", async () => {
   const ok = await resolvePlan(ctx("Explain TCP"), () => ({ features: { scenes: true } }));
   assert.equal(ok.features.scenes, true);
   assert.equal(ok.features.narrate, true);
-  const refused = await resolvePlan(ctx("Explain TCP, no visuals"), () => ({ visual: "animated" }));
+  // what the user declined is what the planner read, in any language; the vetoes apply to that reading
+  const refused = await resolvePlan(ctx("Explain TCP, no visuals"), () => ({ visual: "animated", declined: ["visuals"] }));
   assert.equal(refused.visual, "none");
+  assert.equal(refused.reason, "the user does not want visuals");
+  const still = await resolvePlan(ctx("Explique TCP, sans animation"), () => ({ visual: "animated", motion: "step-through", declined: ["animation"] }));
+  assert.equal(still.motion, "none");
+  assert.notEqual(still.visual, "none");
+  // a keyword match never overrules the planner's reading of the message
+  const read = await resolvePlan(ctx("Explain TCP, no visuals"), () => ({ visual: "animated" }));
+  assert.equal(read.visual, "animated");
+  assert.ok(read.trace.includes("host-planner"));
+  // no planner, or one with no answer: the keyword reading decides
+  assert.equal((await resolvePlan(ctx("Explain TCP, no visuals"))).visual, "none");
+  assert.equal((await resolvePlan(ctx("Explain TCP, no visuals"), () => ({}))).visual, "none");
   const off = await resolvePlan(ctx("Explain TCP", { preferences: { animation: "off" } }), () => ({ features: { narrate: true, motion: "step-through" } }));
   assert.equal(off.features.narrate, false);
   assert.equal(off.motion, "none");
