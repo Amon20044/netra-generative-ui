@@ -15,15 +15,15 @@ Netra ships plain-text integration files so a coding agent can inspect your code
 ## One-command install per agent
 
 ```bash title="Claude Code"
-mkdir -p .claude/skills/netra-engine && curl -fsSL https://netra.arisyn.studio/agent/SKILL.md -o .claude/skills/netra-engine/SKILL.md
+mkdir -p .claude/skills/netra-engine && curl -fsSL https://netra.heyamon.com/agent/SKILL.md -o .claude/skills/netra-engine/SKILL.md
 ```
 
 ```bash title="Codex"
-curl -fsSL https://netra.arisyn.studio/agent/netra-engine.md >> AGENTS.md
+curl -fsSL https://netra.heyamon.com/agent/netra-engine.md >> AGENTS.md
 ```
 
 ```bash title="Cursor"
-mkdir -p .cursor/rules && curl -fsSL https://netra.arisyn.studio/agent/netra-engine.mdc -o .cursor/rules/netra-engine.mdc
+mkdir -p .cursor/rules && curl -fsSL https://netra.heyamon.com/agent/netra-engine.mdc -o .cursor/rules/netra-engine.mdc
 ```
 
 ## Copy-paste brief for any coding agent

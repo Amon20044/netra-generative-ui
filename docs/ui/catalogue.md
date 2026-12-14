@@ -59,7 +59,7 @@ const text = callUiCatalogTool("ui_search", { query: "monthly loan payment" });
 // /recipes/live-calculator  Live what-if calculator: Any question with a number that depends on choices ...
 ```
 
-`callUiCatalogTool` never throws. An unknown tool or path returns a short message that points back to the tree. The hosted MCP server at `https://netra.arisyn.studio/mcp` offers the same three tools.
+`callUiCatalogTool` never throws. An unknown tool or path returns a short message that points back to the tree. The hosted MCP server at `https://netra.heyamon.com/mcp` offers the same three tools.
 
 ## Walk the tree from a local agent
 

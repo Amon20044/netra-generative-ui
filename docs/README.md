@@ -1,6 +1,6 @@
 # Netra docs
 
-The same pages as [netra.arisyn.studio/docs](https://netra.arisyn.studio/docs). The site runs the interactive examples. Here they show as code.
+The same pages as [netra.heyamon.com/docs](https://netra.heyamon.com/docs). The site runs the interactive examples. Here they show as code.
 
 ## Get started
 

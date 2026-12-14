@@ -8,7 +8,7 @@
 [![CI](https://github.com/Amon20044/netra-generative-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/Amon20044/netra-generative-ui/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[Live demo](https://netra.arisyn.studio/demo) · [Docs](https://netra.arisyn.studio/docs) · [npm](https://www.npmjs.com/package/netra-engine) · [Benchmarks](#benchmarks)
+[Live demo](https://netra.heyamon.com/demo) · [Docs](https://netra.heyamon.com/docs) · [npm](https://www.npmjs.com/package/netra-engine) · [Benchmarks](#benchmarks)
 
 <img src="assets/scene-spending.png" alt="A spending dashboard drawn by netra-engine: three stat cards with sparklines, a tabbed bar chart and a sortable table" width="860">
 
@@ -196,7 +196,7 @@ Medians over 8 prompts. Netra's component prompt drew first and finished first w
 ```
 packages/netra-engine   the library (published to npm as netra-engine)
 examples/local-demo/    a local component playground using sample data
-docs/                   the guide, the same pages as netra.arisyn.studio/docs
+docs/                   the guide, the same pages as netra.heyamon.com/docs
 benchmarks/headtohead   the comparison harness, prompts and results
 benchmarks/leaderboard  scores per area, 2D, 3D and combined, built from the results
 benchmarks/openui-official  OpenUI's official benchmark with a Netra column
@@ -217,7 +217,7 @@ npm test          # typecheck, build and the full test suite for the library
 Hand your coding agent the skill and it can wire Netra into your app for you:
 
 ```bash
-mkdir -p .claude/skills/netra-engine && curl -fsSL https://netra.arisyn.studio/agent/SKILL.md -o .claude/skills/netra-engine/SKILL.md
+mkdir -p .claude/skills/netra-engine && curl -fsSL https://netra.heyamon.com/agent/SKILL.md -o .claude/skills/netra-engine/SKILL.md
 ```
 
 ## Contributing

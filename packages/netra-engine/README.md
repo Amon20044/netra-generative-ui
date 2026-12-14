@@ -4,7 +4,7 @@ Generative UI for AI apps. Connect a model that streams text and get prose, char
 
 [![npm](https://img.shields.io/npm/v/netra-engine?logo=npm&color=cb3837)](https://www.npmjs.com/package/netra-engine) [![license](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/Amon20044/netra-generative-ui/blob/main/LICENSE)
 
-[Docs](https://netra.arisyn.studio/docs) · [Live demo](https://netra.arisyn.studio/demo) · [GitHub](https://github.com/Amon20044/netra-generative-ui)
+[Docs](https://netra.heyamon.com/docs) · [Live demo](https://netra.heyamon.com/demo) · [GitHub](https://github.com/Amon20044/netra-generative-ui)
 
 
 <img src="https://raw.githubusercontent.com/Amon20044/netra-generative-ui/main/assets/scene-spending.png" alt="A spending dashboard drawn by netra-engine: stat cards with sparklines, a tabbed bar chart and a sortable table" width="860">
@@ -58,7 +58,7 @@ For your own layout, use `useArtifactStream` with `ArtifactMessage`. React 18 or
 Hand Claude Code, Codex or Cursor the public skill so it inspects your components and wires Netra automatically:
 
 ```bash
-mkdir -p .claude/skills/netra-engine && curl -fsSL https://netra.arisyn.studio/agent/SKILL.md -o .claude/skills/netra-engine/SKILL.md
+mkdir -p .claude/skills/netra-engine && curl -fsSL https://netra.heyamon.com/agent/SKILL.md -o .claude/skills/netra-engine/SKILL.md
 ```
 
 Then ask your agent to wire `/api/chat` and register your existing shadcn/ui components with `createUiCatalog` and `<NetraUi>`.
@@ -148,7 +148,7 @@ The losses are reported too: the three.js pages scored higher on the 3D checklis
 
 ## Safety
 
-Model output is untrusted. Predefined UI is built from data with every value escaped. Custom code and generated documents run in sandboxed iframes without same origin access. Scripts in generated documents are off unless you set `allowScripts`. Keep provider keys on the server, and add sign in and rate limits to your routes. Details: [security](https://netra.arisyn.studio/docs/ui/security).
+Model output is untrusted. Predefined UI is built from data with every value escaped. Custom code and generated documents run in sandboxed iframes without same origin access. Scripts in generated documents are off unless you set `allowScripts`. Keep provider keys on the server, and add sign in and rate limits to your routes. Details: [security](https://netra.heyamon.com/docs/ui/security).
 
 ## More
 
